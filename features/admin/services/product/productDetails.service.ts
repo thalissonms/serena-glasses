@@ -1,5 +1,5 @@
 import { ProductPatchInput } from "../../schemas/product/payload/productEdit.schema";
-import { ApiError } from "../../types/error/apiError.interface";
+import { ApiError } from "../../types/error/apiError.types";
 
 export async function updateProduct(
   productId: string,

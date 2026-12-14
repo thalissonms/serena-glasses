@@ -5,7 +5,7 @@ import { AnimatePresence, m } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatPrice } from "@features/products/utils/formatPrice";
-import MobileNavHeader from "@/features/checkout/components/CheckoutHeader";
+import MobileNavHeader from "@features/checkout/components/CheckoutHeader";
 import OrderSummarySidebar from "@features/checkout/components/OrderSummarySidebar";
 import { CartItem } from "../types/cart.types";
 
@@ -28,7 +28,7 @@ export default function CartPageContent({
 
 
   return (
-    <main
+    <div
       className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors"
       style={{
         backgroundImage: bgPattern,
@@ -170,6 +170,6 @@ export default function CartPageContent({
           <OrderSummarySidebar />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,4 +1,7 @@
 {
+  "meta": {
+    "notFoundTitle": "Product not found | Serena Glasses"
+  },
   "page": {
     "colorLabel": "Color:",
     "addToCart": "Add to Cart",
@@ -7,12 +10,11 @@
     "buyNow": "Buy Now",
     "buyNowAria": "Buy {{name}} now",
     "installments": "Up to 6x interest-free",
-    "back": "Back",
     "delivery": {
       "sectionTitle": "Shipping & Guarantees",
       "daily": {
-        "title": " Shipping within 2 business days.",
-        "desc": " We ship within 2 business days throughout Brazil."
+        "title": "Shipping within 2 business days",
+        "desc": "We ship within 2 business days throughout Brazil"
       },
       "exchange": {
         "title": "Free returns",
@@ -28,14 +30,10 @@
     "title": "All Glasses",
     "titleOutlet": "Outlet",
     "titleSale": "Promotions",
-    "resultCount": "{{count}} product found",
-    "resultCount_plural": "{{count}} products found",
+    "collectionBadge": "Collection",
+    "resultCount_one": "{{count}} product found",
+    "resultCount_other": "{{count}} products found",
     "filterAll": "All",
-    "filterSunglasses": "Sunglasses",
-    "filterMiniDrop": "Mini Drop",
-    "filterAccessories": "Accessories",
-    "filterOutlet": "Outlet",
-    "filterSale": "Promotions",
     "sortFeatured": "Featured",
     "sortNewest": "Newest",
     "sortPriceAsc": "Price: Low to High",
@@ -48,20 +46,17 @@
     "newBadge": "New",
     "outletBadge": "Outlet",
     "soldOut": "Sold Out",
+    "outOfStock": "Unavailable",
+    "colorsAvailable": "Available Colors",
+    "colorsShort": "Colors",
     "addToFavorites": "Add to favorites"
   },
   "feed": {
     "actionLike": "Favorite",
     "actionComment": "View reviews of",
     "actionShare": "Share",
-    "actionSave": "Save",
-    "viewReviews": "View all {{count}} reviews",
     "reviewsTitle": "Reviews",
-    "reviewsClose": "Close reviews",
-    "writeReview": "Write a review",
-    "actionView": "View product",
-    "unavailable": "Unavailable",
-    "soldOut": "Sold Out"
+    "reviewsClose": "Close reviews"
   },
   "attributes": {
     "frameShape": {
@@ -100,6 +95,8 @@
       "title": "Specifications",
       "format": "Shape",
       "protection": "Protection",
+      "uvProtected": "UV400 — total blocking",
+      "uvNone": "No UV protection",
       "lensMaterial": "Lens material",
       "frame": "Frame",
       "weight": "Weight",
@@ -110,7 +107,9 @@
     },
     "reviews": {
       "title": "Reviews",
-      "count": "{{count}} reviews",
+      "count_one": "{{count}} review",
+      "count_other": "{{count}} reviews",
+      "empty": "This product has no published reviews yet.",
       "verified": "✓ Verified"
     }
   }

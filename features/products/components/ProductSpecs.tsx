@@ -1,10 +1,18 @@
+/**
+ * Component: ProductSpecs — tabela de especificações técnicas da armação e lente do produto.
+ *
+ * Renderiza pares ícone + rótulo localizado + valor em layout alternado Y2K.
+ *
+ * Usado em: ProductDescription.
+ */
 "use client";
+import type { ParseKeys } from "i18next";
 import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export interface SpecItem {
   icon: LucideIcon;
-  labelKey: string;
+  labelKey: ParseKeys<"products">;
   value: string;
 }
 

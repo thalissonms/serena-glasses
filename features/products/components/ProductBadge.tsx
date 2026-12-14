@@ -2,13 +2,6 @@ import clsx from "clsx";
 
 type BadgeVariant = "new" | "sale" | "outlet" | "soldOut";
 
-const BADGE_STYLES: Record<BadgeVariant, string> = {
-  new: "bg-brand-pink text-white border-brand-black shadow-brand-black",
-  sale: "bg-brand-black text-white border-brand-pink shadow-brand-pink",
-  outlet:
-    "bg-brand-blue text-brand-black border-brand-black shadow-brand-black",
-  soldOut: "bg-brand-danger text-white border-brand-black shadow-brand-black",
-};
 const BADGEY2K_STYLES: Record<BadgeVariant, string> = {
   new: "bg-brand-purple text-brand-white/90",
   sale: "bg-brand-blue text-brand-black/80",
@@ -49,17 +42,3 @@ export function ProductBadgeY2K({ variant, size = "default", children }: BadgePr
     </span>
   );
 }
-function ProductBadge({ variant, children }: BadgeProps) {
-  return (
-    <span
-      className={clsx(
-        "text-[9px] sm:text-[10px] font-black font-poppins uppercase px-2 py-0.75 border shadow-[2px_2px_0px]",
-        BADGE_STYLES[variant],
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-export default ProductBadge;

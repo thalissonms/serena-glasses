@@ -53,7 +53,7 @@ export const Footer = () => {
             <h4 className="text-white font-semibold mb-4 text-base dark:text-brand-pink">
               {t("footer.about")} {siteConfig.siteName}
             </h4>
-            <p className="leading-relaxed dark:text-brand-pink-light">{siteConfig.siteDescription}</p>
+            <p className="leading-relaxed dark:text-brand-pink-light">{t("footer.aboutDescription")}</p>
           </div>
 
           <div>
@@ -67,23 +67,23 @@ export const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/sun-glasses" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
-                  {t("footer.links.sunGlasses")}
+                <Link href="/products" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
+                  {t("footer.links.products")}
                 </Link>
               </li>
               <li>
-                <Link href="/mini-drop" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
-                  {t("footer.links.miniDrop")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/outlet" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
+                <Link href="/products?outlet=true" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
                   {t("footer.links.outlet")}
                 </Link>
               </li>
               <li>
-                <Link href="/promotions" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
+                <Link href="/products?sale=true" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
                   {t("footer.links.promotions")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/order/track" className="hover:text-primary dark:text-brand-pink-light dark:hover:text-brand-blue transition-colors">
+                  {t("footer.links.trackOrder")}
                 </Link>
               </li>
             </ul>

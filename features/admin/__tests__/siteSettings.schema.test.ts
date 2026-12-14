@@ -1,8 +1,12 @@
+/**
+ * Testes unitários dos schemas Zod de `site_settings` (frete grátis, manutenção, parcelamento e pixels).
+ */
 import { describe, it, expect } from "vitest";
 import {
   freeShippingSchema,
   maintenanceSchema,
   installmentsBulkSchema,
+  pixelsSchema,
 } from "../schemas/siteSettings.schema";
 
 describe("installmentsBulkSchema", () => {
@@ -62,7 +66,8 @@ describe("freeShippingSchema", () => {
   });
 
   it("rejeita campo enabled ausente", () => {
-    const { enabled: _e, ...rest } = valid;
+    const rest = { ...valid } as Record<string, unknown>;
+    delete rest.enabled;
     expect(freeShippingSchema.safeParse(rest).success).toBe(false);
   });
 });
@@ -87,7 +92,33 @@ describe("maintenanceSchema", () => {
   });
 
   it("rejeita campo enabled ausente", () => {
-    const { enabled: _e, ...rest } = valid;
+    const rest = { ...valid } as Record<string, unknown>;
+    delete rest.enabled;
     expect(maintenanceSchema.safeParse(rest).success).toBe(false);
+  });
+});
+
+describe("pixelsSchema", () => {
+  const valid = {
+    meta_pixel_id: "1234567890",
+    ga4_id: "G-ABC123DEF",
+    tiktok_pixel_id: "C123ABC_45-XY",
+  };
+
+  it("aceita IDs válidos ou null", () => {
+    expect(pixelsSchema.safeParse(valid).success).toBe(true);
+    expect(
+      pixelsSchema.safeParse({ meta_pixel_id: null, ga4_id: null, tiktok_pixel_id: null }).success,
+    ).toBe(true);
+  });
+
+  it("rejeita tentativa de injeção no tiktok_pixel_id", () => {
+    expect(
+      pixelsSchema.safeParse({ ...valid, tiktok_pixel_id: "');alert(1);//" }).success,
+    ).toBe(false);
+    expect(
+      pixelsSchema.safeParse({ ...valid, tiktok_pixel_id: "<script>alert(1)</script>" }).success,
+    ).toBe(false);
+    expect(pixelsSchema.safeParse({ ...valid, tiktok_pixel_id: "abc" }).success).toBe(false);
   });
 });

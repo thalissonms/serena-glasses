@@ -31,7 +31,7 @@ export const POST = withAdmin(async (req) => {
     .select("id")
     .eq("slug", parsed.data.slug)
     .maybeSingle();
-  if (existing) return NextResponse.json({ error: "Slug jÃ¡ em uso" }, { status: 409 });
+  if (existing) return NextResponse.json({ error: "Slug já em uso" }, { status: 409 });
 
   const { data, error } = await getSupabaseServer()
     .from("categories")

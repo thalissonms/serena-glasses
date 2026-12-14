@@ -12,7 +12,9 @@ export default function Y2KBadge({
   const clipPath = isMobile
     ? "[clip-path:polygon(0%_0%,calc(100%-6px)_0%,100%_6px,100%_100%,calc(0%+6px)_100%,0%_calc(100%-6px))]"
     : "[clip-path:polygon(0%_0%,calc(100%-10px)_0%,100%_10px,100%_100%,calc(0%+10px)_100%,0%_calc(100%-10px))]";
-
+  const clipPathInside = isMobile
+    ? "[clip-path:polygon(0%_0%,calc(100%-4px)_0%,100%_4px,100%_100%,calc(0%+4px)_100%,0%_calc(100%-4px))]"
+    : "[clip-path:polygon(0%_0%,calc(100%-9px)_0%,100%_9px,100%_100%,calc(0%+9px)_100%,0%_calc(100%-9px))]";
   return (
     <div
       className={clsx(
@@ -35,7 +37,7 @@ export default function Y2KBadge({
             "transition-all duration-150 w-full relative isolate bg-brand-blue/90 justify-center",
             "dark:bg-brand-dark-surface-1/90 flex",
             isMobile ? "h-4" : "h-6",
-            clipPath,
+            clipPathInside,
           )}
         >
           <SparklesIcon

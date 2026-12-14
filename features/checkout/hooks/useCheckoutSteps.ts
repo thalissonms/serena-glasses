@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
-import { useCheckoutForm } from "../providers/checkout.rhf";
-import { PaymentMethod } from "../enums/checkout.enum";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
+import { PaymentMethod } from "@features/checkout/consts/checkout.const";
 
 export const STEP_KEYS = [
   "address",

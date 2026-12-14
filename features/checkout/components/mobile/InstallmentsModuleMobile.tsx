@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useCheckoutForm } from "../../providers/checkout.rhf";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { formatPrice } from "@features/products/utils/formatPrice";
 import { SectionHeader } from "../SectionHeader";
 import { RHFSelectInput } from "@shared/components/forms";
@@ -42,7 +42,7 @@ export function InstallmentsModuleMobile({
     <div className="p-6 transition-colors">
       <SectionHeader
         step={5}
-        title={t("payment.installments", { defaultValue: "Parcelas" })}
+        title={t("payment.installments")}
       />
       <div className="flex flex-col gap-4">
         <RHFSelectInput
@@ -52,7 +52,7 @@ export function InstallmentsModuleMobile({
           required
         />
         <MobileStepButton onClick={nextStep}>
-          {t("cart.continue", { defaultValue: "Continuar" })}
+          {t("actions.continue")}
         </MobileStepButton>
       </div>
     </div>

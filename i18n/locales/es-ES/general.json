@@ -1,3 +1,99 @@
 {
-    "siteTitle": "Serena Glasses"
+  "siteTitle": "Serena Glasses",
+  "actions": {
+    "back": "Volver",
+    "close": "Cerrar",
+    "continueShopping": "Seguir comprando",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "clearSearch": "Limpiar búsqueda",
+    "closeBanner": "Cerrar banner",
+    "closePromoBanner": "Cerrar banner promocional"
+  },
+  "status": {
+    "loading": "Cargando...",
+    "processing": "Procesando...",
+    "sending": "Enviando...",
+    "free": "Gratis"
+  },
+  "share": {
+    "linkCopied": "¡Enlace copiado al portapapeles!",
+    "copyFailed": "No se pudo copiar el enlace."
+  },
+  "phone": {
+    "countryCodeAria": "Código de país"
+  },
+  "maintenance": {
+    "title": "En Mantenimiento",
+    "defaultMessage": "Estamos en mantenimiento. ¡Volveremos pronto!",
+    "expectedReturn": "Regreso previsto:"
+  },
+  "orderTrack": {
+    "heading": "Rastrear Pedido",
+    "subheading": "Ingresa el número de pedido y tu correo",
+    "orderNumberLabel": "Número de pedido",
+    "emailLabel": "Correo del pedido",
+    "emailPlaceholder": "tu@correo.com",
+    "notFound": "Pedido no encontrado. Verifica el número y el correo ingresados.",
+    "searchButton": "Buscar pedido",
+    "placedAt": "Pedido realizado el {{date}}",
+    "trackingTitle": "Seguimiento",
+    "historyTitle": "Historial de seguimiento",
+    "atTime": "{{date}} a las {{time}}",
+    "itemsTitle": "Artículos del pedido",
+    "total": "Total",
+    "addressTitle": "Dirección de entrega",
+    "postalCodeLabel": "Código postal",
+    "paymentTitle": "Pago",
+    "status": {
+      "pending": "Esperando pago",
+      "paid": "Pago confirmado",
+      "processing": "En procesamiento",
+      "shipped": "Enviado",
+      "delivered": "Entregado",
+      "cancelled": "Cancelado",
+      "payment_failed": "Pago rechazado",
+      "refunded": "Reembolsado"
+    },
+    "paymentMethods": {
+      "card": "Tarjeta de crédito",
+      "pix": "PIX",
+      "boleto": "Boleto bancario"
+    }
+  },
+  "reviewPage": {
+    "promptExperience": "¿Cómo fue tu experiencia con este producto?",
+    "defaultProduct": "Producto",
+    "submitted": {
+      "title": "¡Gracias, {{name}}!",
+      "desc": "Tu reseña fue enviada y será revisada por nuestro equipo. Una vez aprobada, aparecerá en la página del producto.",
+      "instagramHint": "Comparte tu foto con nosotros en Instagram"
+    },
+    "expired": {
+      "title": "Enlace expirado",
+      "desc": "Este enlace de evaluación ha expirado. Contáctanos por Instagram"
+    },
+    "form": {
+      "selectRatingError": "Selecciona una cantidad de estrellas.",
+      "submitError": "Error al enviar. Inténtalo de nuevo.",
+      "connectionError": "Error de conexión. Inténtalo de nuevo.",
+      "submittedTitle": "¡Gracias por tu comentario!",
+      "submittedDesc": "Tu reseña sobre {{product}} fue enviada y será revisada por nuestro equipo.",
+      "ratingLabel": "Tu calificación",
+      "starAria_one": "{{count}} estrella",
+      "starAria_other": "{{count}} estrellas",
+      "ratingLevels": {
+        "1": "Malo",
+        "2": "Regular",
+        "3": "Bueno",
+        "4": "Muy bueno",
+        "5": "¡Perfecto!"
+      },
+      "commentLabel": "Tu comentario",
+      "optional": "(opcional)",
+      "commentPlaceholder": "Cuéntanos cómo fue tu experiencia con el producto...",
+      "charsRemaining": "{{count}} caracteres restantes",
+      "submit": "Enviar reseña"
+    }
+  }
 }

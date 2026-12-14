@@ -1,4 +1,4 @@
-import { ListingParams } from "../types/productsFindParams.type";
+import { ListingParams } from "../types/productsFindParams.types";
 
 export default function useFilterProducts() {
  

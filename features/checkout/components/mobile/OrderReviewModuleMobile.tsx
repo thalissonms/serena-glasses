@@ -2,10 +2,11 @@
 import Image from "next/image";
 import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { ParseKeys } from "i18next";
 import { formatPrice } from "@features/products/utils/formatPrice";
 import { useCartStore } from "@features/cart/store/cart.store";
-import { useCheckoutForm } from "../../providers/checkout.rhf";
-import { PaymentMethod } from "../../enums/checkout.enum";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
+import { PaymentMethod } from "@features/checkout/consts/checkout.const";
 import { SectionHeader } from "../SectionHeader";
 import { MobileStepButton } from "./MobileStepButton";
 
@@ -18,11 +19,11 @@ interface OrderReviewModuleMobileProps {
   isSubmitting: boolean;
 }
 
-const METHOD_LABEL_KEY: Record<PaymentMethod, string> = {
+const METHOD_LABEL_KEY = {
   [PaymentMethod.Card]: "payment.card",
   [PaymentMethod.PIX]: "payment.pix",
   [PaymentMethod.Boleto]: "payment.boleto",
-};
+} as const satisfies Record<PaymentMethod, ParseKeys<"checkout">>;
 
 export function OrderReviewModuleMobile({
   subtotal,
@@ -32,7 +33,7 @@ export function OrderReviewModuleMobile({
   onSubmit,
   isSubmitting,
 }: OrderReviewModuleMobileProps) {
-  const { t } = useTranslation("checkout");
+  const { t } = useTranslation(["checkout", "general"]);
   const { watch } = useCheckoutForm();
   const items = useCartStore((s) => s.items);
   const appliedCoupon = useCartStore((s) => s.appliedCoupon);
@@ -47,12 +48,12 @@ export function OrderReviewModuleMobile({
     <div className="p-6 transition-colors flex flex-col gap-6">
       <SectionHeader
         step={6}
-        title={t("review.title", { defaultValue: "Revisar pedido" })}
+        title={t("review.title")}
       />
 
       <section className="flex flex-col gap-3">
         <h3 className="font-poppins font-black text-xs uppercase tracking-widest text-brand-pink">
-          {t("sidebar.items", { defaultValue: "Itens" })}
+          {t("sidebar.items")}
         </h3>
         {items.map((item) => (
           <div key={item.variantId} className="flex gap-3 items-center">
@@ -100,7 +101,7 @@ export function OrderReviewModuleMobile({
           {address?.complement ? ` — ${address.complement}` : ""}
         </p>
         <p className="text-gray-500 dark:text-gray-400">
-          {address?.neighborhood} · {address?.city}/{address?.state} · CEP {address?.cep}
+          {address?.neighborhood} · {address?.city}/{address?.state} · {t("address.postalPrefix")} {address?.cep}
         </p>
       </section>
 
@@ -117,9 +118,9 @@ export function OrderReviewModuleMobile({
         </p>
         {selectedShipping && (
           <p className="text-gray-500 dark:text-gray-400">
-            {t("sidebar.shipping", { defaultValue: "Frete" })}: {selectedShipping.name} ·{" "}
+            {t("sidebar.shipping")}: {selectedShipping.name} ·{" "}
             {selectedShipping.price === 0
-              ? t("sidebar.free", { defaultValue: "Grátis" })
+              ? t("general:status.free")
               : formatPrice(selectedShipping.price)}
           </p>
         )}
@@ -127,35 +128,35 @@ export function OrderReviewModuleMobile({
 
       <section className="flex flex-col gap-1 border-t-2 border-dashed border-brand-pink pt-3 text-sm font-poppins">
         <div className="flex justify-between">
-          <span>{t("sidebar.subtotal", { defaultValue: "Subtotal" })}</span>
+          <span>{t("sidebar.subtotal")}</span>
           <span>{formatPrice(subtotal)}</span>
         </div>
         {discount > 0 && (
           <div className="flex justify-between text-green-600 dark:text-green-400">
             <span>
-              {t("sidebar.discount", { defaultValue: "Desconto" })}
+              {t("sidebar.discount")}
               {appliedCoupon?.code ? ` (${appliedCoupon.code})` : ""}
             </span>
             <span>-{formatPrice(discount)}</span>
           </div>
         )}
         <div className="flex justify-between">
-          <span>{t("sidebar.shipping", { defaultValue: "Frete" })}</span>
+          <span>{t("sidebar.shipping")}</span>
           <span>
             {shippingPrice === 0
-              ? t("sidebar.free", { defaultValue: "Grátis" })
+              ? t("general:status.free")
               : formatPrice(shippingPrice)}
           </span>
         </div>
         <div className="flex justify-between font-black text-base mt-2">
-          <span>{t("sidebar.total", { defaultValue: "Total" })}</span>
+          <span>{t("sidebar.total")}</span>
           <span>{formatPrice(total)}</span>
         </div>
       </section>
 
       <MobileStepButton onClick={onSubmit} loading={isSubmitting}>
         <Lock size={14} strokeWidth={3} />
-        {t("review.confirm", { defaultValue: "Confirmar pedido" })}
+        {t("actions.confirmOrder")}
       </MobileStepButton>
     </div>
   );

@@ -1,16 +1,13 @@
+/**
+ * Component: ReviewsListClient — lista e moderação de avaliações de clientes no admin.
+ */
 "use client";
-import { useState, useMemo, useCallback } from "react";
-import { fmtDate } from "../../utils/formatDate";
-import {
-  Search,
-  Star,
-  CheckCircle,
-  XCircle,
-  Trash2,
-  MessageSquare,
-} from "lucide-react";
+
+import { useCallback, useMemo, useState } from "react";
+import { MessageSquare, Search } from "lucide-react";
+import { toast } from "sonner";
 import { AsciiEmpty } from "@features/admin/components/motifs/AsciiEmpty";
-import { Badge } from "@features/admin/components/primitives/Badge";
+import { ReviewCard } from "@features/admin/components/reviews/ReviewCard";
 
 export interface ReviewRow {
   id: string;
@@ -27,10 +24,6 @@ export interface ReviewRow {
   purchased_at: string | null;
 }
 
-interface Props {
-  reviews: ReviewRow[];
-}
-
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
 
 const STATUS_CHIPS: { value: StatusFilter; label: string }[] = [
@@ -40,29 +33,7 @@ const STATUS_CHIPS: { value: StatusFilter; label: string }[] = [
   { value: "rejected", label: "REJEITADO" },
 ];
 
-
-
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((s) => (
-        <Star
-          key={s}
-          size={14}
-          className={s <= rating ? "text-[#FFD700] fill-[#FFD700]" : "text-white/15"}
-        />
-      ))}
-    </div>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  if (status === "approved") return <Badge variant="ready" label="Aprovado" />;
-  if (status === "rejected") return <Badge variant="cancelled" label="Rejeitado" />;
-  return <Badge variant="pending" label="Pendente" />;
-}
-
-export function ReviewsListClient({ reviews: initial }: Props) {
+export function ReviewsListClient({ reviews: initial }: { reviews: ReviewRow[] }) {
   const [reviews, setReviews] = useState(initial);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -72,23 +43,24 @@ export function ReviewsListClient({ reviews: initial }: Props) {
     const lower = q.toLowerCase();
     return reviews.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
-      if (q) {
-        return (
-          r.product_name.toLowerCase().includes(lower) ||
-          r.author_name.toLowerCase().includes(lower) ||
-          (r.comment ?? "").toLowerCase().includes(lower)
-        );
-      }
-      return true;
+      if (!q) return true;
+      return (
+        r.product_name.toLowerCase().includes(lower) ||
+        r.author_name.toLowerCase().includes(lower) ||
+        (r.comment ?? "").toLowerCase().includes(lower)
+      );
     });
   }, [reviews, q, statusFilter]);
 
-  const counts = useMemo(() => ({
-    all: reviews.length,
-    pending: reviews.filter((r) => r.status === "pending").length,
-    approved: reviews.filter((r) => r.status === "approved").length,
-    rejected: reviews.filter((r) => r.status === "rejected").length,
-  }), [reviews]);
+  const counts = useMemo(
+    () => ({
+      all: reviews.length,
+      pending: reviews.filter((r) => r.status === "pending").length,
+      approved: reviews.filter((r) => r.status === "approved").length,
+      rejected: reviews.filter((r) => r.status === "rejected").length,
+    }),
+    [reviews],
+  );
 
   const moderate = useCallback(async (id: string, status: "approved" | "rejected") => {
     setLoading(id + status);
@@ -98,13 +70,16 @@ export function ReviewsListClient({ reviews: initial }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
-      if (res.ok) {
-        setReviews((prev) =>
-          prev.map((r) =>
-            r.id === id ? { ...r, status, verified: status === "approved" ? true : r.verified } : r,
-          ),
-        );
+      if (!res.ok) {
+        toast.error("Erro ao moderar avaliação");
+        return;
       }
+      setReviews((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, status, verified: status === "approved" ? true : r.verified } : r)),
+      );
+      toast.success(status === "approved" ? "Avaliação aprovada" : "Avaliação rejeitada");
+    } catch {
+      toast.error("Erro ao moderar avaliação");
     } finally {
       setLoading(null);
     }
@@ -115,9 +90,14 @@ export function ReviewsListClient({ reviews: initial }: Props) {
     setLoading(id + "delete");
     try {
       const res = await fetch(`/api/admin/reviews/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setReviews((prev) => prev.filter((r) => r.id !== id));
+      if (!res.ok) {
+        toast.error("Erro ao excluir avaliação");
+        return;
       }
+      setReviews((prev) => prev.filter((r) => r.id !== id));
+      toast.success("Avaliação excluída");
+    } catch {
+      toast.error("Erro ao excluir avaliação");
     } finally {
       setLoading(null);
     }
@@ -125,15 +105,12 @@ export function ReviewsListClient({ reviews: initial }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex items-center gap-3">
         <MessageSquare size={18} className="text-brand-pink" />
         <h1 className="font-poppins font-black text-2xl text-white tracking-wide">Avaliações</h1>
-        <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/25 ml-1">{"// "}{reviews.length} total
-        </span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/25 ml-1">{"// "}{reviews.length} total</span>
       </div>
 
-      {/* Status Chips + Search */}
       <div className="flex items-center gap-2 flex-wrap">
         {STATUS_CHIPS.map((chip) => {
           const active = statusFilter === chip.value;
@@ -149,9 +126,7 @@ export function ReviewsListClient({ reviews: initial }: Props) {
               }`}
             >
               {chip.label}
-              <span className={active ? "text-brand-pink" : "text-white/20"}>
-                ({counts[chip.value]})
-              </span>
+              <span className={active ? "text-brand-pink" : "text-white/20"}>({counts[chip.value]})</span>
             </button>
           );
         })}
@@ -168,113 +143,24 @@ export function ReviewsListClient({ reviews: initial }: Props) {
         </div>
       </div>
 
-      {/* Cards */}
       {filtered.length === 0 ? (
-        <AsciiEmpty
-          message="Nenhuma avaliação encontrada"
-          description={q ? "Tente outro termo de busca" : undefined}
-        />
+        <AsciiEmpty message="Nenhuma avaliação encontrada" description={q ? "Tente outro termo de busca" : undefined} />
       ) : (
         <div className="grid grid-cols-1 gap-3">
-          {filtered.map((review) => {
-            const isLoading = loading?.startsWith(review.id);
-            return (
-              <div
-                key={review.id}
-                className={`border border-white/5 bg-[#0a0a0a] p-4 shadow-[inset_1px_1px_0_rgba(255,255,255,0.03)] hover:border-white/10 transition-colors ${isLoading ? "opacity-60" : ""}`}
-              >
-                <div className="flex items-start gap-4">
-                  {/* Thumb */}
-                  <div className="shrink-0 w-12 h-12 border border-white/5 bg-[#0a0a0a] overflow-hidden">
-                    {review.product_thumb ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={review.product_thumb} alt={review.product_name} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <span className="font-mono text-[10px] text-white/15">{"// "}IMG</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-3 flex-wrap">
-                      <div className="flex flex-col gap-1">
-                        <span className="font-mono text-[12px] uppercase tracking-widest text-white/40">{"// "}{review.product_name}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <StarRating rating={review.rating} />
-                          <span className="font-mono text-[11px] text-white/30">{"// "}{review.rating}/5</span>
-                        </div>
-                      </div>
-                      <StatusBadge status={review.status} />
-                    </div>
-
-                    {review.comment && (
-                      <p className="font-mono text-[13px] text-white/55 mt-2 leading-relaxed line-clamp-3">
-                        &ldquo;{review.comment}&rdquo;
-                      </p>
-                    )}
-
-                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-0 mt-3 pt-3 border-t border-white/5 flex-wrap gap-2">
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <span className="font-mono text-[12px] text-white/40">{"// "}{review.author_name}</span>
-                        {review.city && (
-                          <span className="font-mono text-[11px] text-white/25">{"// "}{review.city}</span>
-                        )}
-                        {review.verified && (
-                          <span className="font-mono text-[10px] uppercase tracking-widest text-brand-pink/50">{"// "}verificado</span>
-                        )}
-                        {(review.purchased_at || review.created_at) && (
-                          <span className="font-mono text-[11px] text-white/20">{"// "}{fmtDate(review.purchased_at ?? review.created_at)}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex items-center gap-1.5">
-                        {review.status !== "approved" && (
-                          <button
-                            type="button"
-                            disabled={isLoading}
-                            onClick={() => moderate(review.id, "approved")}
-                            className="flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest border transition-all border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 disabled:opacity-40 disabled:cursor-not-allowed"
-                          >
-                            <CheckCircle size={14} />
-                            Aprovar
-                          </button>
-                        )}
-                        {review.status !== "rejected" && (
-                          <button
-                            type="button"
-                            disabled={isLoading}
-                            onClick={() => moderate(review.id, "rejected")}
-                            className="flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest border transition-all border-white/10 text-white/30 hover:text-red-400 hover:border-red-400/30 disabled:opacity-40 disabled:cursor-not-allowed"
-                          >
-                            <XCircle size={14} />
-                            Rejeitar
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => remove(review.id)}
-                          className="flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest border border-white/5 text-white/15 hover:text-red-500 hover:border-red-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                        >
-                          <Trash2 size={14} />
-                          Excluir
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {filtered.map((review) => (
+            <ReviewCard
+              key={review.id}
+              review={review}
+              isLoading={Boolean(loading?.startsWith(review.id))}
+              onModerate={moderate}
+              onRemove={remove}
+            />
+          ))}
         </div>
       )}
 
-      <p className="font-mono text-[10px] text-white/12 text-center uppercase tracking-[0.3em]">{"// "}{filtered.length} / {reviews.length} avaliações
+      <p className="font-mono text-[10px] text-white/12 text-center uppercase tracking-[0.3em]">
+        {"// "}{filtered.length} / {reviews.length} avaliações
       </p>
     </div>
   );

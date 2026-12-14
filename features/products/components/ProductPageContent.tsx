@@ -22,7 +22,10 @@ export default function ProductPageContent({
 }: ProductPageContentProps) {
 
   const initialColor = useMemo(() => {
-    const idx = product.variants.findIndex((v) => v.inStock);
+    const unique = product.variants.filter(
+      (v, i, arr) => arr.findIndex((x) => x.color.slug === v.color.slug) === i,
+    );
+    const idx = unique.findIndex((v) => v.inStock);
     return idx >= 0 ? idx : 0;
   }, [product.variants]);
   const [selectedColor, setSelectedColor] = useState(initialColor);
@@ -31,7 +34,7 @@ export default function ProductPageContent({
     product.images.find((img) => img.isPrimary)?.url ?? product.images[0]?.url;
 
   return (
-    <main
+    <div
       className="min-h-screen w-full pb-10 text-brand-black transition-colors dark:text-brand-white"
     >
       <section className="mx-auto hidden max-w-[96vw] grid-cols-1 items-start px-4 py-6 md:grid md:grid-cols-[26.5rem_1fr] md:px-20 md:py-10">
@@ -55,6 +58,6 @@ export default function ProductPageContent({
         </div>
       </section>
       <ProductDescription product={product} reviews={reviews} />
-    </main>
+    </div>
   );
 }

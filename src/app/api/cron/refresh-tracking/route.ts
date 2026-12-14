@@ -1,19 +1,23 @@
-﻿import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseServer } from "@shared/lib/supabase/server";
+﻿/**
+ * Cron `/api/cron/refresh-tracking` — sincroniza eventos de rastreio e entrega no Melhor Envio.
+ * Dispara e-mail de entrega e convite de avaliação quando detecta `delivered`.
+ */
+import { NextRequest, NextResponse } from "next/server";
+import {
+  markOrderDelivered,
+  upsertOrderTrackingEvents,
+} from "@features/orders/services/orderLifecycle.service";
+import { verifyCronRequest } from "@shared/lib/auth/cron";
 import { meRequest } from "@shared/lib/melhor-envio/client";
 import type { MeTrackingResponse } from "@shared/lib/melhor-envio/types";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 const BATCH_SIZE = 50;
 
 export async function GET(request: NextRequest) {
-  const cronSecret = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization");
+  const denied = verifyCronRequest(request);
+  if (denied) return denied;
 
-  if (cronSecret && auth !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  // Fetch shipped orders that have a ME order id (not yet delivered)
   const { data: eligible, error } = await getSupabaseServer()
     .from("orders")
     .select("id, order_number, full_name, email, me_order_id, delivery_email_sent_at")
@@ -30,80 +34,43 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ processed: 0 });
   }
 
-  const meOrderIds = eligible.map((o) => (o as { me_order_id: string }).me_order_id);
+  const meOrderIds = eligible.map((o) => o.me_order_id as string);
 
   let trackingMap: Record<string, MeTrackingResponse>;
   try {
-    const res = await meRequest<Record<string, MeTrackingResponse>>(
+    trackingMap = await meRequest<Record<string, MeTrackingResponse>>(
       "POST",
       "/api/v2/me/shipment/tracking",
       { orders: meOrderIds },
     );
-    trackingMap = res;
   } catch (err) {
-    console.error("[cron/refresh-tracking] ME error:", (err as Error)?.message ?? String(err));
+    console.error("[cron/refresh-tracking] ME error:", err instanceof Error ? err.message : String(err));
     return NextResponse.json({ error: "ME request failed" }, { status: 502 });
   }
 
-  const now = new Date().toISOString();
   let processed = 0;
 
   for (const order of eligible) {
-    const meOrderId = (order as { me_order_id: string }).me_order_id;
-    const tracking = trackingMap[meOrderId];
+    const tracking = trackingMap[order.me_order_id as string];
     if (!tracking) continue;
 
-    // Upsert new tracking events
-    if (tracking.events && tracking.events.length > 0) {
-      const { data: existing } = await getSupabaseServer()
-        .from("order_tracking_events")
-        .select("occurred_at")
-        .eq("order_id", order.id);
-
-      const existingTimes = new Set((existing ?? []).map((e) => e.occurred_at));
-
-      const newEvents = tracking.events
-        .filter((ev) => !existingTimes.has(ev.date))
-        .map((ev) => ({
-          order_id: order.id,
-          occurred_at: ev.date,
-          description: ev.description,
-          location: ev.location ?? null,
-          raw: ev,
-        }));
-
-      if (newEvents.length > 0) {
-        await getSupabaseServer().from("order_tracking_events").insert(newEvents);
-      }
+    if (tracking.events?.length) {
+      await upsertOrderTrackingEvents(order.id, tracking.events);
     }
 
-    // Mark delivered if ME says so
     if (tracking.status === "delivered") {
-      const sendEmail = !order.delivery_email_sent_at;
-      const updateFields: Record<string, unknown> = {
-        status: "delivered",
-        me_status: "delivered",
-        updated_at: now,
-      };
-      if (sendEmail) updateFields.delivery_email_sent_at = now;
-
-      await getSupabaseServer().from("orders").update(updateFields).eq("id", order.id);
-
-      if (sendEmail) {
-        const { sendOrderDeliveredEmail } = await import(
-          "@features/emails/services/sendOrderEmail"
-        );
-        await sendOrderDeliveredEmail({
-          orderNumber: order.order_number,
-          name: order.full_name.split(" ")[0],
-          email: order.email,
-        }).catch((err) => console.error("[cron/refresh-tracking] email error:", err));
-      }
+      await markOrderDelivered({
+        orderId: order.id,
+        orderNumber: order.order_number,
+        fullName: order.full_name,
+        email: order.email,
+        deliveryEmailSentAt: order.delivery_email_sent_at,
+        sourceTag: "cron/refresh-tracking",
+      });
     }
 
     processed++;
   }
 
-  console.log(`[cron/refresh-tracking] processed ${processed}/${eligible.length} orders`);
   return NextResponse.json({ processed });
 }

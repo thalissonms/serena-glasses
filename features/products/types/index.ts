@@ -1,6 +1,5 @@
 export type {
   Product,
-  ProductCard,
   ProductColor,
   ProductImage,
   ProductVariant,

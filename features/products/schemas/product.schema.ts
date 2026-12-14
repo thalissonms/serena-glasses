@@ -1,19 +1,65 @@
-import z from "zod";
+/**
+ * Schema: product — validadores Zod v4 de produto, variantes, filtros e subdocumentos do catálogo.
+ *
+ * Fonte da verdade dos enums de armação, lentes e ordenação derivados por @features/products/types.
+ *
+ * Usado em: features/products/types/product.types, testes unitários de catálogo.
+ */
+import { z } from "zod";
+import {
+  dbIdSchema,
+  hexColorSchema,
+  httpUrlSchema,
+  isoDatetimeSchema,
+  shortSlugSchema,
+  slugSchema,
+} from "@shared/schemas/primitives.schema";
 
-// ─── Enums ──────────────────────────────────────────────────────────
+export const FRAME_SHAPES = [
+  "round",
+  "square",
+  "cat-eye",
+  "aviator",
+  "rectangle",
+  "oversized",
+  "geometric",
+  "butterfly",
+] as const;
 
-// Enum-string legado pré-v1.7.0. Hoje categoria é registro do banco (vide
-// categoryRefSchema). Mantido só pelo getCategoryIcon — removido na Etapa 4.
-export const productCategoryEnum = z.enum([
-  "sunglasses",
-  "accessories",
-  "miniDrop",
-]);
+export const FRAME_MATERIALS = [
+  "acetate",
+  "metal",
+  "mixed",
+  "plastic",
+  "titanium",
+] as const;
 
-// ─── Refs de hierarquia ─────────────────────────────────────────────
+export const LENS_TYPES = [
+  "polarized",
+  "gradient",
+  "mirrored",
+  "solid",
+  "photochromic",
+] as const;
+
+export const PRODUCT_STATUSES = [
+  "active",
+  "draft",
+  "archived",
+] as const;
+
+export const PRODUCT_SORT_OPTIONS = [
+  "price-asc",
+  "price-desc",
+  "newest",
+  "rating",
+  "name-asc",
+  "name-desc",
+  "featured",
+] as const;
 
 export const categoryRefSchema = z.object({
-  id: z.string().uuid(),
+  id: dbIdSchema,
   slug: z.string().min(1),
   name_pt: z.string().min(1),
   name_en: z.string().nullable(),
@@ -24,55 +70,20 @@ export const subcategoryRefSchema = categoryRefSchema.extend({
   display_order: z.number().int(),
 });
 
-export const frameShapeEnum = z.enum([
-  "round",
-  "square",
-  "cat-eye",
-  "aviator",
-  "rectangle",
-  "oversized",
-  "geometric",
-  "butterfly",
-]);
+export const frameShapeEnum = z.enum(FRAME_SHAPES);
 
-export const frameMaterialEnum = z.enum([
-  "acetate",
-  "metal",
-  "mixed",
-  "plastic",
-  "titanium",
-]);
+export const frameMaterialEnum = z.enum(FRAME_MATERIALS);
 
-export const lensTypeEnum = z.enum([
-  "polarized",
-  "gradient",
-  "mirrored",
-  "solid",
-  "photochromic",
-]);
+export const lensTypeEnum = z.enum(LENS_TYPES);
 
-export const productStatusEnum = z.enum([
-  "active",
-  "draft",
-  "archived",
-]);
+export const productStatusEnum = z.enum(PRODUCT_STATUSES);
 
-export const productSortByEnum = z.enum([
-  "price-asc",
-  "price-desc",
-  "newest",
-  "rating",
-  "name-asc",
-  "name-desc",
-  "featured",
-]);
-
-// ─── Subdocumentos ──────────────────────────────────────────────────
+export const productSortByEnum = z.enum(PRODUCT_SORT_OPTIONS);
 
 export const productColorSchema = z.object({
   name: z.string().min(1),
-  hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, { message: "hex must be #RRGGBB" }),
-  slug: z.string().min(1).regex(/^[a-z0-9-]+$/, { message: "slug must be lowercase with hyphens" }),
+  hex: hexColorSchema,
+  slug: shortSlugSchema,
 });
 
 export const productImageSchema = z.object({
@@ -104,11 +115,9 @@ export const productSeoSchema = z.object({
   keywords: z.array(z.string().min(1)),
 });
 
-// ─── Documento Principal ────────────────────────────────────────────
-
 export const productSchema = z.object({
   id: z.string().min(1),
-  slug: z.string().min(1).regex(/^[a-z0-9-]+$/, { message: "slug must be lowercase with hyphens" }),
+  slug: slugSchema,
   name: z.string().min(1),
   description: z.string().min(1),
   shortDescription: z.string().min(1),
@@ -144,12 +153,11 @@ export const productSchema = z.object({
   weight: z.number().positive().optional(),
   dimensions: z.string().optional(),
   includedAccessories: z.array(z.string().min(1)).optional(),
+  videoUrl: httpUrlSchema.optional(),
 
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
+  createdAt: isoDatetimeSchema,
+  updatedAt: isoDatetimeSchema,
 });
-
-// ─── Filtros ────────────────────────────────────────────────────────
 
 export const productFiltersSchema = z.object({
   category: z.string().optional(),

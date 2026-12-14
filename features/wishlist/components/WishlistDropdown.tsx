@@ -12,22 +12,22 @@ import { formatPrice } from "@features/products/utils/formatPrice";
 export function WishlistDropdown() {
   const { data: items = [], isLoading } = useWishlist();
   const { mutate: toggle } = useToggleWishlist();
-  const { t } = useTranslation("nav");
+  const { t } = useTranslation(["wishlist", "general"]);
 
   return (
     <div className="absolute right-0 top-full mt-3 w-80 bg-brand-light-surface-1 dark:bg-brand-dark-surface-1 border-4 border-brand-black shadow-[6px_6px_0px] shadow-brand-black z-50">
       <div className="px-4 pt-4 pb-3 border-b-2 border-brand-black dark:border-brand-white/60 flex items-center justify-between">
         <p className="font-poppins font-black text-base uppercase tracking-wider text-brand-black dark:text-brand-white">
-          {t("wishlist")}
+          {t("title")}
         </p>
         <span className="font-poppins text-xs text-brand-black/75 dark:text-brand-white/60">
-          {items.length} item{items.length !== 1 ? "s" : ""}
+          {t("dropdown.itemCount", { count: items.length })}
         </span>
       </div>
 
       {isLoading ? (
         <div className="p-8 text-center text-sm text-brand-black/75 dark:text-brand-white/75 font-poppins">
-          Carregando...
+          {t("general:status.loading")}
         </div>
       ) : items.length === 0 ? (
         <div className="p-8 text-center">
@@ -36,10 +36,10 @@ export function WishlistDropdown() {
             className="mx-auto mb-3 text-brand-pink/50 dark:text-brand-pink-light/50"
           />
           <p className="font-poppins text-sm text-brand-black/75 dark:text-brand-white/75">
-            Nenhum favorito ainda
+            {t("dropdown.emptyTitle")}
           </p>
           <p className="font-inter text-xs text-brand-black/60 dark:text-brand-white/40 mt-1">
-            Clique no ♡ nos produtos
+            {t("dropdown.emptyHint")}
           </p>
         </div>
       ) : (
@@ -89,7 +89,7 @@ export function WishlistDropdown() {
                     toggle({ productId: item.product_id, isWishlisted: true })
                   }
                   className="shrink-0 p-1 text-brand-black/80 dark:text-brand-white/80 bg-brand-black/5 dark:bg-brand-black/10 hover:bg-brand-black/15 dark:hover:bg-brand-black/20 hover:text-brand-danger dark:hover:text-brand-danger transition-colors self-start -mt-1 -mr-1 cursor-pointer"
-                  aria-label="Remover favorito"
+                  aria-label={t("removeAriaLabel", { name: product.name })}
                 >
                   <X strokeWidth={2.5} size={14} />
                 </button>
@@ -106,7 +106,7 @@ export function WishlistDropdown() {
             className="flex items-center justify-center gap-2 w-full py-3 font-poppins text-xs font-black uppercase tracking-wider border-2 border-brand-black bg-brand-pink/90 hover:bg-brand-pink text-brand-white hover:shadow-[4px_4px_0px] shadow-brand-black transition-all dutarion-300"
           >
             <ShoppingBag size={18} strokeWidth={2.5} />
-            Ver todos os produtos
+            {t("dropdown.viewAllProducts")}
           </SmartLink>
         </div>
       )}

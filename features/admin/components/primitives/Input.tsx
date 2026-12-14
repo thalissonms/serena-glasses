@@ -63,7 +63,9 @@ export const Input = forwardRef<HTMLInputElement, Props>(function Input(
         )}
       </div>
       {error && (
-        <p className="font-mono text-[11px] uppercase tracking-wider text-red-500">// {error}</p>
+        <p className="font-mono text-[11px] uppercase tracking-wider text-red-500">
+          {`// ${error}`}
+        </p>
       )}
       {hint && !error && (
         <p className="font-mono text-[11px] uppercase tracking-wider text-white/25">{hint}</p>

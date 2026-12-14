@@ -1,7 +1,13 @@
-import { TabId } from "../types/product/tabId.type";
+/**
+ * Constants: tabs — definição das abas dos formulários de criação e edição de produto no admin.
+ *
+ * Tipagem estrita separada por fluxo usando CreateTabId e EditTabId.
+ *
+ * Usado em: ProductCreateForm, ProductEditClient.
+ */
+import type { CreateTabId, EditTabId } from "@features/admin/types/product/tabId.types";
 
-
-export const TABS_EDIT: { id: TabId; label: string }[] = [
+export const TABS_EDIT: readonly { id: EditTabId; label: string }[] = [
   { id: "details", label: "Detalhes" },
   { id: "variants", label: "Variantes" },
   { id: "images", label: "Imagens" },
@@ -9,9 +15,8 @@ export const TABS_EDIT: { id: TabId; label: string }[] = [
   { id: "seo", label: "SEO" },
 ];
 
-export const TABS_CREATE: { id: TabId; label: string }[] = [
+export const TABS_CREATE: readonly { id: CreateTabId; label: string }[] = [
   { id: "details", label: "Detalhes" },
   { id: "texts", label: "Textos & SEO" },
   { id: "media", label: "Mídia" },
 ];
-

@@ -1,7 +1,11 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { getAdminFromCookies } from "@shared/lib/auth/admin";
-import { getSupabaseServer } from "@shared/lib/supabase/server";
 import { getMeBaseUrl } from "@shared/lib/melhor-envio/client";
+import {
+  meOAuthTokenResponseSchema,
+  type MeOAuthTokenResponse,
+} from "@shared/lib/melhor-envio/melhorEnvio.schema";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
   const admin = await getAdminFromCookies();
@@ -14,7 +18,7 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     return NextResponse.redirect(
-      `${process.env.NEXT_PUBLIC_BASE_URL ?? ""}/admin?me_error=${encodeURIComponent(error)}`,
+      new URL(`/admin?me_error=${encodeURIComponent(error)}`, request.url),
     );
   }
 
@@ -37,8 +41,7 @@ export async function GET(request: NextRequest) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000";
   const redirectUri = `${baseUrl}/api/admin/melhor-envio/oauth/callback`;
 
-  // Exchange code for tokens
-  let tokenData: { access_token: string; refresh_token: string; expires_in: number };
+  let tokenData: MeOAuthTokenResponse;
   try {
     const res = await fetch(`${getMeBaseUrl()}/oauth/token`, {
       method: "POST",
@@ -62,14 +65,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Token exchange failed" }, { status: 502 });
     }
 
-    tokenData = await res.json();
+    const parsedToken = meOAuthTokenResponseSchema.safeParse(await res.json());
+    if (!parsedToken.success) {
+      return NextResponse.json({ error: "Invalid token response from Melhor Envio" }, { status: 502 });
+    }
+    tokenData = parsedToken.data;
   } catch (err) {
     console.error("[me/oauth/callback] fetch error:", (err as Error)?.message);
     return NextResponse.json({ error: "Network error during token exchange" }, { status: 502 });
-  }
-
-  if (!tokenData.refresh_token) {
-    return NextResponse.json({ error: "No refresh_token in response" }, { status: 502 });
   }
 
   // Persist refresh_token in app_secrets (upsert)
@@ -83,9 +86,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Failed to persist token" }, { status: 500 });
   }
 
-  // Clear CSRF cookie and redirect to admin dashboard with success flag
-  const adminUrl = `${process.env.NEXT_PUBLIC_BASE_URL ?? ""}/admin?me_connected=1`;
-  const response = NextResponse.redirect(adminUrl);
+  const response = NextResponse.redirect(new URL("/admin?me_connected=1", request.url));
   response.cookies.delete("me_oauth_state");
 
   return response;

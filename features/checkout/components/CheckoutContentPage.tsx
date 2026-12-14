@@ -2,7 +2,7 @@
 import { Lock, Loader2, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import MobileNavHeader from "@/features/checkout/components/CheckoutHeader";
+import MobileNavHeader from "@features/checkout/components/CheckoutHeader";
 import OrderSummarySidebar from "@features/checkout/components/OrderSummarySidebar";
 import { IdentificationModule } from "@features/checkout/components/IdentificationModule";
 import { AddressModule } from "@features/checkout/components/AddressModule";
@@ -16,7 +16,7 @@ const bagSvg = encodeURIComponent(
 );
 
 export default function CheckoutContentPage() {
-  const { t } = useTranslation("checkout");
+  const { t } = useTranslation(["checkout", "general"]);
   const router = useRouter();
   const {
     phase,
@@ -30,11 +30,11 @@ export default function CheckoutContentPage() {
 
   if (phase.status === "pix") {
     return (
-      <main className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors">
+      <div className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors">
         <MobileNavHeader
           breadcrumb={{
             isActive: true,
-            items: [{ navs: t("breadcrumb.checkout"), url: "" }],
+            items: [{ navs: t("checkout.title"), url: "" }],
           }}
           icon={ShoppingBag}
           finishingOrder={false}
@@ -46,17 +46,17 @@ export default function CheckoutContentPage() {
           pixCopyPaste={phase.pixCopyPaste}
           totalBRL={phase.totalBRL}
         />
-      </main>
+      </div>
     );
   }
 
   if (phase.status === "boleto") {
     return (
-      <main className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors">
+      <div className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors">
         <MobileNavHeader
           breadcrumb={{
             isActive: true,
-            items: [{ navs: t("breadcrumb.checkout"), url: "" }],
+            items: [{ navs: t("checkout.title"), url: "" }],
           }}
           icon={ShoppingBag}
           finishingOrder={false}
@@ -68,12 +68,12 @@ export default function CheckoutContentPage() {
           barcode={phase.barcode}
           totalBRL={phase.totalBRL}
         />
-      </main>
+      </div>
     );
   }
 
   return (
-    <main
+    <div
       className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors"
       style={{
         backgroundImage: `url("data:image/svg+xml,${bagSvg}")`,
@@ -85,8 +85,8 @@ export default function CheckoutContentPage() {
         breadcrumb={{
           isActive: true,
           items: [
-            { navs: t("breadcrumb.cart"), url: "/cart" },
-            { navs: t("breadcrumb.checkout"), url: "" },
+            { navs: t("cart.title"), url: "/cart" },
+            { navs: t("checkout.title"), url: "" },
           ],
         }}
         icon={ShoppingBag}
@@ -118,7 +118,7 @@ export default function CheckoutContentPage() {
             ) : (
               <Lock size={14} />
             )}
-            {isSubmitting ? "Processando..." : t("sidebar.confirmOrder")}
+            {isSubmitting ? t("general:status.processing") : t("actions.confirmOrder")}
           </button>
         </form>
 
@@ -126,6 +126,6 @@ export default function CheckoutContentPage() {
           <OrderSummarySidebar isFinished={true} isSubmitting={isSubmitting} />
         </div>
       </div>
-    </main>
+    </div>
   );
 }

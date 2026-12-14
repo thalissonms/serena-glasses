@@ -1,13 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowRightIcon, MessageCircle, Share2 } from "lucide-react";
+import { ArrowRightIcon, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { HomeStory } from "@features/home/types/homeStory.types";
 import { WishlistButton } from "@features/wishlist/components/WishlistButton";
-import { useReviewsOverlay } from "@features/products/hooks/useReviewsOverlay";
 import clsx from "clsx";
-
 import { smartShare } from "@shared/utils/smartShare";
 
 async function shareStory(url: string, title: string) {
@@ -23,39 +21,18 @@ interface StoryActionBarProps {
 export function StoryActionBar({ story, onClose }: StoryActionBarProps) {
   const { t } = useTranslation("home");
   const router = useRouter();
-  const openReviews = useReviewsOverlay((s) => s.openFor);
-
-  const isProduct = story.kind === "product" && !!story.productId;
-
-  function handleReviews() {
-    if (!isProduct || !story.productId) return;
-    onClose();
-    requestAnimationFrame(() => {
-      openReviews(story.productId!, story.productName ?? story.title);
-    });
-  }
 
   return (
     <div className="h-30 flex relative isolate items-end shrink-0 bg-linear-to-t from-brand-pink-bg-dark/80 via-brand-pink-bg-dark/60 to-brand-pink-bg-dark/0">
       <div className="w-full flex items-center justify-between gap-4 px-2 pb-4">
         <div className="flex items-end h-full pt-4 gap-4 pl-4">
-          {isProduct && story.productId && (
+          {story.kind === "product" && (
             <WishlistButton
               productId={story.productId}
               size={28}
               className="text-white hover:text-brand-pink transition-colors cursor-pointer"
             />
           )}
-
-          {/* {isProduct && (
-            <button
-              aria-label={t("storyViewer.reviews")}
-              onClick={handleReviews}
-              className="text-white/80 hover:text-brand-pink transition-colors cursor-pointer ml-1"
-            >
-              <MessageCircle size={28} strokeWidth={2} />
-            </button>
-          )} */}
 
           <button
             aria-label={t("storyViewer.share")}

@@ -1,8 +1,8 @@
 "use client";
 import { CreditCard, QrCode, FileText, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCheckoutForm } from "../../providers/checkout.rhf";
-import { PaymentMethod } from "../../enums/checkout.enum";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
+import { PaymentMethod } from "@features/checkout/consts/checkout.const";
 import { SectionHeader } from "../SectionHeader";
 import { RHFTextInput, RHFMaskedInput } from "@shared/components/forms";
 import { MAX_ATTEMPTS } from "@features/checkout/services/paymentRetry";
@@ -151,7 +151,7 @@ export function PaymentModuleMobile({
 
       <div className="mt-6">
         <MobileStepButton onClick={handleContinue}>
-          {t("cart.continue", { defaultValue: "Continuar" })}
+          {t("actions.continue")}
         </MobileStepButton>
       </div>
     </div>

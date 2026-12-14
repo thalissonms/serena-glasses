@@ -1,7 +1,13 @@
-export interface HomeStory {
-  id: string;
-  kind: "product" | "manual";
+/**
+ * Types: homeStory — contrato discriminado de stories ativos na home e linha crua do banco.
+ *
+ * Separa variantes product e manual para estreitamento seguro em componentes.
+ *
+ * Usado em: homeStoriesPublic.service, StoryViewerModal, StoryMedia, StoryActionBar.
+ */
 
+interface HomeStoryBase {
+  id: string;
   mediaType: "image" | "video";
   mediaUrl: string;
   posterUrl?: string;
@@ -9,17 +15,25 @@ export interface HomeStory {
   ctaLabel: string;
   title: string;
   subtitle?: string;
-
   avatarKind: "icon" | "label";
   avatarIconName?: string;
   avatarLabel?: string;
-
-  productId?: string;
-  productSlug?: string;
-  productName?: string;
-  productShortDescription?: string;
-  productInStock?: boolean;
 }
+
+export interface ProductHomeStory extends HomeStoryBase {
+  kind: "product";
+  productId: string;
+  productSlug: string;
+  productName: string;
+  productShortDescription?: string;
+  productInStock: boolean;
+}
+
+export interface ManualHomeStory extends HomeStoryBase {
+  kind: "manual";
+}
+
+export type HomeStory = ProductHomeStory | ManualHomeStory;
 
 export interface HomeStoryRow {
   id: string;
@@ -42,6 +56,6 @@ export interface HomeStoryRow {
   active: boolean;
   starts_at: string | null;
   ends_at: string | null;
-  created_at: string;
-  updated_at: string;
+  created_at: string | null;
+  updated_at: string | null;
 }

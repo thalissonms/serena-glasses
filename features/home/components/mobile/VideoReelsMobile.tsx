@@ -4,10 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { m } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { useStoryViewer } from "@features/home/hooks/useStoryViewer";
+import { useStoryViewer } from "@features/home/store/storyViewer.store";
 import { useHomeStories } from "@features/home/hooks/useHomeStories";
-import HeaderDivider from "./HeaderDivider";
-import { PlayCircleIcon, PlayIcon } from "@heroicons/react/24/solid";
+import { PlayIcon } from "@heroicons/react/24/solid";
 import clsx from "clsx";
 
 const VideoReelsMobile = () => {
@@ -26,7 +25,7 @@ const VideoReelsMobile = () => {
 
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     if (stories.length === 0) return;
@@ -128,7 +127,7 @@ const VideoReelsMobile = () => {
               key={story.id}
               type="button"
               ref={(el) => {
-                cardRefs.current[i] = el as unknown as HTMLDivElement;
+                cardRefs.current[i] = el;
                 return () => { cardRefs.current[i] = null; };
               }}
               onClick={() => openStoryViewer(stories, i)}

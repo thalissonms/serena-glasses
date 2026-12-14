@@ -41,7 +41,7 @@ export function Card({ children, variant = "flat", padding = true, className, ti
         {title && (
           <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
             <p className="font-mono text-[12px] uppercase tracking-[0.3em] text-brand-pink">
-              // {title}
+              {`// ${title}`}
             </p>
           </div>
         )}

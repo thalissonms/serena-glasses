@@ -1,3 +1,99 @@
 {
-    "siteTitle": "Serena Glasses"
+  "siteTitle": "Serena Glasses",
+  "actions": {
+    "back": "Back",
+    "close": "Close",
+    "continueShopping": "Continue shopping",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "clearSearch": "Clear search",
+    "closeBanner": "Close banner",
+    "closePromoBanner": "Close promotional banner"
+  },
+  "status": {
+    "loading": "Loading...",
+    "processing": "Processing...",
+    "sending": "Sending...",
+    "free": "Free"
+  },
+  "share": {
+    "linkCopied": "Link copied to clipboard!",
+    "copyFailed": "Could not copy link."
+  },
+  "phone": {
+    "countryCodeAria": "Country code"
+  },
+  "maintenance": {
+    "title": "Under Maintenance",
+    "defaultMessage": "We are currently under maintenance. We will be back soon!",
+    "expectedReturn": "Expected return:"
+  },
+  "orderTrack": {
+    "heading": "Track Order",
+    "subheading": "Enter your order number and email address",
+    "orderNumberLabel": "Order number",
+    "emailLabel": "Order email",
+    "emailPlaceholder": "your@email.com",
+    "notFound": "Order not found. Please check your order number and email.",
+    "searchButton": "Find order",
+    "placedAt": "Order placed on {{date}}",
+    "trackingTitle": "Tracking",
+    "historyTitle": "Tracking history",
+    "atTime": "{{date}} at {{time}}",
+    "itemsTitle": "Order items",
+    "total": "Total",
+    "addressTitle": "Shipping address",
+    "postalCodeLabel": "Postal code",
+    "paymentTitle": "Payment",
+    "status": {
+      "pending": "Awaiting payment",
+      "paid": "Payment confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "payment_failed": "Payment failed",
+      "refunded": "Refunded"
+    },
+    "paymentMethods": {
+      "card": "Credit card",
+      "pix": "PIX",
+      "boleto": "Bank slip (Boleto)"
+    }
+  },
+  "reviewPage": {
+    "promptExperience": "How was your experience with this product?",
+    "defaultProduct": "Product",
+    "submitted": {
+      "title": "Thank you, {{name}}!",
+      "desc": "Your review has been submitted and will be reviewed by our team. Once approved, it will appear on the product page.",
+      "instagramHint": "Share your photo with us on Instagram"
+    },
+    "expired": {
+      "title": "Link expired",
+      "desc": "This review link has expired. Contact us on Instagram"
+    },
+    "form": {
+      "selectRatingError": "Please select a star rating.",
+      "submitError": "Failed to submit. Please try again.",
+      "connectionError": "Connection error. Please try again.",
+      "submittedTitle": "Thank you for your review!",
+      "submittedDesc": "Your review for {{product}} has been submitted and will be reviewed by our team.",
+      "ratingLabel": "Your rating",
+      "starAria_one": "{{count}} star",
+      "starAria_other": "{{count}} stars",
+      "ratingLevels": {
+        "1": "Poor",
+        "2": "Fair",
+        "3": "Good",
+        "4": "Great",
+        "5": "Perfect!"
+      },
+      "commentLabel": "Your review",
+      "optional": "(optional)",
+      "commentPlaceholder": "Tell us about your experience with this product...",
+      "charsRemaining": "{{count}} characters remaining",
+      "submit": "Submit review"
+    }
+  }
 }

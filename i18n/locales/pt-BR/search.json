@@ -16,7 +16,8 @@
     "count_other": "{{count}} resultados",
     "empty": "Nenhum resultado para \"{{q}}\"",
     "emptyHint": "Tente outras palavras-chave ou remova os filtros.",
-    "listHeader": "{{count}} resultados ✦ deslize pra explorar"
+    "listHeader_one": "{{count}} resultado ✦ deslize pra explorar",
+    "listHeader_other": "{{count}} resultados ✦ deslize pra explorar"
   },
   "emptyResults": {
     "title": "Sem resultados",
@@ -26,8 +27,6 @@
   "seeAll": "Ver todos ({{count}})",
   "promptShort": "Digite ao menos 2 caracteres para buscar",
   "suggestions": "Explore por categoria",
-  "back": "Voltar",
   "openFilters": "Abrir filtros",
-  "activeFilters": "Filtros ativos",
   "removeFilter": "Remover filtro {{label}}"
 }

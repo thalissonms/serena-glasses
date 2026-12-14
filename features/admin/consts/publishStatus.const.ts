@@ -1,4 +1,4 @@
-import { PublishStatus } from "../types/shared/publishStatus.type";
+import { PublishStatus } from "../types/shared/publishStatus.types";
 
 export const PUBLISH_STATUS_CONFIG: Record<PublishStatus, { dot: string; label: string; cls: string }> = {
     live: {

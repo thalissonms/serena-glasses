@@ -1,16 +1,6 @@
 {
-  "nav": {
-    "home": "Início",
-    "products": "Produtos",
-    "contact": "Contato"
-  },
   "showcase": {
     "logoAlt": "Logo da Serena Glasses"
-  },
-  "carousel": {
-    "prev": "Produto anterior",
-    "next": "Próximo produto",
-    "goTo": "Ir para produto"
   },
   "highlights": {
     "freeShipping": "FRETE GRÁTIS",
@@ -22,6 +12,7 @@
   },
   "footer": {
     "about": "Sobre a",
+    "aboutDescription": "Boutique de óculos solares e acessórios com identidade autêntica e proteção UV400.",
     "siteMap": "Mapa do Site",
     "followUs": "Siga-nos",
     "credits": "Créditos",
@@ -29,22 +20,21 @@
     "allRightsReserved": "Todos os direitos reservados.",
     "links": {
       "home": "Início",
+      "products": "Produtos",
       "outlet": "Outlet",
-      "promotions": "Promoções"
+      "promotions": "Promoções",
+      "trackOrder": "Rastrear pedido"
     }
   },
-  "newArrivals": {
-    "title": "Novidades",
-    "subtitle": "Acabou de chegar na Serena",
-    "viewAll": "Ver todos os modelos"
-  },
   "reels": {
-    "title": "News",
-    "subtitle": "os óculos em movimento",
-    "dotLabel": "Ir para vídeo {{number}}"
+    "title": "News"
   },
   "catalog": {
-    "ariaLabel": "Catálogo de produtos"
+    "ariaLabel": "Catálogo de produtos",
+    "emptySection": "Nenhum produto disponível nesta seção."
+  },
+  "bannerPromo": {
+    "imageAlt": "Promoção Serena Glasses"
   },
   "storyViewer": {
     "close": "Fechar",
@@ -53,7 +43,6 @@
     "unlike": "Remover dos favoritos",
     "reviews": "Ver avaliações",
     "share": "Compartilhar",
-    "comment": "Comentar",
     "soldOut": "ESGOTADO",
     "tapLeft": "Story anterior",
     "tapRight": "Próximo story",

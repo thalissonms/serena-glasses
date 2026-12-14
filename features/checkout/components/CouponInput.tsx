@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
-import { X, Tag, Loader2, CheckCheck, Check } from "lucide-react";
+import { X, Tag, Loader2, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { y2kToast } from "@shared/lib/y2kToast";
 import { useCartStore } from "@features/cart/store/cart.store";
 import { formatPrice } from "@features/products/utils/formatPrice";
 
 export default function CouponInput() {
+  const { t } = useTranslation("checkout");
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -36,7 +38,7 @@ export default function CouponInput() {
       const data = await res.json();
 
       if (!data.ok) {
-        y2kToast.error(data.error ?? "Cupom inválido");
+        y2kToast.error(data.error ?? t("coupon.invalidError"));
         return;
       }
 
@@ -46,11 +48,12 @@ export default function CouponInput() {
         discount_type: data.discount_type,
         discount_value: data.discount_value,
         discount_applied_cents: data.discount_applied_cents,
+        free_shipping: Boolean(data.free_shipping),
       });
       setCode("");
-      y2kToast.success(`Cupom ${data.code} aplicado!`);
+      y2kToast.success(t("coupon.appliedToast", { code: data.code }));
     } catch {
-      y2kToast.error("Erro ao validar cupom");
+      y2kToast.error(t("coupon.validateError"));
     } finally {
       setLoading(false);
     }
@@ -67,7 +70,7 @@ export default function CouponInput() {
             </span>
             <p className="font-inter text-[11px] text-gray-500 dark:text-gray-400">
               {appliedCoupon.discount_type === "free_shipping"
-                ? "Frete grátis"
+                ? t("coupon.freeShippingLabel")
                 : `-${formatPrice(appliedCoupon.discount_applied_cents)}`}
             </p>
           </div>
@@ -75,8 +78,8 @@ export default function CouponInput() {
         <button
           type="button"
           onClick={removeCoupon}
-          className="text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors"
-          aria-label="Remover cupom"
+          className="text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors cursor-pointer"
+          aria-label={t("coupon.removeAriaLabel")}
         >
           <X size={14} />
         </button>
@@ -91,7 +94,7 @@ export default function CouponInput() {
         value={code}
         onChange={(e) => setCode(e.target.value.toUpperCase())}
         onKeyDown={(e) => e.key === "Enter" && handleApply()}
-        placeholder="Código do cupom"
+        placeholder={t("coupon.placeholder")}
         maxLength={40}
         className="max-w-[80%] flex-1 focus:shadow-[4px_4px_0] focus:shadow-brand-black border-2 focus:border-brand-black dark:border-brand-pink bg-white dark:bg-[#0a0a0a] dark:text-white font-poppins text-xs font-semibold uppercase tracking-wider px-3 py-2 outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-400 dark:placeholder:text-gray-500 transition-all duration-300"
       />

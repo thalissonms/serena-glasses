@@ -1,25 +1,27 @@
+/**
+ * Component: AddressModuleMobile — etapa de endereço e cotação de frete no wizard mobile.
+ *
+ * Valida a subseção `address` antes de avançar para a seleção de método de pagamento.
+ *
+ * Usado em: CheckoutMobileContent.
+ */
 "use client";
 
 import { useTranslation } from "react-i18next";
 import Image from "next/image";
 import clsx from "clsx";
 import { MapPin, Search } from "lucide-react";
-import { BrazilianState } from "@shared/location/location.enum";
+import { BRAZILIAN_STATE_OPTIONS } from "@shared/location/location.const";
 import {
   RHFTextInput,
   RHFCEPInput,
   RHFSelectInput,
 } from "@shared/components/forms";
-import { useCheckoutForm } from "../../providers/checkout.rhf";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { ShippingOptions } from "../ShippingOptions";
 import { SectionHeaderMobile } from "./SectionHeaderMobile";
 import { y2kToast } from "@shared/lib/y2kToast";
 import { useAddressLogic } from "../../hooks/useAddressLogic";
-
-const STATE_OPTIONS = Object.values(BrazilianState).map((s) => ({
-  value: s,
-  label: s,
-}));
 
 interface AddressModuleMobileProps {
   nextStep: () => void;
@@ -58,12 +60,7 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
     if (valid) {
       nextStep();
     } else {
-      y2kToast.error(
-        t("address.fillRequired", {
-          defaultValue:
-            "Preencha todos os campos do endereço antes de continuar.",
-        }),
-      );
+      y2kToast.error(t("address.fillRequired"));
     }
   };
 
@@ -106,7 +103,7 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
               target="_blank"
               className="text-sm font-bold absolute top-18 right-16 text-brand-pink/80 hover:to-brand-pink"
             >
-              Não sei meu CEP
+              {t("address.unknownCep")}
             </a>
           </div>
         </div>
@@ -167,7 +164,7 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
                 label={t("address.state")}
                 options={[
                   { value: "", label: t("address.statePlaceholder") },
-                  ...STATE_OPTIONS,
+                  ...BRAZILIAN_STATE_OPTIONS,
                 ]}
                 required
               />

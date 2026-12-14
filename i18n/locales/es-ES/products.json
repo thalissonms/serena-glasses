@@ -1,4 +1,7 @@
 {
+  "meta": {
+    "notFoundTitle": "Producto no encontrado | Serena Glasses"
+  },
   "page": {
     "colorLabel": "Color:",
     "addToCart": "Añadir al Carrito",
@@ -7,12 +10,11 @@
     "buyNow": "Comprar Ahora",
     "buyNowAria": "Comprar {{name}} ahora",
     "installments": "Hasta 6 cuotas sin intereses",
-    "back": "Volver",
     "delivery": {
       "sectionTitle": "Envío & Garantías",
       "daily": {
-        "title": " Envío en 2 días hábiles.",
-        "desc": " Realizamos envíos en un plazo de 2 días hábiles a todo Brasil."
+        "title": "Envío en 2 días hábiles",
+        "desc": "Realizamos envíos en un plazo de 2 días hábiles a todo Brasil"
       },
       "exchange": {
         "title": "Cambio gratis",
@@ -28,14 +30,10 @@
     "title": "Todos los Lentes",
     "titleOutlet": "Outlet",
     "titleSale": "Promociones",
-    "resultCount": "{{count}} producto encontrado",
-    "resultCount_plural": "{{count}} productos encontrados",
+    "collectionBadge": "Colección",
+    "resultCount_one": "{{count}} producto encontrado",
+    "resultCount_other": "{{count}} productos encontrados",
     "filterAll": "Todos",
-    "filterSunglasses": "Solares",
-    "filterMiniDrop": "Mini Drop",
-    "filterAccessories": "Accesorios",
-    "filterOutlet": "Outlet",
-    "filterSale": "Promociones",
     "sortFeatured": "Destacados",
     "sortNewest": "Más Recientes",
     "sortPriceAsc": "Menor Precio",
@@ -48,20 +46,17 @@
     "newBadge": "Nuevo",
     "outletBadge": "Outlet",
     "soldOut": "Agotado",
+    "outOfStock": "No disponible",
+    "colorsAvailable": "Colores Disponibles",
+    "colorsShort": "Colores",
     "addToFavorites": "Añadir a favoritos"
   },
   "feed": {
     "actionLike": "Favoritar",
     "actionComment": "Ver reseñas de",
     "actionShare": "Compartir",
-    "actionSave": "Guardar",
-    "viewReviews": "Ver las {{count}} reseñas",
     "reviewsTitle": "Reseñas",
-    "reviewsClose": "Cerrar reseñas",
-    "writeReview": "Escribir reseña",
-    "actionView": "Ver producto",
-    "unavailable": "No disponible",
-    "soldOut": "Agotado"
+    "reviewsClose": "Cerrar reseñas"
   },
   "attributes": {
     "frameShape": {
@@ -100,6 +95,8 @@
       "title": "Especificaciones",
       "format": "Forma",
       "protection": "Protección",
+      "uvProtected": "UV400 — bloqueo total",
+      "uvNone": "Sin protección UV",
       "lensMaterial": "Material de lente",
       "frame": "Montura",
       "weight": "Peso",
@@ -110,7 +107,9 @@
     },
     "reviews": {
       "title": "Reseñas",
-      "count": "{{count}} reseñas",
+      "count_one": "{{count}} reseña",
+      "count_other": "{{count}} reseñas",
+      "empty": "Este producto aún no tiene reseñas publicadas.",
       "verified": "✓ Verificado"
     }
   }

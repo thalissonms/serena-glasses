@@ -1,4 +1,5 @@
-﻿import { getSupabaseServer } from "@shared/lib/supabase/server";
+﻿import { meOAuthTokenResponseSchema } from "@shared/lib/melhor-envio/melhorEnvio.schema";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 export function getMeBaseUrl(): string {
   return process.env.MELHOR_ENVIO_ENV === "production"
@@ -53,19 +54,17 @@ async function refreshAccessToken(): Promise<string> {
     throw new Error(`ME token refresh failed (${res.status}): ${text}`);
   }
 
-  const tokenData = (await res.json()) as {
-    access_token: string;
-    refresh_token: string;
-    expires_in: number;
-  };
+  const parsedToken = meOAuthTokenResponseSchema.safeParse(await res.json());
+  if (!parsedToken.success) {
+    throw new Error("Invalid OAuth token response from Melhor Envio");
+  }
+  const tokenData = parsedToken.data;
 
-  // Persist new refresh_token (rotates on each refresh)
   await getSupabaseServer().from("app_secrets").upsert(
     { key: "me_refresh_token", value: tokenData.refresh_token, updated_at: new Date().toISOString() },
     { onConflict: "key" },
   );
 
-  // Cache access_token with 60s safety margin
   cachedToken = {
     access_token: tokenData.access_token,
     expires_at: Date.now() + (tokenData.expires_in - 60) * 1000,

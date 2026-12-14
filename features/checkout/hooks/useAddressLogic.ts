@@ -1,119 +1,45 @@
 "use client";
+/**
+ * Gerencia visibilidade dos campos de endereço e cotação de frete com debounce.
+ */
 
 import { useEffect, useMemo, useState } from "react";
 import { useWatch } from "react-hook-form";
-
-import { useCheckoutForm } from "../providers/checkout.rhf";
+import i18n from "@i18n/i18n";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { useCartStore } from "@features/cart/store/cart.store";
 import { useCepAutofill } from "./useCepAutofill";
-
 import type { ShippingQuoteOption } from "@shared/lib/melhor-envio/types";
 
 export function useAddressLogic() {
   const { control } = useCheckoutForm();
-
-  const cep = useWatch({
-    control,
-    name: "address.cep",
-  }) as string;
-
-  const street = useWatch({
-    control,
-    name: "address.street",
-  }) as string;
-
-  const neighborhood = useWatch({
-    control,
-    name: "address.neighborhood",
-  }) as string;
-
-  const city = useWatch({
-    control,
-    name: "address.city",
-  }) as string;
-
-  const state = useWatch({
-    control,
-    name: "address.state",
-  }) as string;
-
-  const number = useWatch({
-    control,
-    name: "address.number",
-  }) as string;
-
-
+  const cep = useWatch({ control, name: "address.cep" }) as string;
+  const street = useWatch({ control, name: "address.street" }) as string;
+  const neighborhood = useWatch({ control, name: "address.neighborhood" }) as string;
+  const city = useWatch({ control, name: "address.city" }) as string;
+  const state = useWatch({ control, name: "address.state" }) as string;
+  const number = useWatch({ control, name: "address.number" }) as string;
 
   const items = useCartStore((s) => s.items);
+  const setSelectedShipping = useCartStore((s) => s.setSelectedShipping);
+  const { lockedFields, loading: cepLoading, error: cepError, resolved, handleFetch } = useCepAutofill();
 
-  const setSelectedShipping = useCartStore(
-    (s) => s.setSelectedShipping,
-  );
-
-
-
-  const {
-    lockedFields,
-    loading: cepLoading,
-    error: cepError,
-    resolved,
-    handleFetch,
-  } = useCepAutofill();
-
-
-
-  const [quoteOptions, setQuoteOptions] = useState<
-    ShippingQuoteOption[]
-  >([]);
-
+  const [quoteOptions, setQuoteOptions] = useState<ShippingQuoteOption[]>([]);
   const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
 
-  const [quoteError, setQuoteError] = useState<string | null>(
-    null,
+  const cleanCep = useMemo(() => (cep ?? "").replace(/\D/g, ""), [cep]);
+  const itemsKey = useMemo(
+    () => JSON.stringify(items.map((item) => ({ variantId: item.variantId, quantity: item.quantity }))),
+    [items],
   );
 
-
-
-  const cleanCep = useMemo(() => {
-    return (cep ?? "").replace(/\D/g, "");
-  }, [cep]);
-
-  const itemsKey = useMemo(() => {
-    return JSON.stringify(
-      items.map((item) => ({
-        variantId: item.variantId,
-        quantity: item.quantity,
-      })),
-    );
-  }, [items]);
-
-
-
-  const canSearch =
-    cleanCep.length === 8 && !cepLoading;
-
-  const showAddressBody =
-    resolved || Boolean(street);
-
-  const showStreetInput =
-    showAddressBody &&
-    !lockedFields.has("street") &&
-    !street;
-
-  const showNeighborhoodInput =
-    showAddressBody &&
-    !lockedFields.has("neighborhood") &&
-    !neighborhood;
-
-  const showCityInput =
-    showAddressBody &&
-    !lockedFields.has("city") &&
-    !city;
-
-  const showStateInput =
-    showAddressBody &&
-    !lockedFields.has("state") &&
-    !state;
+  const canSearch = cleanCep.length === 8 && !cepLoading;
+  const showAddressBody = resolved || Boolean(street);
+  const showStreetInput = showAddressBody && !lockedFields.has("street");
+  const showNeighborhoodInput = showAddressBody && !lockedFields.has("neighborhood");
+  const showCityInput = showAddressBody && !lockedFields.has("city");
+  const showStateInput = showAddressBody && !lockedFields.has("state");
 
 
   useEffect(() => {
@@ -176,10 +102,7 @@ export function useAddressLogic() {
         }
       } catch {
         if (!cancelled) {
-          setQuoteError(
-            "Erro ao calcular frete. Tente novamente.",
-          );
-
+          setQuoteError(i18n.t("checkout:shipping.quoteError"));
           setQuoteOptions([]);
           setSelectedShipping(null);
         }

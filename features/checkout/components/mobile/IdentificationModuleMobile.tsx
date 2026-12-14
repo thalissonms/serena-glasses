@@ -1,6 +1,6 @@
 "use client";
 import { useTranslation } from "react-i18next";
-import { useCheckoutForm } from "../../providers/checkout.rhf";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { SectionHeader } from "../SectionHeader";
 import {
   RHFTextInput,
@@ -53,7 +53,7 @@ export function IdentificationModuleMobile({
         />
         <div className="mt-2">
           <MobileStepButton onClick={handleContinue}>
-            {t("cart.continue", { defaultValue: "Continuar" })}
+            {t("actions.continue")}
           </MobileStepButton>
         </div>
       </div>

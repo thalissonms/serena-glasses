@@ -1,13 +1,18 @@
 /**
- * API Route: GET/PUT /api/admin/site-highlight — lê e atualiza o highlight promocional.
- *
- * GET retorna o registro singleton (id=1). PUT faz upsert com image_url_light, image_url_dark e position.
- *
- * Usado em: SiteHightlight (admin/banners).
+ * Endpoints `GET`/`PUT`/`DELETE /api/admin/site-highlight` — lê, atualiza e remove o highlight da home.
+ * Valida URLs de imagem via Zod e remove objetos antigos no Storage ao deletar o highlight.
  */
 import { NextResponse } from "next/server";
-import { getSupabaseServer } from "@shared/lib/supabase/server";
+import { siteHighlightPutSchema } from "@features/admin/schemas/siteHighlight.schema";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
+
+function storagePathFromHighlightUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const marker = "/object/public/site-highlights/";
+  const idx = url.indexOf(marker);
+  return idx >= 0 ? url.slice(idx + marker.length) : null;
+}
 
 export const GET = withAdmin(async () => {
   const { data, error } = await getSupabaseServer()
@@ -17,7 +22,6 @@ export const GET = withAdmin(async () => {
     .single();
 
   if (error && error.code !== "PGRST116") {
-    // Ignore 'No rows found' error
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
@@ -28,30 +32,43 @@ export const PUT = withAdmin(async (req) => {
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
 
-  const { image_url_light, image_url_dark, position = 0 } = body;
-
-  if (!image_url_light || !image_url_dark) {
-    return NextResponse.json({ error: "Both image_url_light and image_url_dark are required" }, { status: 400 });
+  const parsed = siteHighlightPutSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Validation failed", issues: parsed.error.issues },
+      { status: 400 },
+    );
   }
-
-  const parsedPosition = typeof position === "number" && Number.isInteger(position) && position >= 0
-    ? position
-    : 0;
 
   const { data, error } = await getSupabaseServer()
     .from("site_highlight")
-    .upsert({
-      id: 1,
-      image_url_light,
-      image_url_dark,
-      position: parsedPosition,
-    })
+    .upsert({ id: 1, ...parsed.data })
     .select()
     .single();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json(data);
+});
+
+export const DELETE = withAdmin(async () => {
+  const supabase = getSupabaseServer();
+  const { data: existing } = await supabase
+    .from("site_highlight")
+    .select("image_url_light, image_url_dark")
+    .eq("id", 1)
+    .maybeSingle();
+
+  const paths = [
+    storagePathFromHighlightUrl(existing?.image_url_light),
+    storagePathFromHighlightUrl(existing?.image_url_dark),
+  ].filter((p): p is string => Boolean(p));
+
+  if (paths.length > 0) {
+    await supabase.storage.from("site-highlights").remove(paths);
   }
 
-  return NextResponse.json(data);
+  const { error } = await supabase.from("site_highlight").delete().eq("id", 1);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  return NextResponse.json({ ok: true });
 });

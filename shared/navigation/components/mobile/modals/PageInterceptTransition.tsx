@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ReactNode, useEffect, useRef } from "react";
 import { useMounted } from "@shared/hooks/useMounted";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";
-import StartsBackground from "@shared/components/layout/Backgrounds/StartsBackground";
+import StarsBackground from "@shared/components/layout/Backgrounds/StarsBackground";
 
 type Props = {
   children: ReactNode;
@@ -122,9 +122,9 @@ export default function PageInterceptTransition({ children }: Props) {
     >
 
       {enabled && (
-        <StartsBackground variant="faint" particleCount={60}>
+        <StarsBackground variant="faint" particleCount={60}>
           {children}
-        </StartsBackground>
+        </StarsBackground>
       )}
       {!enabled && children}
     </m.div>

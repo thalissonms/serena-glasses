@@ -6,10 +6,16 @@
   },
   "title": "Wishlist",
   "ariaLabel": "Your wishlist",
-  "back": "back",
   "empty": {
     "title": "Empty List",
     "description": "Save the glasses you love while exploring our collection."
+  },
+  "dropdown": {
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "emptyTitle": "No favorites yet",
+    "emptyHint": "Tap ♡ on any product",
+    "viewAllProducts": "View all products"
   },
   "listAriaLabel": "Wishlisted products",
   "removeAriaLabel": "Remove {{name}} from wishlist"

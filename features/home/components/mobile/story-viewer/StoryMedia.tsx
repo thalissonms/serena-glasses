@@ -27,19 +27,22 @@ export function StoryMedia({ story, onPrev, onNext, onPauseChange, onDurationCha
   const { data: wishlistItems = [] } = useWishlist();
   const { mutate: toggle } = useToggleWishlist();
 
-  const isProduct = story.kind === "product" && !!story.productId;
-  const isWishlisted = wishlistItems.some((item) => item.product_id === story.productId);
+  const productId = story.kind === "product" ? story.productId : undefined;
+  const isWishlisted = productId ? wishlistItems.some((item) => item.product_id === productId) : false;
 
   useEffect(() => {
     setHasError(false);
   }, [story.id]);
 
+  const burstTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   function handleWishlist() {
-    if (!isProduct || !story.productId) return;
+    if (story.kind !== "product") return;
     toggle({ productId: story.productId, isWishlisted });
     if (!isWishlisted) {
       setShowBurst(true);
-      setTimeout(() => setShowBurst(false), 700);
+      if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+      burstTimerRef.current = setTimeout(() => setShowBurst(false), 700);
     }
   }
 
@@ -47,7 +50,10 @@ export function StoryMedia({ story, onPrev, onNext, onPauseChange, onDurationCha
   const { onTouchStart, onTouchEnd } = useSwipe(onNext, onPrev, 60);
   const longPressRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  useEffect(() => () => clearTimeout(longPressRef.current), []);
+  useEffect(() => () => {
+    clearTimeout(longPressRef.current);
+    if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
+  }, []);
 
   const handlePointerDown = () => {
     onPauseChange(true);
@@ -107,10 +113,9 @@ export function StoryMedia({ story, onPrev, onNext, onPauseChange, onDurationCha
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      {/* Poster / imagem base */}
       {(story.posterUrl ?? (story.mediaType === "image" ? story.mediaUrl : null)) && (
         <Image
-          src={(story.posterUrl ?? story.mediaUrl)!}
+          src={story.posterUrl ?? story.mediaUrl}
           alt={story.title}
           fill
           sizes="100vw"
@@ -135,7 +140,7 @@ export function StoryMedia({ story, onPrev, onNext, onPauseChange, onDurationCha
 
       <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
 
-      {isProduct && !story.productInStock && (
+      {story.kind === "product" && !story.productInStock && (
         <div className="absolute inset-0 bg-red-900/80 flex items-center justify-center z-10 pointer-events-none">
           <span className="text-white text-xl font-shrikhand -rotate-6 tracking-widest drop-shadow-lg">
             {t("storyViewer.soldOut")}

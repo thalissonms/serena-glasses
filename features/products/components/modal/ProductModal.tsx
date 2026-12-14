@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, m } from "framer-motion";
-import { useProductModal } from '../../hooks/useProductModal';
+import { useProductModal } from '@features/products/store/productModal.store';
 import { Expand, Share2, X } from 'lucide-react';
 import ProductPageContent from '../ProductPageContent';
 import { useEffect } from 'react';
@@ -12,7 +12,6 @@ import { getPrimaryTag } from '../../utils/getPrimaryTag';
 import { useTranslation } from 'react-i18next';
 import { ProductBadgeY2K } from '../ProductBadge';
 import { discountPercentage } from '../../utils/formatPrice';
-import { y2kToast } from '@shared/lib/y2kToast';
 
 export default function ProductModal() {
     const { selectedProduct, closeModal } = useProductModal();

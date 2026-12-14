@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useWatch, useFormContext } from "react-hook-form";
+import i18n from "@i18n/i18n";
+import { isBrazilianState } from "@shared/location/location.const";
 
 type LockedField = "street" | "neighborhood" | "city" | "state";
 
@@ -44,10 +46,13 @@ export function useCepAutofill(): CepAutofillResult {
     setLockedFields(new Set());
 
     fetch(`https://viacep.com.br/ws/${clean}/json/`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data: ViaCepResponse) => {
         if (data.erro) {
-          setError("CEP não encontrado. Preencha o endereço manualmente.");
+          setError(i18n.t("checkout:address.cepNotFound"));
           setResolved(true);
           return;
         }
@@ -57,7 +62,7 @@ export function useCepAutofill(): CepAutofillResult {
           ["street", data.logradouro],
           ["neighborhood", data.bairro],
           ["city", data.localidade],
-          ["state", data.uf],
+          ["state", isBrazilianState(data.uf) ? data.uf : undefined],
         ];
 
         for (const [field, value] of fields) {
@@ -71,7 +76,7 @@ export function useCepAutofill(): CepAutofillResult {
         setResolved(true);
       })
       .catch(() => {
-        setError("Não foi possível buscar o CEP. Preencha o endereço manualmente.");
+        setError(i18n.t("checkout:address.cepFetchFailed"));
         setResolved(true);
       })
       .finally(() => setLoading(false));

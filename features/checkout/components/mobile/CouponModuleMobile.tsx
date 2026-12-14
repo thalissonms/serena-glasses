@@ -15,17 +15,15 @@ export function CouponModuleMobile({ nextStep }: CouponModuleMobileProps) {
     <div className="p-6 transition-colors">
       <SectionHeader
         step={4}
-        title={t("coupon.title", { defaultValue: "Cupom" })}
+        title={t("coupon.title")}
       />
       <div className="flex flex-col gap-4">
         <CouponInput />
         <p className="font-poppins text-[11px] text-gray-500 dark:text-gray-400 text-center">
-          {t("coupon.optionalHint", {
-            defaultValue: "Cupom é opcional. Você pode continuar sem aplicar.",
-          })}
+          {t("coupon.optionalHint")}
         </p>
         <MobileStepButton onClick={nextStep}>
-          {t("cart.continue", { defaultValue: "Continuar" })}
+          {t("actions.continue")}
         </MobileStepButton>
       </div>
     </div>

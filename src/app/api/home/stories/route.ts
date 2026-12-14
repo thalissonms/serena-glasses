@@ -1,3 +1,6 @@
+/**
+ * Endpoint `GET /api/home/stories` — retorna stories ativos agendados localizados por idioma.
+ */
 import { NextResponse } from "next/server";
 import { getPublicHomeStories } from "@features/home/services/homeStoriesPublic.service";
 
@@ -10,7 +13,7 @@ export async function GET(request: Request) {
     const stories = await getPublicHomeStories(lang);
     return NextResponse.json(stories);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/home/stories] error:", err instanceof Error ? err.message : String(err));
+    return NextResponse.json({ error: "Erro ao carregar stories" }, { status: 500 });
   }
 }

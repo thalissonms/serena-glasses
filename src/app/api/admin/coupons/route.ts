@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
 import { couponCreateSchema } from "@features/admin/schemas/couponCreate.schema";
@@ -33,7 +33,7 @@ export const POST = withAdmin(async (req) => {
     .eq("code", code)
     .maybeSingle();
 
-  if (existing) return NextResponse.json({ error: "CÃ³digo jÃ¡ em uso" }, { status: 409 });
+  if (existing) return NextResponse.json({ error: "Código já em uso" }, { status: 409 });
 
   const { data, error } = await getSupabaseServer()
     .from("coupons")

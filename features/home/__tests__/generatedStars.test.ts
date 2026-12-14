@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useGeneratedStars } from '../utils/generatedStars';
+import { useGeneratedStars } from '@features/home/hooks/useGeneratedStars';
 
 describe('useGeneratedStars', () => {
   it('gera a quantidade correta de estrelas', async () => {

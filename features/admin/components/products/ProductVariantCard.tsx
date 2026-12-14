@@ -2,11 +2,11 @@ import clsx from "clsx";
 import { ToggleLeft, ToggleRight, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { VariantWithStockInterface } from "../../types/product/productVariant.interface";
+import { VariantWithStockInterface } from "../../types/product/productVariant.types";
 import {
   useToggleInVariantStock,
   useUpdateVariantStock,
-} from "../../hooks/product/useProductVariantStock.hook";
+} from "../../hooks/product/useProductVariantStock";
 import { isApiError } from "../../utils/isApiError";
 
 export default function VariantCard({

@@ -1,36 +1,55 @@
+/**
+ * Page: /products — listagem do catálogo desktop/mobile com normalização segura de searchParams.
+ *
+ * Previne exceções quando parâmetros de filtro vêm duplicados na URL.
+ *
+ * Usado em: rotas públicas /products e filtros de vitrine.
+ */
 export const dynamic = "force-dynamic";
 
-import { getAllProducts } from "@features/products/services/productService";
-
-import { ProductsPageContent } from "@features/products/components/ProductsPageContent";
 import NewArrivalsMobile from "@features/home/components/mobile/NewArrivalsMobile";
-import StartsBackgroud from "@shared/components/layout/Backgrounds/StartsBackground";
-import { ListingParams } from "@features/products/types/productsFindParams.type";
+import { ProductsPageContent } from "@features/products/components/ProductsPageContent";
+import { getAllProducts } from "@features/products/services/productService";
+import type { ListingParams } from "@features/products/types/productsFindParams.types";
 import { filterAndSortProducts } from "@features/products/utils/filterProductsByParams";
-
+import StarsBackground from "@shared/components/layout/Backgrounds/StarsBackground";
+import { ResponsiveView } from "@shared/components/ResponsiveView";
+import { firstSearchParam } from "@shared/utils/searchParams";
 
 interface Props {
-  searchParams: Promise<ListingParams>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function ProductsPage({ searchParams }: Props) {
-  const params = await searchParams;
+  const sp = await searchParams;
+  const params: ListingParams = {
+    category: firstSearchParam(sp.category),
+    subcategory: firstSearchParam(sp.subcategory),
+    outlet: firstSearchParam(sp.outlet),
+    sale: firstSearchParam(sp.sale),
+    new: firstSearchParam(sp.new),
+    sort: firstSearchParam(sp.sort),
+    color: firstSearchParam(sp.color),
+    shape: firstSearchParam(sp.shape),
+  };
   const products = filterAndSortProducts(await getAllProducts(), params);
 
   return (
-    <>
-      <div className="hidden md:block z-10">
-        <StartsBackgroud>
-          <ProductsPageContent products={products} params={params} />
-        </StartsBackgroud>
-      </div>
-      <div className="md:hidden">
+    <ResponsiveView
+      desktop={
+        <div className="z-10">
+          <StarsBackground>
+            <ProductsPageContent products={products} params={params} />
+          </StarsBackground>
+        </div>
+      }
+      mobile={
         <NewArrivalsMobile
           news={!params.category}
           products={products}
           category={params.category}
         />
-      </div>
-    </>
+      }
+    />
   );
 }

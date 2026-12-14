@@ -1,16 +1,6 @@
 {
-  "nav": {
-    "home": "Inicio",
-    "products": "Productos",
-    "contact": "Contacto"
-  },
   "showcase": {
     "logoAlt": "Logo de Serena Glasses"
-  },
-  "carousel": {
-    "prev": "Producto anterior",
-    "next": "Siguiente producto",
-    "goTo": "Ir al producto"
   },
   "highlights": {
     "freeShipping": "ENVÍO GRATIS",
@@ -22,6 +12,7 @@
   },
   "footer": {
     "about": "Acerca de",
+    "aboutDescription": "Boutique de lentes de sol y accesorios con identidad auténtica y protección UV400.",
     "siteMap": "Mapa del Sitio",
     "followUs": "Síguenos",
     "credits": "Créditos",
@@ -29,31 +20,29 @@
     "allRightsReserved": "Todos los derechos reservados.",
     "links": {
       "home": "Inicio",
+      "products": "Productos",
       "outlet": "Outlet",
-      "promotions": "Promociones"
+      "promotions": "Promociones",
+      "trackOrder": "Rastrear pedido"
     }
   },
-  "newArrivals": {
-    "title": "Novedades",
-    "subtitle": "Recién llegado a Serena",
-    "viewAll": "Ver todos los modelos"
-  },
   "reels": {
-    "title": "News",
-    "subtitle": "los lentes en movimiento",
-    "dotLabel": "Ir al video {{number}}"
+    "title": "News"
   },
   "catalog": {
-    "ariaLabel": "Catálogo de productos"
+    "ariaLabel": "Catálogo de productos",
+    "emptySection": "Ningún producto disponible en esta sección."
+  },
+  "bannerPromo": {
+    "imageAlt": "Promoción Serena Glasses"
   },
   "storyViewer": {
     "close": "Cerrar",
     "story": "Story {{current}} de {{total}}",
-    "like": "Me gusta",
+    "like": "Favoritar",
     "unlike": "Quitar de favoritos",
     "reviews": "Ver reseñas",
     "share": "Compartir",
-    "comment": "Ver producto",
     "soldOut": "AGOTADO",
     "tapLeft": "Story anterior",
     "tapRight": "Siguiente story",

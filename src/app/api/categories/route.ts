@@ -1,5 +1,8 @@
+/**
+ * Endpoint `GET /api/categories` — retorna categorias ativas com suas subcategorias ordenadas.
+ */
 import { NextResponse } from "next/server";
-import { getActiveCategoriesWithSubs } from "@features/admin/services/categoriesList.service";
+import { getActiveCategoriesWithSubs } from "@features/categories/services/categoriesPublic.service";
 
 export const revalidate = 300;
 
@@ -8,7 +11,7 @@ export async function GET() {
     const items = await getActiveCategoriesWithSubs();
     return NextResponse.json({ items });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/categories] error:", err instanceof Error ? err.message : String(err));
+    return NextResponse.json({ error: "Erro ao carregar categorias" }, { status: 500 });
   }
 }

@@ -3,5 +3,20 @@
     "addLabel": "Agregar a favoritos",
     "removeLabel": "Quitar de favoritos",
     "added": "Agregado"
-  }
+  },
+  "title": "Favoritos",
+  "ariaLabel": "Tus favoritos",
+  "empty": {
+    "title": "Lista Vacía",
+    "description": "Guarda los lentes que te encantaron mientras exploras nuestra colección."
+  },
+  "dropdown": {
+    "itemCount_one": "{{count}} artículo",
+    "itemCount_other": "{{count}} artículos",
+    "emptyTitle": "Sin favoritos aún",
+    "emptyHint": "Toca el ♡ en los productos",
+    "viewAllProducts": "Ver todos los productos"
+  },
+  "listAriaLabel": "Productos favoritos",
+  "removeAriaLabel": "Quitar {{name}} de favoritos"
 }

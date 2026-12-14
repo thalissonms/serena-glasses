@@ -1,13 +1,22 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+﻿/**
+ * Route: GET /api/orders/[id]/status — consulta leve de status de pagamento de pedido.
+ *
+ * Valida o parâmetro UUID com dbIdSchema compartilhado antes da consulta.
+ *
+ * Usado em: Checkout PixPaymentScreen, BoletoPaymentScreen polling.
+ */
+import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
+import { dbIdSchema } from "@shared/schemas/primitives.schema";
 
-// Polling endpoint — retorna apenas o status do pedido.
-// Não requer autenticação mas o orderId é um UUID opaco — difícil de adivinhar.
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!dbIdSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid order ID" }, { status: 400 });
+  }
 
   const { data, error } = await getSupabaseServer()
     .from("orders")

@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { PublicHomeSection } from "@features/home/services/homeSectionsPublic.service";
-import { PublicSiteHighlight } from "@features/home/services/siteHighlightPublic.service";
+import type { PublicHomeSection } from "@features/home/types/homeSection.types";
+import type { SiteHighlightPublic } from "@features/home/types/siteHighlight.types";
 import ProductCardY2K from "@features/products/components/ProductCardY2K";
 import { pickLocale } from "@shared/utils/pickLocale";
 import SectionTitle from "@features/home/components/SectionTitle";
@@ -10,10 +10,12 @@ import SiteHighlight from "@features/home/components/SiteHighlight";
 
 interface Props {
   sections: PublicHomeSection[];
-  highlight: PublicSiteHighlight | null;
+  highlight: SiteHighlightPublic | null;
 }
 
 function SectionBlock({ section, lang }: { section: PublicHomeSection; lang: string }) {
+  const { t } = useTranslation("home");
+
   return (
     <section className="mx-auto w-full px-4 md:px-8">
       <div className="mb-8 flex flex-col items-center md:mb-12">
@@ -31,7 +33,7 @@ function SectionBlock({ section, lang }: { section: PublicHomeSection; lang: str
       {section.products.length === 0 && !section.is_special_component && (
         <div className="w-full rounded-lg border-4 border-dashed border-brand-black/20 py-12 text-center">
           <p className="font-mono text-xs tracking-widest text-brand-black/40 uppercase">
-            Nenhum produto disponível nesta seção.
+            {t("catalog.emptySection")}
           </p>
         </div>
       )}
@@ -48,16 +50,16 @@ export default function DynamicHomeSections({ sections, highlight }: Props) {
 
   return (
     <div className="flex flex-col gap-12 py-12 md:gap-16 md:py-16">
-      {highlightPosition === 0 && <SiteHighlight hightlight={highlight} />}
+      {highlightPosition === 0 && <SiteHighlight highlight={highlight} />}
 
       {sections.map((section, index) => (
         <div key={section.id} className="flex flex-col items-center justify-center">
           <SectionBlock section={section} lang={i18n.language} />
-          {highlightPosition === index + 1 && <div className="max-w-[87vw] mt-12"><SiteHighlight hightlight={highlight} /></div>}
+          {highlightPosition === index + 1 && <div className="max-w-[87vw] mt-12"><SiteHighlight highlight={highlight} /></div>}
         </div>
       ))}
 
-      {highlightPosition > sections.length && <SiteHighlight hightlight={highlight} />}
+      {highlightPosition > sections.length && <SiteHighlight highlight={highlight} />}
     </div>
   );
 }

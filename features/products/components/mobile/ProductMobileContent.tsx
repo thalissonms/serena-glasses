@@ -19,11 +19,12 @@ import type { ReviewItem } from "../ProductReviews";
 import clsx from "clsx";
 
 export default function ProductMobileContent({ product, reviews }: { product: Product; reviews?: ReviewItem[] }) {
-  const { t, i18n } = useTranslation("products");
-  const firstInStock = product.variants.findIndex((v) => v.inStock);
-  const [selectedColor, setSelectedColor] = useState(
-    firstInStock >= 0 ? firstInStock : 0,
+  const { t, i18n } = useTranslation(["products", "general"]);
+  const uniqueColors = product.variants.filter(
+    (v, i, arr) => arr.findIndex((x) => x.color.slug === v.color.slug) === i,
   );
+  const firstInStock = uniqueColors.findIndex((v) => v.inStock);
+  const [selectedColor, setSelectedColor] = useState(firstInStock >= 0 ? firstInStock : 0);
 
   const handleShare = useCallback(
     () => shareProduct(product.slug, product.name),
@@ -38,7 +39,7 @@ export default function ProductMobileContent({ product, reviews }: { product: Pr
         handleShared={handleShare}
         display={product.name}
         subtitle={getPrimaryTag(product, i18n.language)}
-        buttons={{ labelBack: t("page.back"), labelShared: `${t("feed.actionShare")} ${product.name}` }}
+        buttons={{ labelBack: t("general:actions.back"), labelShared: `${t("feed.actionShare")} ${product.name}` }}
       />
       <article className="flex flex-col gap-4 mb-22">
         <section className="">

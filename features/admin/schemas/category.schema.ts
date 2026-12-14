@@ -1,44 +1,95 @@
+/**
+ * Schema: category — validadores Zod v4 para categorias, subcategorias e formulários admin.
+ *
+ * Separa categoryShape (sem .default()) para PATCH seguro e unifica schemas dos forms.
+ *
+ * Usado em: api/admin/categories/*, CategoryCreateForm, CategoryEditClient, SubcategoryCreateForm.
+ */
 import { z } from "zod";
-import { ALLOWED_CATEGORY_ICONS } from "../consts/categoryIcons.const";
+import { ALLOWED_CATEGORY_ICONS } from "@features/admin/consts/categoryIcons.const";
+import { CATEGORY_KINDS } from "@features/categories/types/category.types";
+import { dbIdSchema, safeHrefSchema, shortSlugSchema } from "@shared/schemas/primitives.schema";
 
-const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const optionalNullableLabel = z.preprocess(
+  (v) => (v === "" ? null : v),
+  z.string().trim().max(60, "Máximo 60 caracteres").nullable().optional(),
+);
 
-export const categoryCreateSchema = z.object({
-  slug: z.string().regex(slugRegex, "Apenas letras minúsculas, números e hífens").max(40),
-  name_pt: z.string().min(1).max(60),
-  name_en: z.string().max(60).optional(),
-  name_es: z.string().max(60).optional(),
+const optionalNullableHref = z.preprocess(
+  (v) => (v === "" ? null : v),
+  safeHrefSchema.max(200, "Máximo 200 caracteres").nullable().optional(),
+);
+
+const categoryShape = z.object({
+  slug: shortSlugSchema,
+  name_pt: z.string().trim().min(1, "Obrigatório").max(60, "Máximo 60 caracteres"),
+  name_en: optionalNullableLabel,
+  name_es: optionalNullableLabel,
   icon_name: z.enum(ALLOWED_CATEGORY_ICONS),
-  kind: z.enum(["category", "flag"]).default("category"),
-  href_override: z.string().max(200).nullable().optional(),
+  kind: z.enum(CATEGORY_KINDS),
+  href_override: optionalNullableHref,
 });
 
-export const categoryPatchSchema = categoryCreateSchema.partial().extend({
+export const categoryCreateSchema = categoryShape.extend({
+  kind: z.enum(CATEGORY_KINDS).default("category"),
+});
+
+export const categoryPatchSchema = categoryShape.partial().extend({
   active: z.boolean().optional(),
   display_order: z.number().int().nonnegative().optional(),
 });
 
 export const categoryReorderSchema = z.object({
-  ids: z.array(z.string().uuid()).min(1),
+  ids: z.array(dbIdSchema).min(1),
 });
 
-export const subcategoryCreateSchema = z.object({
-  slug: z.string().regex(slugRegex, "Apenas letras minúsculas, números e hífens").max(40),
-  name_pt: z.string().min(1).max(60),
-  name_en: z.string().max(60).optional(),
-  name_es: z.string().max(60).optional(),
+const subcategoryShape = z.object({
+  slug: shortSlugSchema,
+  name_pt: z.string().trim().min(1, "Obrigatório").max(60, "Máximo 60 caracteres"),
+  name_en: optionalNullableLabel,
+  name_es: optionalNullableLabel,
 });
 
-export const subcategoryPatchSchema = subcategoryCreateSchema.partial().extend({
+export const subcategoryCreateSchema = subcategoryShape;
+
+export const subcategoryPatchSchema = subcategoryShape.partial().extend({
   active: z.boolean().optional(),
   display_order: z.number().int().nonnegative().optional(),
 });
 
 export const subcategoryReorderSchema = z.object({
-  ids: z.array(z.string().uuid()).min(1),
+  ids: z.array(dbIdSchema).min(1),
+});
+
+export const categoryCreateFormSchema = z.object({
+  slug: shortSlugSchema,
+  name_pt: z.string().trim().min(1, "Obrigatório").max(60, "Máximo 60 caracteres"),
+  icon_name: z.enum(ALLOWED_CATEGORY_ICONS),
+  kind: z.enum(CATEGORY_KINDS),
+  href_override: z.literal("").or(safeHrefSchema.max(200)).optional(),
+});
+
+export const categoryEditFormSchema = z.object({
+  name_pt: z.string().trim().min(1, "Obrigatório").max(60, "Máximo 60 caracteres"),
+  name_en: z.string().trim().max(60, "Máximo 60 caracteres").optional(),
+  name_es: z.string().trim().max(60, "Máximo 60 caracteres").optional(),
+  icon_name: z.enum(ALLOWED_CATEGORY_ICONS),
+  kind: z.enum(CATEGORY_KINDS),
+  href_override: z.literal("").or(safeHrefSchema.max(200)).optional(),
+  active: z.boolean(),
+});
+
+export const subcategoryCreateFormSchema = z.object({
+  slug: shortSlugSchema,
+  name_pt: z.string().trim().min(1, "Obrigatório").max(60, "Máximo 60 caracteres"),
+  name_en: z.string().trim().max(60, "Máximo 60 caracteres").optional(),
+  name_es: z.string().trim().max(60, "Máximo 60 caracteres").optional(),
 });
 
 export type CategoryCreateInput = z.infer<typeof categoryCreateSchema>;
 export type CategoryPatchInput = z.infer<typeof categoryPatchSchema>;
 export type SubcategoryCreateInput = z.infer<typeof subcategoryCreateSchema>;
 export type SubcategoryPatchInput = z.infer<typeof subcategoryPatchSchema>;
+export type CategoryCreateFormData = z.infer<typeof categoryCreateFormSchema>;
+export type CategoryEditFormData = z.infer<typeof categoryEditFormSchema>;
+export type SubcategoryCreateFormData = z.infer<typeof subcategoryCreateFormSchema>;

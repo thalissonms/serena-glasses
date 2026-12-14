@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
 import { productCreateSchema } from "@features/admin/schemas/product/payload/productCreate.schema";
-import { generateNextProductCode } from "@features/admin/utils/generateProductCode";
+import { generateNextProductCode } from "@features/admin/services/productCode.service";
 
 import { getProductsList } from "@features/admin/services/productsList.service";
 
@@ -65,7 +65,7 @@ export const POST = withAdmin(async (req) => {
   }
 
   return NextResponse.json(
-    { error: "NÃ£o foi possÃ­vel gerar cÃ³digo Ãºnico apÃ³s vÃ¡rias tentativas" },
+    { error: "Não foi possível gerar código único após várias tentativas" },
     { status: 500 },
   );
 });

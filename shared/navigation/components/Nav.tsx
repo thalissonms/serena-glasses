@@ -2,7 +2,7 @@ import { NavLogo } from "./NavLogo";
 import { NavPages } from "./NavPages";
 import { NavSearch } from "./NavSearch";
 import { NavActions } from "./NavActions";
-import { getActiveCategoriesWithSubs } from "@features/admin/services/categoriesList.service";
+import { getActiveCategoriesWithSubs } from "@features/categories/services/categoriesPublic.service";
 import clsx from "clsx";
 
 export const Nav = async () => {

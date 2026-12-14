@@ -1,5 +1,5 @@
 import { TopBanner } from "@shared/components/layout/TopBanner";
-import { NavMobileTopBar } from "@/shared/navigation/components/mobile/NavMobileTopBar";
+import { NavMobileTopBar } from "@shared/navigation/components/mobile/NavMobileTopBar";
 
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

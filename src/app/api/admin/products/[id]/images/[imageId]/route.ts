@@ -1,12 +1,11 @@
-﻿import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { getSupabaseServer } from "@shared/lib/supabase/server";
+﻿/**
+ * Endpoints `PATCH`/`DELETE /api/admin/products/[id]/images/[imageId]` — edita ou remove imagem do produto.
+ */
+import { NextResponse } from "next/server";
+import { imagePatchSchema } from "@features/admin/schemas/productImage.schema";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
-
-const imagePatchSchema = z.object({
-  position: z.number().int().nonnegative().optional(),
-  alt: z.string().max(200).nullable().optional(),
-});
+import { getSupabaseServer } from "@shared/lib/supabase/server";
+import { dbIdSchema } from "@shared/schemas/primitives.schema";
 
 function storagePathFromUrl(url: string): string {
   const marker = "/object/public/product-images/";
@@ -15,9 +14,14 @@ function storagePathFromUrl(url: string): string {
 }
 
 export const PATCH = withAdmin<{ id: string; imageId: string }>(async (req, { params }) => {
-  const { imageId } = await params;
+  const { id, imageId } = await params;
+  if (!dbIdSchema.safeParse(id).success || !dbIdSchema.safeParse(imageId).success) {
+    return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
   const parsed = imagePatchSchema.safeParse(body);
   if (!parsed.success) {
@@ -30,7 +34,8 @@ export const PATCH = withAdmin<{ id: string; imageId: string }>(async (req, { pa
   const { error } = await getSupabaseServer()
     .from("product_images")
     .update(parsed.data)
-    .eq("id", imageId);
+    .eq("id", imageId)
+    .eq("product_id", id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
@@ -38,6 +43,9 @@ export const PATCH = withAdmin<{ id: string; imageId: string }>(async (req, { pa
 
 export const DELETE = withAdmin<{ id: string; imageId: string }>(async (_req, { params }) => {
   const { id, imageId } = await params;
+  if (!dbIdSchema.safeParse(id).success || !dbIdSchema.safeParse(imageId).success) {
+    return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
+  }
 
   const { data: image } = await getSupabaseServer()
     .from("product_images")
@@ -53,7 +61,11 @@ export const DELETE = withAdmin<{ id: string; imageId: string }>(async (_req, { 
     await getSupabaseServer().storage.from("product-images").remove([storagePath]);
   }
 
-  const { error } = await getSupabaseServer().from("product_images").delete().eq("id", imageId);
+  const { error } = await getSupabaseServer()
+    .from("product_images")
+    .delete()
+    .eq("id", imageId)
+    .eq("product_id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   return NextResponse.json({ ok: true });

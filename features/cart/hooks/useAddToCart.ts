@@ -37,15 +37,6 @@ export function useAddToCart(
 
   const activeVariant = uniqueColors[selectedColorIndex] ?? uniqueColors[0];
 
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const update = () => setIsDesktop(window.innerWidth >= 768);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
   const image = useMemo(() => {
     const primaryImage =
       product.images.find((img) => img.isPrimary) ?? product.images[0];
@@ -84,11 +75,7 @@ export function useAddToCart(
 
   const buyNow = useCallback(() => {
     if (!addToCartSilent()) return;
-    if (isDesktop){
-      router.push("/cart");
-    } else {
-      window.location.href = "/cart"
-    }
+    router.push("/checkout");
   }, [addToCartSilent, router]);
 
   return {

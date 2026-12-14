@@ -1,14 +1,23 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+/**
+ * Lib: supabase/server — singleton lazy do cliente Supabase com service_role (bypassa RLS).
+ *
+ * Server-only. Valida variáveis de ambiente obrigatórias antes de instanciar `<Database>`.
+ *
+ * Usado em: API routes, Server Components e services administrativos/públicos.
+ */
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@shared/lib/supabase/database.types";
 
-// Usar apenas em API Routes e Server Components — nunca expor ao client
-let _instance: SupabaseClient | null = null;
+let instance: SupabaseClient<Database> | null = null;
 
-export function getSupabaseServer(): SupabaseClient {
-  if (!_instance) {
-    _instance = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    );
+export function getSupabaseServer(): SupabaseClient<Database> {
+  if (!instance) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !serviceRoleKey) {
+      throw new Error("Variáveis NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY são obrigatórias.");
+    }
+    instance = createClient<Database>(url, serviceRoleKey);
   }
-  return _instance;
+  return instance;
 }

@@ -1,5 +1,5 @@
-import type { ApiError } from "../../types/error/apiError.interface";
-import type { ProductImageInterface } from "../../types/product/productImage.interface";
+import type { ApiError } from "../../types/error/apiError.types";
+import type { ProductImageInterface } from "../../types/product/productImage.types";
 
 export async function uploadImage(
   productId: string,
@@ -74,12 +74,19 @@ export async function reorderImages(
   images: { id: string; position: number }[],
 ) {
   await Promise.all(
-    images.map((img) =>
-      fetch(`/api/admin/products/${productId}/images/${img.id}`, {
+    images.map(async (img) => {
+      const res = await fetch(`/api/admin/products/${productId}/images/${img.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ position: img.position }),
-      }),
-    ),
+      });
+      if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        throw {
+          status: res.status,
+          message: json.error ?? "Erro ao reordenar imagens",
+        } satisfies ApiError;
+      }
+    }),
   );
 }

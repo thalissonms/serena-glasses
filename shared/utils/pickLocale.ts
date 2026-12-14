@@ -1,10 +1,9 @@
 /**
- * Util: pickLocale — escolhe nome localizado a partir de colunas name_pt/name_en/name_es.
+ * Util: pickLocale — seleciona texto localizado a partir de colunas *_pt, *_en e *_es.
  *
- * Faz fallback para name_pt quando o idioma alvo não tem tradução (null).
- * Match de idioma via prefixo (lang.startsWith) para aceitar variantes regionais.
+ * Suporta objetos com prefixos name, title, label ou message, com fallback para *_pt.
  *
- * Usado em: NavPages, MobileNav, FilterCategories e demais consumidores de categoria/subcategoria.
+ * Usado em: navegação, busca, banners, seções da home e página de manutenção.
  */
 type LocaleNames = {
   name_pt: string;
@@ -18,14 +17,44 @@ type LocaleTitles = {
   title_es?: string | null;
 };
 
-export function pickLocale(ref: LocaleNames | LocaleTitles, lang: string): string {
-  if ('name_pt' in ref) {
-    if (lang.startsWith("en") && ref.name_en) return ref.name_en;
-    if (lang.startsWith("es") && ref.name_es) return ref.name_es;
+type LocaleLabels = {
+  label_pt: string;
+  label_en?: string | null;
+  label_es?: string | null;
+};
+
+type LocaleMessages = {
+  message_pt: string;
+  message_en?: string | null;
+  message_es?: string | null;
+};
+
+export type LocalizableRecord =
+  | LocaleNames
+  | LocaleTitles
+  | LocaleLabels
+  | LocaleMessages;
+
+export function pickLocale(ref: LocalizableRecord, lang: string): string {
+  const isEn = lang.startsWith("en");
+  const isEs = lang.startsWith("es");
+
+  if ("name_pt" in ref) {
+    if (isEn && ref.name_en) return ref.name_en;
+    if (isEs && ref.name_es) return ref.name_es;
     return ref.name_pt;
-  } else {
-    if (lang.startsWith("en") && ref.title_en) return ref.title_en;
-    if (lang.startsWith("es") && ref.title_es) return ref.title_es;
+  }
+  if ("title_pt" in ref) {
+    if (isEn && ref.title_en) return ref.title_en;
+    if (isEs && ref.title_es) return ref.title_es;
     return ref.title_pt;
   }
+  if ("label_pt" in ref) {
+    if (isEn && ref.label_en) return ref.label_en;
+    if (isEs && ref.label_es) return ref.label_es;
+    return ref.label_pt;
+  }
+  if (isEn && ref.message_en) return ref.message_en;
+  if (isEs && ref.message_es) return ref.message_es;
+  return ref.message_pt;
 }

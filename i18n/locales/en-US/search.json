@@ -16,7 +16,8 @@
     "count_other": "{{count}} results",
     "empty": "No results for \"{{q}}\"",
     "emptyHint": "Try different keywords or remove filters.",
-    "listHeader": "{{count}} results ✦ scroll to explore"
+    "listHeader_one": "{{count}} result ✦ scroll to explore",
+    "listHeader_other": "{{count}} results ✦ scroll to explore"
   },
   "emptyResults": {
     "title": "No results",
@@ -26,8 +27,6 @@
   "seeAll": "See all ({{count}})",
   "promptShort": "Type at least 2 characters to search",
   "suggestions": "Browse by category",
-  "back": "Go back",
   "openFilters": "Open filters",
-  "activeFilters": "Active filters",
   "removeFilter": "Remove filter {{label}}"
 }

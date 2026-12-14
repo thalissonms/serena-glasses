@@ -9,10 +9,10 @@ interface SuccessContentProps {
 }
 
 export function SuccessContent({ orderNumber }: SuccessContentProps) {
-  const { t } = useTranslation("checkout");
+  const { t } = useTranslation(["checkout", "general"]);
 
   return (
-    <main className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white flex items-center justify-center py-20 px-4 transition-colors">
+    <div className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white flex items-center justify-center py-20 px-4 transition-colors">
       <m.div
         initial={{ opacity: 0, y: 32 }}
         animate={{ opacity: 1, y: 0 }}
@@ -71,7 +71,7 @@ export function SuccessContent({ orderNumber }: SuccessContentProps) {
                 className="flex items-center justify-center gap-2 px-6 py-4 font-poppins text-sm font-black uppercase tracking-widest border-4 border-black dark:border-brand-pink bg-brand-pink text-white shadow-[6px_6px_0_#000] hover:translate-y-0.5 hover:shadow-[4px_4px_0_#000] transition-all"
               >
                 <ShoppingBag size={14} />
-                {t("success.continueShopping")}
+                {t("general:actions.continueShopping")}
               </Link>
               {orderNumber && (
                 <Link
@@ -85,6 +85,6 @@ export function SuccessContent({ orderNumber }: SuccessContentProps) {
           </m.div>
         </div>
       </m.div>
-    </main>
+    </div>
   );
 }

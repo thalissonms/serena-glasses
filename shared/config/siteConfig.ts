@@ -1,6 +1,13 @@
+/**
+ * Config: siteConfig — metadados globais, links sociais e configuração SEO da loja.
+ *
+ * Centraliza nome, descrição, OpenGraph, Twitter cards e URLs oficiais da marca.
+ *
+ * Usado em: src/app/layout.tsx, Footer.
+ */
 export const siteConfig = {
   siteName: "Serena Glasses ✦",
-  siteDescription: "Serana Glasses - Boutique de Óculos Solar",
+  siteDescription: "Serena Glasses - Boutique de Óculos Solar",
   siteKeywords: "óculos, moda, estilo, música, rosa, loja, design, boutique",
   author: "Thalisson M. Silva",
   locale: "pt-BR",
@@ -10,13 +17,13 @@ export const siteConfig = {
     tiktok: "https://www.tiktok.com/@serenaglasses",
   },
   openGraph: {
-    title: "Serana Glasses - Boutique de Óculos Solar",
-    description: "Serana Glasses - Boutique de Óculos Solar",
+    title: "Serena Glasses - Boutique de Óculos Solar",
+    description: "Serena Glasses - Boutique de Óculos Solar",
     url: "https://www.serenaglasses.com",
     siteName: "Serena Glasses",
     images: [
       {
-        url: "/logo/logo-pink.svg",
+        url: "/logos/logo-pink.svg",
         alt: "Logo Serena Glasses",
       },
     ],
@@ -27,14 +34,12 @@ export const siteConfig = {
     card: "summary_large_image",
     site: "@serenatt",
     creator: "@D3CO08",
-    title: "Serana Glasses - Boutique de Óculos Solar",
-    description: "Serana Glasses - Boutique de Óculos Solar",
-    images: ["/logo/logo-pink.svg"],
+    title: "Serena Glasses - Boutique de Óculos Solar",
+    description: "Serena Glasses - Boutique de Óculos Solar",
+    images: ["/logos/logo-pink.svg"],
   },
   viewport: {
     width: "device-width",
     initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
   },
 } as const;

@@ -1,349 +1,281 @@
+/**
+ * Component: rhf — wrappers React Hook Form tipados com generics para formulários de vitrine e checkout.
+ *
+ * Mantém inputs de calendário/preço separados em `rhfAdmin.tsx` para evitar peso no bundle do checkout.
+ *
+ * Usado em: IdentificationModule, AddressModule, PaymentModule e variantes mobile.
+ */
 "use client";
+
+import type { ReactNode } from "react";
 import {
   Controller,
+  type ControllerFieldState,
+  type ControllerRenderProps,
+  type FieldPath,
+  type FieldValues,
   useFormContext,
-  type RegisterOptions,
 } from "react-hook-form";
-
-import { TextInput, type TextInputProps } from "./inputs/TextInput";
-import { NumberInput, type NumberInputProps } from "./inputs/NumberInput";
 import {
-  MaskedInput,
+  type RHFCheckboxFieldProps,
+  type RHFInputProps,
+} from "@shared/components/forms/inputs/_shared";
+import { CheckboxInput, type CheckboxInputProps } from "@shared/components/forms/inputs/CheckboxInput";
+import {
+  CEPInput,
   CNPJInput,
   CPFInput,
-  CEPInput,
+  MaskedInput,
   type MaskedInputProps,
-} from "./inputs/MaskedInput";
-import { SelectInput, type SelectInputProps } from "./inputs/SelectInput";
-import { CheckboxInput, type CheckboxInputProps } from "./inputs/CheckboxInput";
-import { PhoneInput, type PhoneInputProps } from "./inputs/PhoneInput";
-import { DateInput, type DateInputProps } from "./inputs/DateInput";
-import { DateTimeInput, type DateTimeInputProps } from "./inputs/DateTimeInput";
-import { PriceInput, type PriceInputProps } from "./inputs/PriceInput";
+} from "@shared/components/forms/inputs/MaskedInput";
+import { NumberInput, type NumberInputProps } from "@shared/components/forms/inputs/NumberInput";
+import { PhoneInput, type PhoneInputProps } from "@shared/components/forms/inputs/PhoneInput";
+import { SelectInput, type SelectInputProps } from "@shared/components/forms/inputs/SelectInput";
+import { TextInput, type TextInputProps } from "@shared/components/forms/inputs/TextInput";
 
-type RHF<T> = Omit<T, "value" | "onChange" | "onBlur" | "error"> & {
-  name: string;
-  rules?: RegisterOptions;
-};
+function RhfController<TFieldValues extends FieldValues = FieldValues>({
+  name,
+  rules,
+  render,
+}: {
+  name: FieldPath<TFieldValues>;
+  rules?: RHFInputProps<object, TFieldValues>["rules"];
+  render: (
+    field: ControllerRenderProps<TFieldValues, FieldPath<TFieldValues>>,
+    fieldState: ControllerFieldState,
+  ) => ReactNode;
+}) {
+  const { control } = useFormContext<TFieldValues>();
+  return (
+    <Controller<TFieldValues, FieldPath<TFieldValues>>
+      name={name}
+      control={control}
+      rules={rules}
+      render={({ field, fieldState }) => <>{render(field, fieldState)}</>}
+    />
+  );
+}
 
-// ─── Text ──────────────────────────────────────────────────────────────
-
-export function RHFTextInput({
+export function RHFTextInput<TFieldValues extends FieldValues = FieldValues>({
   name,
   rules,
   id,
   ...props
-}: RHF<TextInputProps>) {
-  const { control } = useFormContext();
+}: RHFInputProps<TextInputProps, TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <TextInput
           {...props}
           id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          value={typeof f.value === "string" ? f.value : ""}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />
   );
 }
 
-// ─── Number ────────────────────────────────────────────────────────────
-
-export function RHFNumberInput({
+export function RHFNumberInput<TFieldValues extends FieldValues = FieldValues>({
   name,
   rules,
   id,
   ...props
-}: RHF<NumberInputProps>) {
-  const { control } = useFormContext();
+}: RHFInputProps<NumberInputProps, TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <NumberInput
           {...props}
           id={id ?? name}
-          value={field.value ?? ""}
-          onChange={(v) => field.onChange(v === "" ? undefined : Number(v))}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          value={typeof f.value === "number" || typeof f.value === "string" ? f.value : ""}
+          onChange={(v) => {
+            if (v === "") {
+              f.onChange(undefined);
+              return;
+            }
+            const parsed = Number(v);
+            f.onChange(Number.isNaN(parsed) ? undefined : parsed);
+          }}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />
   );
 }
 
-// ─── Masked (generic) ──────────────────────────────────────────────────
-
-export function RHFMaskedInput({
+export function RHFMaskedInput<TFieldValues extends FieldValues = FieldValues>({
   name,
   rules,
   id,
   ...props
-}: RHF<MaskedInputProps>) {
-  const { control } = useFormContext();
+}: RHFInputProps<MaskedInputProps, TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <MaskedInput
           {...props}
           id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          value={typeof f.value === "string" ? f.value : ""}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />
   );
 }
 
-// ─── CNPJ / CPF / CEP ─────────────────────────────────────────────────
+type MaskedPreset<TFieldValues extends FieldValues = FieldValues> = RHFInputProps<
+  Omit<MaskedInputProps, "pattern">,
+  TFieldValues
+>;
 
-type MaskedPreset = RHF<Omit<MaskedInputProps, "pattern">>;
-
-export function RHFCNPJInput({ name, rules, id, ...props }: MaskedPreset) {
-  const { control } = useFormContext();
+export function RHFCNPJInput<TFieldValues extends FieldValues = FieldValues>({
+  name,
+  rules,
+  id,
+  ...props
+}: MaskedPreset<TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <CNPJInput
           {...props}
           id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          value={typeof f.value === "string" ? f.value : ""}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />
   );
 }
 
-export function RHFCPFInput({ name, rules, id, ...props }: MaskedPreset) {
-  const { control } = useFormContext();
+export function RHFCPFInput<TFieldValues extends FieldValues = FieldValues>({
+  name,
+  rules,
+  id,
+  ...props
+}: MaskedPreset<TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <CPFInput
           {...props}
           id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          value={typeof f.value === "string" ? f.value : ""}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />
   );
 }
 
-export function RHFCEPInput({ name, rules, id, ...props }: MaskedPreset) {
-  const { control } = useFormContext();
+export function RHFCEPInput<TFieldValues extends FieldValues = FieldValues>({
+  name,
+  rules,
+  id,
+  ...props
+}: MaskedPreset<TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
-          <CEPInput
-            {...props}
-            id={id ?? name}
-            value={field.value ?? ""}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            error={fieldState.error?.message}
-          />
+      render={(f, s) => (
+        <CEPInput
+          {...props}
+          id={id ?? name}
+          value={typeof f.value === "string" ? f.value : ""}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
+        />
       )}
     />
   );
 }
 
-// ─── Select ────────────────────────────────────────────────────────────
-
-export function RHFSelectInput({
+export function RHFSelectInput<TFieldValues extends FieldValues = FieldValues>({
   name,
   rules,
   id,
   ...props
-}: RHF<SelectInputProps>) {
-  const { control } = useFormContext();
+}: RHFInputProps<SelectInputProps, TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <SelectInput
           {...props}
           id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          value={typeof f.value === "string" ? f.value : ""}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />
   );
 }
 
-// ─── Checkbox ──────────────────────────────────────────────────────────
-
-type RHFCheckbox = Omit<
-  CheckboxInputProps,
-  "checked" | "onChange" | "onBlur" | "error"
-> & {
-  name: string;
-  rules?: RegisterOptions;
-};
-
-export function RHFCheckboxInput({ name, rules, ...props }: RHFCheckbox) {
-  const { control } = useFormContext();
+export function RHFCheckboxInput<TFieldValues extends FieldValues = FieldValues>({
+  name,
+  rules,
+  ...props
+}: RHFCheckboxFieldProps<CheckboxInputProps, TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <CheckboxInput
           {...props}
-          checked={field.value ?? false}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          checked={Boolean(f.value)}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />
   );
 }
 
-// ─── Phone ─────────────────────────────────────────────────────────────
-
-export function RHFPhoneInput({
+export function RHFPhoneInput<TFieldValues extends FieldValues = FieldValues>({
   name,
   rules,
   id,
   ...props
-}: RHF<PhoneInputProps>) {
-  const { control } = useFormContext();
+}: RHFInputProps<PhoneInputProps, TFieldValues>) {
   return (
-    <Controller
+    <RhfController<TFieldValues>
       name={name}
-      control={control}
       rules={rules}
-      render={({ field, fieldState }) => (
+      render={(f, s) => (
         <PhoneInput
           {...props}
           id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
-        />
-      )}
-    />
-  );
-}
-
-// ─── Date ──────────────────────────────────────────────────────────────
-
-export function RHFDateInput({
-  name,
-  rules,
-  id,
-  ...props
-}: RHF<DateInputProps>) {
-  const { control } = useFormContext();
-  return (
-    <Controller
-      name={name}
-      control={control}
-      rules={rules}
-      render={({ field, fieldState }) => (
-        <DateInput
-          {...props}
-          id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
-        />
-      )}
-    />
-  );
-}
-
-// ─── DateTime ──────────────────────────────────────────────────────────
-
-export function RHFDateTimeInput({
-  name,
-  rules,
-  id,
-  ...props
-}: RHF<DateTimeInputProps>) {
-  const { control } = useFormContext();
-  return (
-    <Controller
-      name={name}
-      control={control}
-      rules={rules}
-      render={({ field, fieldState }) => (
-        <DateTimeInput
-          {...props}
-          id={id ?? name}
-          value={field.value ?? ""}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
-        />
-      )}
-    />
-  );
-}
-
-// ─── Price (cents) ─────────────────────────────────────────────────────
-
-type RHFPrice = Omit<
-  PriceInputProps,
-  "value" | "onChange" | "onBlur" | "error"
-> & {
-  name: string;
-  rules?: RegisterOptions;
-};
-
-export function RHFPriceInput({ name, rules, id, ...props }: RHFPrice) {
-  const { control } = useFormContext();
-  return (
-    <Controller
-      name={name}
-      control={control}
-      rules={rules}
-      render={({ field, fieldState }) => (
-        <PriceInput
-          {...props}
-          id={id ?? name}
-          value={field.value ?? 0}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          error={fieldState.error?.message}
+          value={typeof f.value === "string" ? f.value : ""}
+          onChange={f.onChange}
+          onBlur={f.onBlur}
+          error={s.error?.message}
         />
       )}
     />

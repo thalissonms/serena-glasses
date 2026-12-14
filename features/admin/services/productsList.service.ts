@@ -1,23 +1,15 @@
-﻿import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { STOCK_RESERVING_STATUSES } from "../consts/products.const";
-import type { ProductType } from "../types/product/products.type";
-import type { CategoryRef } from "@features/products/types/product.types";
-
-type DbVariant = {
-  id: string;
-  color_name: string;
-  color_hex: string;
-  in_stock: boolean;
-  stock_quantity: number;
-};
-
-type DbCategoryRef = {
-  id: string;
-  slug: string;
-  name_pt: string;
-  name_en: string | null;
-  name_es: string | null;
-};
+﻿/**
+ * Service: productsList — consulta administrativa de produtos com reserva de estoque por variante.
+ *
+ * Reutiliza tipos DbCategoryRef e DbVariant de productMappers.
+ *
+ * Usado em: admin/products/page.tsx.
+ */
+import type { CategoryRef } from "@features/categories/types/category.types";
+import type { ProductType } from "@features/admin/types/product/products.types";
+import { STOCK_RESERVING_STATUSES } from "@features/orders/consts/orders.const";
+import type { DbCategoryRef, DbVariant } from "@features/products/services/productMappers";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 type DbProductRow = {
   id: string;
@@ -77,7 +69,7 @@ export async function getProductsList(): Promise<ProductType[]> {
       .from("order_items")
       .select("variant_id, quantity, orders!inner(status)")
       .in("variant_id", variantIds)
-      .in("orders.status", STOCK_RESERVING_STATUSES as unknown as string[]);
+      .in("orders.status", [...STOCK_RESERVING_STATUSES]);
 
     for (const row of (itemsData ?? []) as { variant_id: string; quantity: number }[]) {
       const prev = reservedByVariant.get(row.variant_id) ?? 0;

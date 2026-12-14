@@ -1,8 +1,14 @@
-/** Valida CPF pelo algoritmo de dígitos verificadores */
+/**
+ * Util: validators — validadores puros para documentos (CPF) e telefone brasileiro.
+ *
+ * Verifica dígitos verificadores do CPF e formato/DDD de telefones fixos e celulares BR.
+ *
+ * Usado em: shared/schemas/primitives.schema.ts, schemas de checkout.
+ */
 export function isValidCPF(cpf: string): boolean {
   const digits = cpf.replace(/\D/g, "");
   if (digits.length !== 11) return false;
-  if (/^(\d)\1{10}$/.test(digits)) return false; // todos iguais
+  if (/^(\d)\1{10}$/.test(digits)) return false;
 
   let sum = 0;
   for (let i = 0; i < 9; i++) sum += Number(digits[i]) * (10 - i);
@@ -17,18 +23,9 @@ export function isValidCPF(cpf: string): boolean {
   return check === Number(digits[10]);
 }
 
-/** Valida telefone BR — aceita (##) ####-#### ou (##) #####-#### */
 export function isValidBRPhone(phone: string): boolean {
   const digits = phone.replace(/\D/g, "");
-  return digits.length === 10 || digits.length === 11;
-}
-
-/** Valida data ISO YYYY-MM-DD e idade mínima de 10 anos */
-export function isValidBirthDate(date: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return false;
-  const minAge = new Date();
-  minAge.setFullYear(minAge.getFullYear() - 10);
-  return d <= minAge;
+  if (digits.length === 10) return /^[1-9]{2}\d{8}$/.test(digits);
+  if (digits.length === 11) return /^[1-9]{2}9\d{8}$/.test(digits);
+  return false;
 }

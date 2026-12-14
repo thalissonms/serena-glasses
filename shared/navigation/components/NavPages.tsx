@@ -1,11 +1,18 @@
+/**
+ * Component: NavPages — links horizontais do menu principal desktop com categorias do banco.
+ *
+ * Seleciona rótulos localizados via `pickLocale` e marca item ativo por rota e query params.
+ *
+ * Usado em: Nav.
+ */
 "use client";
 import { Suspense } from "react";
 import Link from "next/link";
 import clsx from "clsx";
+import type { TFunction } from "i18next";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { isActive, isNavActive } from "../utils/isActive";
-import { useCategories } from "@features/categories/hooks/useCategories";
 import type { CategoryWithSubs } from "@features/categories/types/category.types";
 import { pickLocale } from "@shared/utils/pickLocale";
 
@@ -44,7 +51,7 @@ function NavPagesFallback({
   t,
 }: {
   pages: Page[];
-  t: (k: string) => string;
+  t: TFunction<"nav">;
 }) {
   const pathname = usePathname();
   return (
@@ -69,7 +76,7 @@ function NavPagesInner({
   t,
 }: {
   pages: Page[];
-  t: (k: string) => string;
+  t: TFunction<"nav">;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();

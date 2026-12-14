@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { m, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import type { SiteBannerRow } from "@features/home/types/siteBanner.types";
+import { pickLocale } from "@shared/utils/pickLocale";
 
 const STORAGE_KEY = (id: string) => `dismissed_banner_${id}`;
 
@@ -24,7 +25,7 @@ function dismiss(id: string) {
 }
 
 export function TopBanner() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation("general");
   const lang = i18n.language ?? "pt";
 
   const { data: banners = [] } = useQuery<SiteBannerRow[]>({
@@ -52,12 +53,7 @@ export function TopBanner() {
     });
   }
 
-  const message =
-    lang.startsWith("en")
-      ? (banner?.message_en ?? banner?.message_pt ?? "")
-      : lang.startsWith("es")
-      ? (banner?.message_es ?? banner?.message_pt ?? "")
-      : (banner?.message_pt ?? "");
+  const message = banner ? pickLocale(banner, lang) : "";
 
   const inner = (
     <div
@@ -70,7 +66,7 @@ export function TopBanner() {
         <button
           type="button"
           onClick={handleDismiss}
-          aria-label="Fechar banner"
+          aria-label={t("actions.closeBanner")}
           className="absolute right-3 top-1/2 -translate-y-1/2 p-1 opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
         >
           <X size={16} />
