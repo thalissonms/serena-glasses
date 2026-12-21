@@ -1,11 +1,22 @@
 "use client";
-import { CreditCard, QrCode, FileText, RefreshCw } from "lucide-react";
+/**
+ * Component: PaymentModuleMobile — etapa de método de pagamento no wizard mobile.
+ *
+ * Exibe abas chanfradas para cartão, PIX e Boleto, campos de cartão com validação parcial
+ * e banner de retry dentro de um painel Y2K mobile.
+ *
+ * Usado em: CheckoutMobileContent.
+ */
+import clsx from "clsx";
+import { CreditCard, FileText, QrCode, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { PaymentMethod } from "@features/checkout/consts/checkout.const";
-import { SectionHeader } from "../SectionHeader";
-import { RHFTextInput, RHFMaskedInput } from "@shared/components/forms";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { MAX_ATTEMPTS } from "@features/checkout/services/paymentRetry";
+import { RHFMaskedInput, RHFTextInput } from "@shared/components/forms";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
+import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { SectionHeader } from "../SectionHeader";
 import { MobileStepButton } from "./MobileStepButton";
 
 interface PaymentModuleMobileProps {
@@ -45,115 +56,125 @@ export function PaymentModuleMobile({
   };
 
   return (
-    <div className="p-6 transition-colors">
-      <SectionHeader step={3} title={t("payment.title")} />
+    <Y2KPanel size="mobile">
+      <Y2KPanelHeader
+        size="mobile"
+        left={<SectionHeader step={3} title={t("payment.title")} />}
+      />
 
-      <div className="flex border-2 border-black dark:border-brand-pink mb-6">
-        {paymentTabs.map(({ key, icon: Icon, label }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setValue("payment.method", key)}
-            className={`flex-1 flex items-center justify-center gap-2 py-3 font-poppins font-bold text-[10px] uppercase tracking-wider border-r last:border-r-0 border-black dark:border-brand-pink transition-colors cursor-pointer ${
-              paymentMethod === key
-                ? "bg-brand-pink text-white"
-                : "bg-white dark:bg-[#1a1a1a] text-black dark:text-white"
-            }`}
-          >
-            <Icon size={14} />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {paymentMethod === PaymentMethod.Card && (
-        <div className="flex flex-col gap-4">
-          {isRetryMode && (
-            <div className="flex items-center justify-between gap-3 border-2 border-yellow-400 dark:border-yellow-500 bg-yellow-50 dark:bg-yellow-950/30 px-3 py-2">
-              <p className="font-poppins text-[11px] font-bold text-yellow-800 dark:text-yellow-300">
-                Tentativa {retryCount} de {MAX_ATTEMPTS}.
-              </p>
+      <div className="px-3.5 pt-2 pb-5">
+        <div className="mb-5 grid grid-cols-3 gap-1.5">
+          {paymentTabs.map(({ key, icon: Icon, label }) => {
+            const active = paymentMethod === key;
+            return (
               <button
+                key={key}
                 type="button"
-                onClick={onRetry}
-                className="flex items-center gap-1 shrink-0 font-poppins font-black text-[10px] uppercase tracking-wider border-2 border-black dark:border-brand-pink bg-white dark:bg-[#1a1a1a] text-black dark:text-white px-2 py-1 cursor-pointer"
+                aria-pressed={active}
+                onClick={() => setValue("payment.method", key)}
+                className={clsx(
+                  "relative isolate flex cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-md border-2 py-2.5 font-mono text-[10px] font-extrabold tracking-wider uppercase transition-all duration-200",
+                  active
+                    ? "border-brand-black bg-brand-black/90 text-brand-pink shadow-[2px_2px_0px] shadow-brand-purple dark:border-brand-pink-light dark:bg-brand-purple dark:text-brand-white dark:shadow-brand-pink/80"
+                    : "border-brand-black/75 bg-brand-light-surface-0 text-brand-black/80 shadow-[1px_1px_0px] shadow-brand-purple/25 dark:border-brand-pink/50 dark:bg-brand-dark-surface-0 dark:text-brand-white/80",
+                )}
               >
-                <RefreshCw size={10} />
-                Retry
+                <span
+                  aria-hidden="true"
+                  className={clsx(
+                    "pointer-events-none absolute top-0 left-0 z-0 h-[60%] w-[95%] rounded-t-sm rounded-br-lg",
+                    active ? "bg-brand-white/15" : "bg-brand-white/25 dark:bg-brand-white/5",
+                  )}
+                />
+                <Icon size={15} className="relative z-10 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">{label}</span>
               </button>
-            </div>
-          )}
+            );
+          })}
+        </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <RHFMaskedInput
-              name="payment.cardNumber"
-              label={t("payment.cardNumber")}
-              placeholder={t("payment.cardNumberPlaceholder")}
-              pattern="#### #### #### ####"
-              required
-            />
-            <RHFTextInput
-              name="payment.cardName"
-              label={t("payment.cardName")}
-              placeholder={t("payment.cardNamePlaceholder")}
-              required
-            />
-            <div className="grid grid-cols-2 gap-4">
+        {paymentMethod === PaymentMethod.Card && (
+          <div className="flex flex-col gap-4">
+            {isRetryMode && (
+              <div className="flex items-center justify-between gap-3 rounded-md border-2 border-brand-warning bg-brand-yellow/25 px-3 py-2 dark:bg-brand-warning/20">
+                <p className="font-poppins text-[11px] font-bold text-brand-black dark:text-brand-yellow">
+                  Tentativa {retryCount} de {MAX_ATTEMPTS}.
+                </p>
+                <Y2KButton variant="ghost" size="sm" onClick={onRetry}>
+                  <RefreshCw size={10} aria-hidden="true" />
+                  Retry
+                </Y2KButton>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-4">
               <RHFMaskedInput
-                name="payment.cardExpiry"
-                label={t("payment.cardExpiry")}
-                placeholder={t("payment.cardExpiryPlaceholder")}
-                pattern="##/##"
+                name="payment.cardNumber"
+                label={t("payment.cardNumber")}
+                placeholder={t("payment.cardNumberPlaceholder")}
+                pattern="#### #### #### ####"
                 required
               />
               <RHFTextInput
-                name="payment.cardCvv"
-                label={t("payment.cardCvv")}
-                placeholder="000"
+                name="payment.cardName"
+                label={t("payment.cardName")}
+                placeholder={t("payment.cardNamePlaceholder")}
                 required
               />
+              <div className="grid grid-cols-2 gap-3">
+                <RHFMaskedInput
+                  name="payment.cardExpiry"
+                  label={t("payment.cardExpiry")}
+                  placeholder={t("payment.cardExpiryPlaceholder")}
+                  pattern="##/##"
+                  required
+                />
+                <RHFTextInput
+                  name="payment.cardCvv"
+                  label={t("payment.cardCvv")}
+                  placeholder="000"
+                  required
+                />
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {paymentMethod === PaymentMethod.PIX && (
-        <div className="flex flex-col items-center gap-4 py-4">
-          <div className="w-32 h-32 border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] bg-gray-100 dark:bg-[#0a0a0a] flex items-center justify-center">
-            <QrCode size={60} className="text-gray-400 dark:text-gray-600" />
-          </div>
-          <p className="font-poppins text-sm text-gray-600 dark:text-gray-400 text-center max-w-xs">
-            {t("payment.pixDescription")}
-          </p>
-          <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
-            <span className="w-2 h-2 rounded-full bg-green-500" />
-            <span className="font-poppins font-bold text-xs uppercase tracking-wider">
-              {t("payment.pixDiscount")}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {paymentMethod === PaymentMethod.Boleto && (
-        <div className="flex flex-col gap-3 py-4">
-          <p className="font-poppins text-sm text-gray-600 dark:text-gray-400">
-            {t("payment.boletoLeadIn")}{" "}
-            <strong>{t("payment.boletoDueDays")}</strong>.{" "}
-            {t("payment.boletoTrail")}
-          </p>
-          <div className="border-l-4 border-brand-pink pl-3">
-            <p className="font-poppins text-xs text-gray-500 dark:text-gray-400">
-              {t("payment.boletoNote")}
+        {paymentMethod === PaymentMethod.PIX && (
+          <div className="flex flex-col items-center gap-4 py-4">
+            <div className="flex h-32 w-32 items-center justify-center rounded-lg border-3 border-brand-black/80 bg-brand-light-surface-0 shadow-[3px_3px_0px] shadow-brand-purple dark:border-brand-pink dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/80">
+              <QrCode size={60} className="text-brand-pink dark:text-brand-pink-light" aria-hidden="true" />
+            </div>
+            <p className="max-w-xs text-center font-poppins text-sm text-brand-black/75 dark:text-brand-white/75">
+              {t("payment.pixDescription")}
             </p>
+            <div className="inline-flex items-center gap-2 rounded-md border-2 border-brand-success bg-brand-success/15 px-3 py-1.5 text-brand-success dark:bg-brand-success/20 dark:text-green-300">
+              <span className="h-2 w-2 rounded-full bg-brand-success dark:bg-green-400" aria-hidden="true" />
+              <span className="font-mono text-xs font-extrabold tracking-wider uppercase">
+                {t("payment.pixDiscount")}
+              </span>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="mt-6">
-        <MobileStepButton onClick={handleContinue}>
-          {t("actions.continue")}
-        </MobileStepButton>
+        {paymentMethod === PaymentMethod.Boleto && (
+          <div className="flex flex-col gap-3 py-3">
+            <p className="font-poppins text-sm text-brand-black/80 dark:text-brand-white/80">
+              {t("payment.boletoLeadIn")} <strong>{t("payment.boletoDueDays")}</strong>.{" "}
+              {t("payment.boletoTrail")}
+            </p>
+            <div className="rounded-md border-2 border-brand-black/75 border-l-4 border-l-brand-pink bg-brand-light-surface-0 px-3.5 py-2.5 dark:border-brand-pink/60 dark:border-l-brand-pink dark:bg-brand-dark-surface-0">
+              <p className="font-poppins text-xs text-brand-black/70 dark:text-brand-white/75">
+                {t("payment.boletoNote")}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6">
+          <MobileStepButton onClick={handleContinue}>{t("actions.continue")}</MobileStepButton>
+        </div>
       </div>
-    </div>
+    </Y2KPanel>
   );
 }

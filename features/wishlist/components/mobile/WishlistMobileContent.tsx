@@ -1,5 +1,11 @@
 "use client";
-
+/**
+ * Component: WishlistMobileContent — tela mobile da lista de desejos com swipe.
+ *
+ * Renderiza favoritos com ListItemMobile, ButtonIconY2K e skeleton alinhado aos tokens Y2K.
+ *
+ * Usado em: rota /wishlist (mobile).
+ */
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { HeartCrack, HeartMinus } from "lucide-react";
@@ -14,12 +20,12 @@ import { EmptyListMobile } from "@shared/components/ui/EmptyListMobile";
 
 function SkeletonCard() {
   return (
-    <div className="grid grid-cols-[80px_1fr] gap-3 bg-white dark:bg-[#1a1a1a] border-2 border-black/10 dark:border-brand-pink/10 p-3 animate-pulse">
-      <div className="aspect-square bg-brand-pink/10" />
+    <div className="grid animate-pulse grid-cols-[80px_1fr] gap-3 rounded-md border-2 border-brand-black/15 bg-brand-light-surface-2 p-3 dark:border-brand-pink/20 dark:bg-brand-dark-surface-1">
+      <div className="aspect-square rounded-sm bg-brand-pink/10" />
       <div className="flex flex-col gap-2 py-1">
-        <div className="h-3 bg-brand-pink/10 rounded-none w-3/4" />
-        <div className="h-4 bg-brand-pink/15 rounded-none w-1/3" />
-        <div className="h-8 bg-brand-pink/10 rounded-none mt-auto" />
+        <div className="h-3 w-3/4 rounded-sm bg-brand-pink/10" />
+        <div className="h-4 w-1/3 rounded-sm bg-brand-pink/15" />
+        <div className="mt-auto h-8 rounded-sm bg-brand-pink/10" />
       </div>
     </div>
   );
@@ -54,7 +60,6 @@ export default function WishlistMobileContent() {
         buttons={{ labelBack: t("general:actions.back") }}
       />
 
-      {/* Content */}
       <div className="flex flex-col gap-3 p-3 pb-24">
         {!mounted || isLoading ? (
           <>

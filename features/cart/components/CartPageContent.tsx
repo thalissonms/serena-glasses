@@ -1,71 +1,78 @@
 "use client";
+/**
+ * Component: CartPageContent — página desktop do carrinho de compras no tema Y2K.
+ *
+ * Exibe lista de itens em painéis chanfrados com ajuste de quantidade, remoção e resumo
+ * lateral, reutilizando canvas em grade e primitivos Y2K da vitrine.
+ *
+ * Usado em: rota /cart (desktop).
+ */
 import Image from "next/image";
-import { SmartLink } from "@shared/components/SmartLink";
 import { AnimatePresence, m } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatPrice } from "@features/products/utils/formatPrice";
-import MobileNavHeader from "@features/checkout/components/CheckoutHeader";
+import CheckoutHeader from "@features/checkout/components/CheckoutHeader";
 import OrderSummarySidebar from "@features/checkout/components/OrderSummarySidebar";
-import { CartItem } from "../types/cart.types";
-
-const bagSvg = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(0, 0, 0, 0.025)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-handbag-icon lucide-handbag"><path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>`,
-);
-
-const bgPattern = `url("data:image/svg+xml,${bagSvg}")`;
+import { SmartLink } from "@shared/components/SmartLink";
+import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
+import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
+import type { CartItem } from "../types/cart.types";
 
 export default function CartPageContent({
   items,
   removeItem,
   changeQty,
 }: {
-  items: CartItem[],
-  removeItem: (variantId: string) => void,
-  changeQty: (variantId: string, delta: number) => void
+  items: CartItem[];
+  removeItem: (variantId: string) => void;
+  changeQty: (variantId: string, delta: number) => void;
 }) {
   const { t } = useTranslation("checkout");
 
-
   return (
     <div
-      className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors"
+      className="min-h-screen w-full bg-brand-light-surface-0 px-4 py-12 pb-20 text-brand-black transition-colors sm:px-8 lg:px-20 dark:bg-brand-dark-surface-0 dark:text-brand-white"
       style={{
-        backgroundImage: bgPattern,
-        backgroundSize: "60px 50px",
-        backgroundRepeat: "repeat",
+        backgroundImage: "url('/backgrounds/bg-grid.svg')",
+        backgroundPosition: "center",
+        backgroundSize: "cover",
       }}
     >
-      <MobileNavHeader itemsAmount={items.length} />
+      <CheckoutHeader itemsAmount={items.length} />
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-start">
-        <div className="flex flex-col gap-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="flex flex-col gap-5">
           {items.length === 0 ? (
-            <div className="border-4 border-black dark:border-brand-pink shadow-[6px_6px_0_#000] dark:shadow-[6px_6px_0_#FF00B6] bg-white dark:bg-[#1a1a1a] p-16 text-center">
-              <ShoppingBag
-                size={40}
-                strokeWidth={1.5}
-                className="mx-auto mb-4 text-gray-300 dark:text-gray-600"
-                aria-hidden="true"
+            <Y2KPanel>
+              <Y2KPanelHeader
+                left={
+                  <span className="font-mono text-xs font-extrabold tracking-widest text-brand-black uppercase">
+                    {t("cart.title")}
+                  </span>
+                }
               />
-              <p className="font-poppins font-bold text-xl mb-1">
-                {t("cart.emptyTitle")}
-              </p>
-              <p className="text-gray-500 dark:text-gray-400 text-sm mb-8">
-                {t("cart.emptyDesc")}
-              </p>
-              <SmartLink
-                href="/"
-                className="inline-block font-poppins font-bold text-sm uppercase tracking-wider text-black dark:text-white border-2 border-black dark:border-brand-pink px-6 py-3 shadow-[4px_4px_0_#FF00B6] hover:shadow-[6px_6px_0_#FF00B6] hover:-translate-y-0.5 transition-all duration-300"
-              >
-                {t("cart.viewProducts")} →
-              </SmartLink>
-            </div>
+              <div className="flex flex-col items-center px-8 py-14 text-center">
+                <ShoppingBag
+                  size={44}
+                  strokeWidth={1.75}
+                  className="mb-4 text-brand-pink dark:text-brand-pink-light"
+                  aria-hidden="true"
+                />
+                <p className="mb-1 font-poppins text-xl font-bold text-brand-black dark:text-brand-white">
+                  {t("cart.emptyTitle")}
+                </p>
+                <p className="mb-8 font-inter text-sm text-brand-black/65 dark:text-brand-white/70">
+                  {t("cart.emptyDesc")}
+                </p>
+                <Y2KButton href="/" variant="primary" size="lg">
+                  {t("cart.viewProducts")} →
+                </Y2KButton>
+              </div>
+            </Y2KPanel>
           ) : (
-            <ul
-              className="flex flex-col gap-4 list-none p-0 m-0"
-              aria-label={t("cart.title")}
-            >
+            <ul className="m-0 flex list-none flex-col gap-5 p-0" aria-label={t("cart.title")}>
               <AnimatePresence initial={false}>
                 {items.map((item, i) => (
                   <m.li
@@ -74,91 +81,91 @@ export default function CartPageContent({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -24, transition: { duration: 0.2 } }}
                     transition={{ delay: i * 0.05 }}
-                    className="grid grid-cols-[88px_1fr] sm:grid-cols-[110px_1fr] gap-4 bg-white dark:bg-[#1a1a1a] border-2 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] p-4"
                   >
-                    <SmartLink href={`/products/${item.slug}`}>
-                      <div className="relative aspect-square border-2 border-black dark:border-brand-pink/50 overflow-hidden bg-pink-50 dark:bg-[#0a0a0a]">
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          sizes="(max-width: 640px) 88px, 110px"
-                          className="object-contain p-2"
-                        />
-                      </div>
-                    </SmartLink>
-
-                    <div className="flex flex-col justify-between gap-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <SmartLink href={`/products/${item.slug}`}>
-                            <h3 className="font-poppins font-bold text-sm sm:text-base hover:text-brand-pink transition-colors">
-                              {item.name}
-                            </h3>
-                          </SmartLink>
-                          <div className="flex items-center gap-1.5 mt-1">
-                            <span
-                              className="w-3 h-3 rounded-full border border-black/20 dark:border-white/20 shrink-0"
-                              style={{ backgroundColor: item.color.hex }}
-                              aria-hidden="true"
-                            />
-                            <span className="text-xs text-gray-500 dark:text-gray-400 font-inter">
-                              {item.color.name}
-                            </span>
+                    <Y2KPanel>
+                      <Y2KPanelHeader
+                        left={
+                          <div className="min-w-0">
+                            <SmartLink href={`/products/${item.slug}`}>
+                              <h3 className="truncate font-poppins text-sm font-extrabold text-brand-black transition-colors hover:text-brand-light-surface-0 sm:text-base">
+                                {item.name}
+                              </h3>
+                            </SmartLink>
+                            <div className="mt-0.5 flex items-center gap-1.5">
+                              <span
+                                className="h-3 w-3 shrink-0 rounded-sm border border-brand-black/50"
+                                style={{ backgroundColor: item.color.hex }}
+                                aria-hidden="true"
+                              />
+                              <span className="font-mono text-[11px] font-bold text-brand-black/80">
+                                {item.color.name}
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeItem(item.variantId)}
-                          aria-label={t("cart.removeItem")}
-                          className="p-1.5 border border-black dark:border-brand-pink hover:bg-brand-pink hover:text-white hover:border-brand-pink transition-colors shrink-0 cursor-pointer"
-                        >
-                          <Trash2 size={14} aria-hidden="true" />
-                        </button>
-                      </div>
+                        }
+                        right={
+                          <ButtonIconY2K
+                            icon={Trash2}
+                            label={t("cart.removeItem")}
+                            variant="sm"
+                            onClick={() => removeItem(item.variantId)}
+                          />
+                        }
+                      />
 
-                      <div className="flex items-center justify-between gap-4 flex-wrap">
-                        <div
-                          className="flex items-center border-2 border-black dark:border-brand-pink"
-                          role="group"
-                          aria-label={item.name}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => changeQty(item.variantId, -1)}
-                            aria-label={t("cart.decreaseQty")}
-                            className="px-3 py-1.5 hover:bg-brand-pink hover:text-white transition-colors border-r border-black dark:border-brand-pink cursor-pointer"
-                          >
-                            <Minus size={12} aria-hidden="true" />
-                          </button>
-                          <span
-                            className="px-4 py-1.5 font-poppins font-bold text-sm min-w-10 text-center"
-                            aria-live="polite"
-                          >
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => changeQty(item.variantId, 1)}
-                            aria-label={t("cart.increaseQty")}
-                            className="px-3 py-1.5 hover:bg-brand-pink hover:text-white transition-colors border-l border-black dark:border-brand-pink cursor-pointer"
-                          >
-                            <Plus size={12} aria-hidden="true" />
-                          </button>
-                        </div>
+                      <div className="grid grid-cols-[88px_1fr] items-center gap-4 px-4 pt-1 pb-4 sm:grid-cols-[112px_1fr]">
+                        <SmartLink href={`/products/${item.slug}`}>
+                          <div className="relative aspect-square overflow-hidden rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:border-brand-pink/60 dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/40">
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              sizes="(max-width: 640px) 88px, 112px"
+                              className="object-contain p-2"
+                            />
+                          </div>
+                        </SmartLink>
 
-                        <div className="text-right">
-                          {item.compareAtPrice && (
-                            <p className="text-xs text-gray-400 dark:text-gray-500 font-inter line-through leading-none mb-0.5">
-                              {formatPrice(item.compareAtPrice * item.quantity)}
-                            </p>
-                          )}
-                          <span className="font-yellowtail text-2xl text-brand-pink leading-none">
-                            {formatPrice(item.price * item.quantity)}
-                          </span>
+                        <div className="flex flex-wrap items-center justify-between gap-4">
+                          <div
+                            className="flex items-center overflow-hidden rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:border-brand-pink/70 dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/40"
+                            role="group"
+                            aria-label={item.name}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => changeQty(item.variantId, -1)}
+                              aria-label={t("cart.decreaseQty")}
+                              className="cursor-pointer border-r-2 border-brand-black/75 px-3 py-2 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
+                            >
+                              <Minus size={12} strokeWidth={3} aria-hidden="true" />
+                            </button>
+                            <span
+                              className="min-w-10 px-4 py-1.5 text-center font-mono text-sm font-black text-brand-black dark:text-brand-white"
+                              aria-live="polite"
+                            >
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => changeQty(item.variantId, 1)}
+                              aria-label={t("cart.increaseQty")}
+                              className="cursor-pointer border-l-2 border-brand-black/75 px-3 py-2 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
+                            >
+                              <Plus size={12} strokeWidth={3} aria-hidden="true" />
+                            </button>
+                          </div>
+
+                          <Y2KPrice
+                            cents={item.price * item.quantity}
+                            compareAtCents={
+                              item.compareAtPrice ? item.compareAtPrice * item.quantity : null
+                            }
+                            size="lg"
+                          />
                         </div>
                       </div>
-                    </div>
+                    </Y2KPanel>
                   </m.li>
                 ))}
               </AnimatePresence>
@@ -166,7 +173,7 @@ export default function CartPageContent({
           )}
         </div>
 
-        <div className="flex flex-col gap-4 sticky top-6">
+        <div className="sticky top-6 flex flex-col gap-4">
           <OrderSummarySidebar />
         </div>
       </div>

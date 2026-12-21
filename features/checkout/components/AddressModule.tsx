@@ -1,71 +1,72 @@
+"use client";
 /**
  * Component: AddressModule — etapa de endereço e cotação de frete no checkout desktop.
  *
- * Gerencia busca de CEP com autofill, trava de campos preenchidos e seleção de frete.
+ * Gerencia busca de CEP com autofill, trava de campos preenchidos e seleção de frete
+ * dentro de um painel chanfrado Y2K.
  *
  * Usado em: CheckoutContentPage.
  */
-"use client";
 import { useTranslation } from "react-i18next";
+import { RHFCEPInput, RHFSelectInput, RHFTextInput } from "@shared/components/forms";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
+import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 import { BRAZILIAN_STATE_OPTIONS } from "@shared/location/location.const";
-import { SectionHeader } from "./SectionHeader";
-import {
-  RHFTextInput,
-  RHFCEPInput,
-  RHFSelectInput,
-} from "@shared/components/forms";
-import { ShippingOptions } from "./ShippingOptions";
 import { useAddressLogic } from "../hooks/useAddressLogic";
+import { SectionHeader } from "./SectionHeader";
+import { ShippingOptions } from "./ShippingOptions";
 
 export function AddressModule() {
   const { t } = useTranslation("checkout");
   const {
     lockedFields,
     showAddressBody,
-
     cepLoading,
     cepError,
     handleFetch,
-
     quoteOptions,
     quoteLoading,
     quoteError,
-
     canSearch,
   } = useAddressLogic();
 
   return (
-    <div className="bg-white dark:bg-[#1a1a1a] border-2 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] p-6 transition-colors">
-      <SectionHeader step={2} title={t("address.title")} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2 flex items-start gap-2 max-w-md">
+    <Y2KPanel>
+      <Y2KPanelHeader left={<SectionHeader step={2} title={t("address.title")} />} />
+      <div className="grid grid-cols-1 gap-4 px-5 pt-2 pb-6 sm:grid-cols-2">
+        <div className="flex max-w-md items-start gap-2 sm:col-span-2">
           <RHFCEPInput
             name="address.cep"
             label={t("address.cep")}
             required
-            className="flex-1 min-w-0"
+            className="min-w-0 flex-1"
           />
-          <button
+          <Y2KButton
             type="button"
-            onClick={handleFetch}
+            variant="secondary"
+            size="sm"
+            loading={cepLoading}
             disabled={!canSearch}
-            className="mt-[22px] h-11 shrink-0 dark:border-brand-pink bg-brand-black dark:bg-brand-pink shadow-[1px_1px_0] shadow-brand-black border-2 border-brand-black text-white font-poppins text-xs font-black uppercase tracking-wider px-4 hover:bg-brand-pink hover:shadow-[4px_4px_0] dark:hover:bg-white dark:hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer transition-all duration-300"
+            onClick={handleFetch}
+            className="mt-[22px] h-11 shrink-0"
           >
             {cepLoading ? t("address.searching") : t("address.searchCep")}
-          </button>
+          </Y2KButton>
         </div>
 
         {showAddressBody && (
           <>
             {cepError && (
-              <p className="sm:col-span-2 text-sm text-red-500">{cepError}</p>
+              <p className="font-poppins text-sm font-semibold text-brand-danger sm:col-span-2 dark:text-red-400">
+                {cepError}
+              </p>
             )}
             <RHFTextInput
               name="address.street"
               label={t("address.street")}
               placeholder={t("address.streetPlaceholder")}
               required
-              className="sm:col-span-2 block"
+              className="block sm:col-span-2"
               disabled={lockedFields.has("street")}
             />
             <RHFTextInput
@@ -111,6 +112,6 @@ export function AddressModule() {
           </>
         )}
       </div>
-    </div>
+    </Y2KPanel>
   );
 }

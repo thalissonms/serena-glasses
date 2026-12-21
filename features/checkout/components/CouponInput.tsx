@@ -1,10 +1,19 @@
 "use client";
+/**
+ * Component: CouponInput — campo de validação e sticker de cupom aplicado no checkout.
+ *
+ * Envia o código para `/api/checkout/coupon/validate`, atualiza o store do carrinho e
+ * exibe feedback via toast no padrão Y2K da vitrine.
+ *
+ * Usado em: OrderSummarySidebar e CouponModuleMobile.
+ */
 import { useState } from "react";
-import { X, Tag, Loader2, Check } from "lucide-react";
+import { Check, Tag, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { y2kToast } from "@shared/lib/y2kToast";
 import { useCartStore } from "@features/cart/store/cart.store";
 import { formatPrice } from "@features/products/utils/formatPrice";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
+import { y2kToast } from "@shared/lib/y2kToast";
 
 export default function CouponInput() {
   const { t } = useTranslation("checkout");
@@ -61,14 +70,14 @@ export default function CouponInput() {
 
   if (appliedCoupon) {
     return (
-      <div className="flex items-center justify-between border-2 border-brand-pink bg-pink-50 dark:bg-brand-pink/10 px-3 py-2">
+      <div className="flex items-center justify-between rounded-md border-2 border-brand-pink bg-brand-pink-light/25 px-3 py-2 shadow-[2px_2px_0px] shadow-brand-purple dark:bg-brand-pink/15 dark:shadow-brand-pink/60">
         <div className="flex items-center gap-2">
-          <Tag size={13} className="text-brand-pink shrink-0" />
+          <Tag size={14} className="shrink-0 text-brand-pink dark:text-brand-pink-light" aria-hidden="true" />
           <div>
-            <span className="font-poppins font-black text-xs text-brand-pink uppercase tracking-wider">
+            <span className="font-mono text-xs font-black tracking-wider text-brand-pink uppercase dark:text-brand-pink-light">
               {appliedCoupon.code}
             </span>
-            <p className="font-inter text-[11px] text-gray-500 dark:text-gray-400">
+            <p className="font-inter text-[11px] font-medium text-brand-black/70 dark:text-brand-white/75">
               {appliedCoupon.discount_type === "free_shipping"
                 ? t("coupon.freeShippingLabel")
                 : `-${formatPrice(appliedCoupon.discount_applied_cents)}`}
@@ -78,10 +87,10 @@ export default function CouponInput() {
         <button
           type="button"
           onClick={removeCoupon}
-          className="text-gray-400 dark:text-gray-500 hover:text-red-500 transition-colors cursor-pointer"
+          className="cursor-pointer rounded-sm p-1 text-brand-black/60 transition-colors hover:bg-brand-danger/15 hover:text-brand-danger dark:text-brand-white/70 dark:hover:text-red-300"
           aria-label={t("coupon.removeAriaLabel")}
         >
-          <X size={14} />
+          <X size={14} aria-hidden="true" />
         </button>
       </div>
     );
@@ -96,16 +105,20 @@ export default function CouponInput() {
         onKeyDown={(e) => e.key === "Enter" && handleApply()}
         placeholder={t("coupon.placeholder")}
         maxLength={40}
-        className="min-w-0 flex-1 h-10 focus:shadow-[4px_4px_0] focus:shadow-brand-black border-2 border-black dark:border-brand-pink bg-white dark:bg-[#0a0a0a] text-black dark:text-white font-poppins text-xs font-semibold uppercase tracking-wider px-3 outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-400 dark:placeholder:text-gray-500 transition-all duration-300"
+        className="h-10 min-w-0 flex-1 rounded-md border-2 border-brand-black/80 bg-brand-light-surface-0 px-3 font-poppins text-xs font-semibold tracking-wider text-brand-black uppercase shadow-[2px_2px_0px] shadow-brand-purple/20 transition-all duration-200 outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-brand-black/40 placeholder:normal-case focus:border-brand-pink focus:shadow-[3px_3px_0px] focus:shadow-brand-purple dark:border-brand-pink/80 dark:bg-brand-dark-surface-0 dark:text-brand-white dark:placeholder:text-brand-white/35 dark:focus:shadow-brand-pink/70"
       />
-      <button
+      <Y2KButton
         type="button"
+        variant="secondary"
+        size="sm"
+        loading={loading}
+        disabled={!code.trim()}
         onClick={handleApply}
-        disabled={loading || !code.trim()}
-        className="h-10 shrink-0 dark:border-brand-pink bg-brand-pink dark:bg-brand-pink shadow-[1px_1px_0] shadow-brand-black border-2 border-brand-black text-white font-poppins text-xs font-black uppercase tracking-wider px-3.5 hover:bg-brand-pink hover:shadow-[4px_4px_0] dark:hover:bg-white dark:hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-300"
+        ariaLabel={t("coupon.title")}
+        className="h-10 shrink-0 px-3.5"
       >
-        {loading ? <Loader2 size={14} className="animate-spin" /> : <Check size={16} strokeWidth={3} />}
-      </button>
+        <Check size={16} strokeWidth={3} aria-hidden="true" />
+      </Y2KButton>
     </div>
   );
 }

@@ -1,14 +1,23 @@
 "use client";
+/**
+ * Component: CheckoutHeader — cabeçalho desktop do carrinho e checkout com PageTitle Y2K.
+ *
+ * Renderiza trilha Breadcrumb opcional ou eyebrow com ícone acima do título principal
+ * estilizado via PageTitle para consistência visual com a listagem de produtos.
+ *
+ * Usado em: CartPageContent e CheckoutContentPage.
+ */
 import { useTranslation } from "react-i18next";
-import { BreadcrumbProps } from "@shared/navigation/types/breadcrumb.types";
+import PageTitle from "@shared/components/ui/PageTitle";
 import Breadcrumb from "@shared/navigation/components/Breadcrumb";
-import { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { BreadcrumbProps } from "@shared/navigation/types/breadcrumb.types";
 
 const CheckoutHeader = ({
   itemsAmount,
   finishingOrder = false,
   breadcrumb = { isActive: false, items: [] },
-  icon
+  icon,
 }: {
   itemsAmount?: number;
   finishingOrder?: boolean;
@@ -16,7 +25,6 @@ const CheckoutHeader = ({
   icon?: LucideIcon;
 }) => {
   const { t } = useTranslation("checkout");
-
   const Icon = icon || null;
 
   function headingText() {
@@ -27,27 +35,25 @@ const CheckoutHeader = ({
   }
 
   return (
-    <div className="max-w-7xl mx-auto mb-10">
+    <div className="mx-auto mb-10 max-w-7xl">
       {breadcrumb?.isActive ? (
         <Breadcrumb items={breadcrumb.items} />
       ) : (
-        <div className="flex items-center gap-3 mb-1">
-          {Icon &&
-            <Icon size={18} strokeWidth={2.5} className="text-gray-500 dark:text-gray-400" />
-          }
-          <p className="font-poppins text-xs uppercase tracking-[0.3em] text-gray-500 dark:text-gray-400 font-semibold">
+        <div className="mb-2 inline-flex items-center gap-2 rounded-md border-2 border-brand-black/75 bg-brand-light-surface-2/90 px-3 py-1.5 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:border-brand-pink/60 dark:bg-brand-dark-surface-1/90 dark:shadow-brand-pink/40">
+          {Icon && (
+            <Icon
+              size={15}
+              strokeWidth={2.5}
+              className="text-brand-pink dark:text-brand-pink-light"
+              aria-hidden="true"
+            />
+          )}
+          <p className="font-poppins text-xs font-bold tracking-[0.25em] text-brand-black/80 uppercase dark:text-brand-white/85">
             {t("header.myCart")}
           </p>
         </div>
       )}
-      <div className="pt-4 flex flex-col items-center-safe">
-        <span className="font-jocham text-6xl text-brand-pink leading-none">{headingText()}</span>
-        <div className="flex items-center gap-2 mt-3">
-          <div className="w-8 h-0.5 bg-brand-pink-light dark:bg-brand-pink/50" />
-          <span className="text-brand-pink-light dark:text-brand-pink/70 text-lg">✦</span>
-          <div className="w-8 h-0.5 bg-brand-pink-light dark:bg-brand-pink/50" />
-        </div>
-      </div>
+      <PageTitle title={headingText()} />
     </div>
   );
 };

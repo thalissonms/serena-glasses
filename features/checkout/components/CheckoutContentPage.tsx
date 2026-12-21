@@ -1,21 +1,33 @@
 "use client";
-import { Lock, Loader2, ShoppingBag } from "lucide-react";
+/**
+ * Component: CheckoutContentPage — página desktop de checkout com formulário unificado.
+ *
+ * Orquestra as seções de identificação, endereço, pagamento e resumo lateral, além das
+ * telas dedicadas de pagamento via PIX e Boleto no canvas Y2K da vitrine.
+ *
+ * Usado em: CheckoutResponsiveView (desktop).
+ */
+import { Lock, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import MobileNavHeader from "@features/checkout/components/CheckoutHeader";
-import OrderSummarySidebar from "@features/checkout/components/OrderSummarySidebar";
-import { IdentificationModule } from "@features/checkout/components/IdentificationModule";
 import { AddressModule } from "@features/checkout/components/AddressModule";
+import { BoletoPaymentScreen } from "@features/checkout/components/BoletoPaymentScreen";
+import CheckoutHeader from "@features/checkout/components/CheckoutHeader";
+import { IdentificationModule } from "@features/checkout/components/IdentificationModule";
+import OrderSummarySidebar from "@features/checkout/components/OrderSummarySidebar";
 import { PaymentModule } from "@features/checkout/components/PaymentModule";
 import { PixPaymentScreen } from "@features/checkout/components/PixPaymentScreen";
-import { BoletoPaymentScreen } from "@features/checkout/components/BoletoPaymentScreen";
 import useCheckout from "@features/checkout/hooks/useCheckout";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
 
-const bagSvg = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(0, 0, 0, 0.025)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-handbag-icon lucide-handbag"><path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>`,
-);
+const CANVAS_CLASS =
+  "min-h-screen w-full bg-brand-light-surface-0 px-4 py-12 pb-20 text-brand-black transition-colors sm:px-8 lg:px-20 dark:bg-brand-dark-surface-0 dark:text-brand-white";
 
-const bgPattern = `url("data:image/svg+xml,${bagSvg}")`;
+const CANVAS_STYLE = {
+  backgroundImage: "url('/backgrounds/bg-grid.svg')",
+  backgroundPosition: "center",
+  backgroundSize: "cover",
+} as const;
 
 export default function CheckoutContentPage() {
   const { t } = useTranslation(["checkout", "general"]);
@@ -32,8 +44,8 @@ export default function CheckoutContentPage() {
 
   if (phase.status === "pix") {
     return (
-      <div className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors">
-        <MobileNavHeader
+      <div className={CANVAS_CLASS} style={CANVAS_STYLE}>
+        <CheckoutHeader
           breadcrumb={{
             isActive: true,
             items: [{ navs: t("checkout.title"), url: "" }],
@@ -54,8 +66,8 @@ export default function CheckoutContentPage() {
 
   if (phase.status === "boleto") {
     return (
-      <div className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors">
-        <MobileNavHeader
+      <div className={CANVAS_CLASS} style={CANVAS_STYLE}>
+        <CheckoutHeader
           breadcrumb={{
             isActive: true,
             items: [{ navs: t("checkout.title"), url: "" }],
@@ -75,15 +87,8 @@ export default function CheckoutContentPage() {
   }
 
   return (
-    <div
-      className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors"
-      style={{
-        backgroundImage: bgPattern,
-        backgroundSize: "60px 50px",
-        backgroundRepeat: "repeat",
-      }}
-    >
-      <MobileNavHeader
+    <div className={CANVAS_CLASS} style={CANVAS_STYLE}>
+      <CheckoutHeader
         breadcrumb={{
           isActive: true,
           items: [
@@ -95,12 +100,8 @@ export default function CheckoutContentPage() {
         finishingOrder={true}
       />
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-start">
-        <form
-          id="checkout-form"
-          className="flex flex-col gap-6"
-          onSubmit={submitCheckout}
-        >
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
+        <form id="checkout-form" className="flex flex-col gap-6" onSubmit={submitCheckout}>
           <IdentificationModule />
           <AddressModule />
           <PaymentModule
@@ -110,21 +111,20 @@ export default function CheckoutContentPage() {
             maxInstallments={cartMaxInstallments}
           />
 
-          <button
+          <Y2KButton
             type="submit"
-            disabled={isSubmitting}
-            className="flex lg:hidden items-center justify-center gap-2 w-full py-5 font-poppins text-sm font-black uppercase tracking-widest border-4 border-black dark:border-brand-pink bg-brand-pink text-white shadow-[6px_6px_0_#000] hover:translate-y-0.5 hover:shadow-[4px_4px_0_#000] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-[6px_6px_0_#000]"
+            variant="primary"
+            size="lg"
+            fullWidth
+            loading={isSubmitting}
+            className="flex lg:hidden"
           >
-            {isSubmitting ? (
-              <Loader2 size={14} className="animate-spin" />
-            ) : (
-              <Lock size={14} />
-            )}
+            <Lock size={14} aria-hidden="true" />
             {isSubmitting ? t("general:status.processing") : t("actions.confirmOrder")}
-          </button>
+          </Y2KButton>
         </form>
 
-        <div className="flex flex-col gap-4 sticky top-28">
+        <div className="sticky top-28 flex flex-col gap-4">
           <OrderSummarySidebar isFinished={true} isSubmitting={isSubmitting} />
         </div>
       </div>
