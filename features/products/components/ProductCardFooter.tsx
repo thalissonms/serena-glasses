@@ -11,6 +11,7 @@ import { formatInstallment, formatPrice } from "@features/products/utils/formatP
 import type { Product } from "@features/products/types/product.types";
 import { ProductBadgeY2K } from "./ProductBadge";
 import type { IndexedVariant } from "./ProductCardParts";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
 
 export function ProductCardPriceAndSwatches({
   product,
@@ -161,13 +162,13 @@ export function ProductCardActions({
         <div className="absolute top-0 left-0 -z-1 h-[75%] w-[96%] rounded-t-md rounded-br-xl bg-brand-white/30 transition-all duration-300" />
         <div className="absolute top-0 left-0 -z-1 h-full w-full rounded-md border-2 border-t-brand-black/20 border-r-brand-black/40 border-b-brand-black/20 border-l-brand-black/40" />
       </button>
-
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          onBuyNow();
-        }}
+      {/* <div className="flex flex-col gap-4"> */}
+      <Y2KButton
+        href={"/cart"}
+        onClick={onBuyNow}
+        variant="primary"
+        size="lg"
+        fullWidth
         disabled={!inStock}
         className={clsx(
           "group relative isolate mt-2 w-full rounded-md border-3 border-brand-pink/90 bg-brand-black/90 py-2",
@@ -186,9 +187,9 @@ export function ProductCardActions({
             {t("page.buyNow")}
           </span>
         </div>
-        <div className="absolute top-0 left-0 -z-1 h-[75%] w-[96%] rounded-t-md rounded-br-xl bg-brand-white/15" />
-        <div className="absolute top-0 left-0 -z-1 h-full w-full rounded-sm border-2 border-t-brand-white/10 border-r-brand-white/25 border-b-brand-white/10 border-l-brand-white/25" />
-      </button>
+
+      </Y2KButton>
+
     </div>
   );
 }

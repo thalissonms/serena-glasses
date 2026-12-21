@@ -6,9 +6,9 @@
  *
  * Usado em: CheckoutHeader e fluxos de navegação da vitrine.
  */
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { BreadcrumbItem } from "../types/breadcrumb.types";
+import { SmartLink } from "@shared/components/SmartLink";
 
 const Breadcrumb = ({ items }: { items: BreadcrumbItem[] }) => {
   return (
@@ -22,12 +22,12 @@ const Breadcrumb = ({ items }: { items: BreadcrumbItem[] }) => {
             <ChevronRight size={12} className="text-brand-pink dark:text-brand-pink-light" aria-hidden="true" />
           )}
           {item.url ? (
-            <Link
+            <SmartLink
               href={item.url}
               className="transition-colors hover:text-brand-pink dark:hover:text-brand-pink-light"
             >
               {item.navs}
-            </Link>
+            </SmartLink>
           ) : (
             <span className="font-bold text-brand-black dark:text-brand-white">{item.navs}</span>
           )}
