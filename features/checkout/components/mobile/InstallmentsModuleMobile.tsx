@@ -1,10 +1,19 @@
 "use client";
+/**
+ * Component: InstallmentsModuleMobile — etapa de parcelamento no wizard mobile.
+ *
+ * Calcula opções de parcelas conforme `maxInstallments` e renderiza select RHF em um
+ * painel chanfrado Y2K mobile.
+ *
+ * Usado em: CheckoutMobileContent.
+ */
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { formatPrice } from "@features/products/utils/formatPrice";
-import { SectionHeader } from "../SectionHeader";
 import { RHFSelectInput } from "@shared/components/forms";
+import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { SectionHeader } from "../SectionHeader";
 import { MobileStepButton } from "./MobileStepButton";
 
 interface InstallmentsModuleMobileProps {
@@ -39,22 +48,20 @@ export function InstallmentsModuleMobile({
   }));
 
   return (
-    <div className="p-6 transition-colors">
-      <SectionHeader
-        step={5}
-        title={t("payment.installments")}
+    <Y2KPanel size="mobile">
+      <Y2KPanelHeader
+        size="mobile"
+        left={<SectionHeader step={5} title={t("payment.installments")} />}
       />
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 px-3.5 pt-2 pb-5">
         <RHFSelectInput
           name="payment.installments"
           label={t("payment.installments")}
           options={installmentsOptions}
           required
         />
-        <MobileStepButton onClick={nextStep}>
-          {t("actions.continue")}
-        </MobileStepButton>
+        <MobileStepButton onClick={nextStep}>{t("actions.continue")}</MobileStepButton>
       </div>
-    </div>
+    </Y2KPanel>
   );
 }

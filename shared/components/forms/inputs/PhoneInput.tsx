@@ -1,4 +1,11 @@
 "use client";
+/**
+ * Component: PhoneInput — input de telefone com seletor de DDI e máscara dinâmica.
+ *
+ * Gerencia troca de país/máscara e aplica os primitivos visuais compartilhados de formulário.
+ *
+ * Usado em: IdentificationModule, IdentificationModuleMobile e formulários RHF.
+ */
 import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -66,18 +73,12 @@ export function PhoneInput({
       {label && <InputLabel htmlFor={id} label={label} required={required} />}
 
       <div className="flex gap-2">
-        {/* Country code selector */}
         <select
           value={country.code}
           onChange={(e) => handleCountryChange(e.target.value)}
           disabled={disabled}
           aria-label={t("phone.countryCodeAria")}
-          className={clsx(
-            "border-2 border-pink-300 md:border-black dark:border-brand-pink px-2 py-2.5 font-inter text-sm bg-white dark:bg-[#0a0a0a] text-black dark:text-white",
-            "focus:outline-none focus:border-brand-pink transition-colors",
-            "disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer",
-            "w-24 shrink-0",
-          )}
+          className={inputCls(undefined, "w-24 shrink-0 px-2 cursor-pointer")}
         >
           {COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>
@@ -86,7 +87,6 @@ export function PhoneInput({
           ))}
         </select>
 
-        {/* Phone number */}
         <input
           id={id}
           type="tel"

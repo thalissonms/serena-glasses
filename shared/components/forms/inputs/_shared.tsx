@@ -43,11 +43,11 @@ export function InputLabel({
       className={
         variant === "admin"
           ? "block font-poppins text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1"
-          : "block font-poppins font-semibold text-xs uppercase tracking-wider text-brand-pink md:text-gray-600 dark:text-gray-300 mb-1.5"
+          : "mb-1.5 block font-poppins text-xs font-bold tracking-wider text-brand-black/80 uppercase dark:text-brand-pink-light"
       }
     >
       {label}
-      {required && <span className="text-brand-pink-dark md:text-brand-pink ml-0.5">*</span>}
+      {required && <span className="ml-0.5 text-brand-pink dark:text-brand-yellow">*</span>}
     </label>
   );
 }
@@ -105,12 +105,12 @@ export function inputCls(error?: string, extra?: string, variant: InputVariant =
     );
   }
   return clsx(
-    "w-full px-3 py-2.5 border-2 font-inter text-sm bg-white dark:bg-[#0a0a0a] dark:text-white dark:placeholder:text-gray-500",
-    "focus:outline-none transition-all duration-300 focus:shadow-[4px_4px_0px]",
-    "disabled:opacity-50 disabled:cursor-not-allowed",
+    "w-full rounded-md border-2 bg-brand-light-surface-0 px-3 py-2.5 font-inter text-sm text-brand-black shadow-[2px_2px_0px] shadow-brand-purple/20 placeholder:text-brand-black/40",
+    "transition-all duration-200 focus:outline-none focus:shadow-[3px_3px_0px] focus:shadow-brand-purple dark:bg-brand-dark-surface-0 dark:text-brand-white dark:placeholder:text-brand-white/35 dark:focus:shadow-brand-pink/70",
+    "disabled:cursor-not-allowed disabled:opacity-50",
     error
-      ? "border-red-500 focus:border-red-500"
-      : "border-pink-300 md:shadow-none md:border-black dark:border-brand-pink focus:border-brand-pink",
+      ? "border-brand-danger focus:border-brand-danger"
+      : "border-brand-black/80 focus:border-brand-pink dark:border-brand-pink/80 dark:focus:border-brand-pink-light",
     extra,
   );
 }

@@ -1,25 +1,40 @@
 "use client";
 /**
- * Resumo público do pedido consultado por número e e-mail na página de rastreio.
+ * Component: OrderTrackResult — resumo público do pedido consultado no estilo Y2K.
+ *
+ * Exibe número, badge de status legível em claro/escuro, timeline de envio, itens com
+ * total em Y2KPrice, endereço mascarado e forma de pagamento.
+ *
+ * Usado em: src/app/(app)/order/track/page.tsx.
  */
-
+import clsx from "clsx";
 import { CreditCard, MapPin, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { isOrderStatus, type OrderStatus } from "@features/orders/consts/orders.const";
-import type { OrderTrackingEvent, TrackOrderData } from "@features/orders/types/order.types";
 import { formatPrice } from "@features/products/utils/formatPrice";
+import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
 import { OrderTrackTimeline } from "./OrderTrackTimeline";
+import type { OrderTrackingEvent, TrackOrderData } from "@features/orders/types/order.types";
 
 const STATUS_STYLE = {
-  pending: { bg: "bg-yellow-100", text: "text-yellow-800" },
-  paid: { bg: "bg-green-100", text: "text-green-800" },
-  processing: { bg: "bg-blue-100", text: "text-blue-800" },
-  shipped: { bg: "bg-purple-100", text: "text-purple-800" },
-  delivered: { bg: "bg-green-100", text: "text-green-800" },
-  cancelled: { bg: "bg-red-100", text: "text-red-800" },
-  payment_failed: { bg: "bg-red-100", text: "text-red-800" },
-  refunded: { bg: "bg-gray-100", text: "text-gray-800" },
-} as const satisfies Record<OrderStatus, { bg: string; text: string }>;
+  pending:
+    "bg-yellow-100 text-yellow-900 border-yellow-600 dark:bg-yellow-950/60 dark:text-yellow-300 dark:border-yellow-500/60",
+  paid:
+    "bg-green-100 text-green-900 border-green-600 dark:bg-green-950/60 dark:text-green-300 dark:border-green-500/60",
+  processing:
+    "bg-blue-100 text-blue-900 border-blue-600 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-500/60",
+  shipped:
+    "bg-purple-100 text-purple-900 border-brand-purple dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-500/60",
+  delivered:
+    "bg-green-100 text-green-900 border-green-600 dark:bg-green-950/60 dark:text-green-300 dark:border-green-500/60",
+  cancelled:
+    "bg-red-100 text-red-900 border-red-600 dark:bg-red-950/60 dark:text-red-300 dark:border-red-500/60",
+  payment_failed:
+    "bg-red-100 text-red-900 border-red-600 dark:bg-red-950/60 dark:text-red-300 dark:border-red-500/60",
+  refunded:
+    "bg-gray-100 text-gray-900 border-gray-500 dark:bg-gray-900/70 dark:text-gray-300 dark:border-gray-500/60",
+} as const satisfies Record<OrderStatus, string>;
 
 const STATUS_LABEL_KEY = {
   pending: "orderTrack.status.pending",
@@ -40,7 +55,7 @@ export default function OrderTrackResult({
   trackingEvents?: OrderTrackingEvent[];
 }) {
   const { t, i18n } = useTranslation("general");
-  const statusStyle = isOrderStatus(order.status) ? STATUS_STYLE[order.status] : STATUS_STYLE.pending;
+  const statusClasses = isOrderStatus(order.status) ? STATUS_STYLE[order.status] : STATUS_STYLE.pending;
   const createdAt = new Date(order.created_at).toLocaleDateString(i18n.language || "pt-BR", {
     day: "2-digit",
     month: "long",
@@ -48,27 +63,34 @@ export default function OrderTrackResult({
   });
 
   return (
-    <div className="w-full max-w-lg mx-auto mt-8 flex flex-col gap-4">
-      <div className="border-4 border-black dark:border-brand-pink shadow-[6px_6px_0_#FF00B6] bg-white dark:bg-[#1a1a1a] p-6">
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <p className="font-poppins text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+    <div className="mx-auto mt-8 flex w-full max-w-lg flex-col gap-5">
+      <Y2KPanel>
+        <Y2KPanelHeader
+          left={
+            <span className="font-mono text-xs font-extrabold tracking-widest text-brand-black uppercase">
               {t("orderTrack.orderNumberLabel")}
-            </p>
-            <p className="font-poppins font-black text-xl tracking-wider text-black dark:text-white mt-0.5">
+            </span>
+          }
+        />
+        <div className="px-5 pt-2 pb-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-xl font-black tracking-wider text-brand-black dark:text-brand-white">
               #{order.order_number}
             </p>
+            <span
+              className={clsx(
+                "rounded-md border-2 px-3 py-1 font-mono text-xs font-extrabold tracking-wider whitespace-nowrap uppercase shadow-[2px_2px_0px] shadow-brand-black/25",
+                statusClasses,
+              )}
+            >
+              {isOrderStatus(order.status) ? t(STATUS_LABEL_KEY[order.status]) : order.status}
+            </span>
           </div>
-          <span
-            className={`font-poppins text-xs font-bold uppercase tracking-wider px-3 py-1.5 border-2 border-black ${statusStyle.bg} ${statusStyle.text} whitespace-nowrap`}
-          >
-            {isOrderStatus(order.status) ? t(STATUS_LABEL_KEY[order.status]) : order.status}
-          </span>
+          <p className="font-inter text-xs text-brand-black/65 dark:text-brand-white/65">
+            {t("orderTrack.placedAt", { date: createdAt })}
+          </p>
         </div>
-        <p className="font-inter text-xs text-gray-400 dark:text-gray-500">
-          {t("orderTrack.placedAt", { date: createdAt })}
-        </p>
-      </div>
+      </Y2KPanel>
 
       <OrderTrackTimeline
         trackingCode={order.tracking_code}
@@ -76,74 +98,90 @@ export default function OrderTrackResult({
         trackingEvents={trackingEvents}
       />
 
-      <div className="border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] bg-white dark:bg-[#1a1a1a]">
-        <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-brand-pink/50">
-          <Package size={14} className="text-brand-pink" />
-          <h2 className="font-poppins font-black text-xs uppercase tracking-wider">
-            {t("orderTrack.itemsTitle")}
-          </h2>
-        </div>
-        <div className="divide-y divide-gray-100 dark:divide-brand-pink/20">
+      <Y2KPanel>
+        <Y2KPanelHeader
+          left={
+            <div className="flex items-center gap-2">
+              <Package size={15} className="text-brand-black" aria-hidden="true" />
+              <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+                {t("orderTrack.itemsTitle")}
+              </h2>
+            </div>
+          }
+        />
+        <div className="divide-y divide-brand-black/15 px-5 dark:divide-brand-pink/20">
           {order.order_items.map((item) => (
-            <div key={item.id} className="flex items-center justify-between gap-4 px-5 py-3">
-              <div className="flex-1 min-w-0">
-                <p className="font-poppins font-bold text-sm truncate">{item.product_name}</p>
-                <p className="font-inter text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+            <div key={item.id} className="flex items-center justify-between gap-4 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-poppins text-sm font-bold text-brand-black dark:text-brand-white">
+                  {item.product_name}
+                </p>
+                <p className="mt-0.5 font-inter text-xs text-brand-black/60 dark:text-brand-white/65">
                   {item.color_name} · {item.quantity}×
                 </p>
               </div>
-              <span className="font-poppins font-semibold text-sm shrink-0">
+              <span className="shrink-0 font-mono text-sm font-bold text-brand-black dark:text-brand-white">
                 {formatPrice(item.price * item.quantity)}
               </span>
             </div>
           ))}
         </div>
-        <div className="border-t-2 border-black dark:border-brand-pink/50 px-5 py-4 flex justify-between items-baseline">
-          <span className="font-poppins font-black text-sm uppercase tracking-wide">
+        <div className="flex items-center justify-between border-t-2 border-brand-black/75 px-5 py-4 dark:border-brand-pink/50">
+          <span className="font-poppins text-sm font-black tracking-wide text-brand-black uppercase dark:text-brand-white">
             {t("orderTrack.total")}
           </span>
-          <span className="font-yellowtail text-2xl text-brand-pink leading-none">
-            {formatPrice(order.total)}
-          </span>
+          <Y2KPrice cents={order.total} size="md" />
         </div>
-      </div>
+      </Y2KPanel>
 
-      <div className="border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] bg-white dark:bg-[#1a1a1a]">
-        <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-brand-pink/50">
-          <MapPin size={14} className="text-brand-pink" />
-          <h2 className="font-poppins font-black text-xs uppercase tracking-wider">
-            {t("orderTrack.addressTitle")}
-          </h2>
-        </div>
-        <div className="px-5 py-4">
-          <p className="font-poppins font-semibold text-sm">{order.full_name}</p>
-          <p className="font-inter text-sm text-gray-600 dark:text-gray-400 mt-1">
+      <Y2KPanel>
+        <Y2KPanelHeader
+          left={
+            <div className="flex items-center gap-2">
+              <MapPin size={15} className="text-brand-black" aria-hidden="true" />
+              <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+                {t("orderTrack.addressTitle")}
+              </h2>
+            </div>
+          }
+        />
+        <div className="px-5 pt-2 pb-5">
+          <p className="font-poppins text-sm font-bold text-brand-black dark:text-brand-white">
+            {order.full_name}
+          </p>
+          <p className="mt-1 font-inter text-sm text-brand-black/75 dark:text-brand-white/75">
             {order.street}, {order.street_number}
             {order.complement ? ` — ${order.complement}` : ""}
           </p>
-          <p className="font-inter text-sm text-gray-600 dark:text-gray-400">
+          <p className="font-inter text-sm text-brand-black/75 dark:text-brand-white/75">
             {order.neighborhood} · {order.city} / {order.state}
           </p>
-          <p className="font-inter text-xs text-gray-400 dark:text-gray-500 mt-1">
+          <p className="mt-1 font-mono text-xs text-brand-black/60 dark:text-brand-white/60">
             {t("orderTrack.postalCodeLabel")} {order.cep}
           </p>
         </div>
-      </div>
+      </Y2KPanel>
 
-      <div className="border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] bg-white dark:bg-[#1a1a1a]">
-        <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-brand-pink/50">
-          <CreditCard size={14} className="text-brand-pink" />
-          <h2 className="font-poppins font-black text-xs uppercase tracking-wider">
-            {t("orderTrack.paymentTitle")}
-          </h2>
-        </div>
-        <div className="px-5 py-4">
-          <p className="font-poppins font-semibold text-sm">
-            {t(`orderTrack.paymentMethods.${order.payment_method}`, { defaultValue: order.payment_method })}
+      <Y2KPanel>
+        <Y2KPanelHeader
+          left={
+            <div className="flex items-center gap-2">
+              <CreditCard size={15} className="text-brand-black" aria-hidden="true" />
+              <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+                {t("orderTrack.paymentTitle")}
+              </h2>
+            </div>
+          }
+        />
+        <div className="px-5 pt-2 pb-5">
+          <p className="font-poppins text-sm font-bold text-brand-black dark:text-brand-white">
+            {t(`orderTrack.paymentMethods.${order.payment_method}`, {
+              defaultValue: order.payment_method,
+            })}
             {order.payment_method === "card" && order.installments > 1 ? ` · ${order.installments}×` : ""}
           </p>
         </div>
-      </div>
+      </Y2KPanel>
     </div>
   );
 }

@@ -1,16 +1,24 @@
 "use client";
+/**
+ * Component: IdentificationModule — etapa de dados pessoais no checkout desktop.
+ *
+ * Agrupa campos RHF de nome, CPF, e-mail e celular em um painel chanfrado Y2K.
+ *
+ * Usado em: CheckoutContentPage.
+ */
 import { useTranslation } from "react-i18next";
+import { RHFCPFInput, RHFPhoneInput, RHFTextInput } from "@shared/components/forms";
+import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 import { SectionHeader } from "./SectionHeader";
-import { RHFTextInput, RHFCPFInput, RHFPhoneInput } from "@shared/components/forms";
 
 export function IdentificationModule({ nextStep }: { nextStep?: () => void }) {
   const { t } = useTranslation("checkout");
   void nextStep;
 
   return (
-    <div className="bg-white dark:bg-[#1a1a1a] border-2 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] p-6 transition-colors">
-      <SectionHeader step={1} title={t("identification.title")} />
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <Y2KPanel>
+      <Y2KPanelHeader left={<SectionHeader step={1} title={t("identification.title")} />} />
+      <div className="grid grid-cols-1 gap-4 px-5 pt-2 pb-6 sm:grid-cols-2">
         <RHFTextInput
           name="identification.fullName"
           label={t("identification.fullName")}
@@ -28,6 +36,6 @@ export function IdentificationModule({ nextStep }: { nextStep?: () => void }) {
         />
         <RHFPhoneInput name="identification.phone" label={t("identification.phone")} required />
       </div>
-    </div>
+    </Y2KPanel>
   );
 }
