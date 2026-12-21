@@ -24,7 +24,7 @@ export function ShippingOptions({ options, loading, error, onSelect }: ShippingO
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 mt-4 text-gray-500 dark:text-gray-400 text-xs font-poppins">
+      <div className="sm:col-span-2 flex items-center gap-2 mt-4 text-gray-500 dark:text-gray-400 text-xs font-poppins">
         <Loader2 size={13} className="animate-spin shrink-0" />
         {t("shipping.calculating")}
       </div>
@@ -33,7 +33,7 @@ export function ShippingOptions({ options, loading, error, onSelect }: ShippingO
 
   if (error) {
     return (
-      <div className="flex items-center gap-2 mt-4 text-red-500 text-xs font-poppins border-2 border-red-300 dark:border-red-700 px-3 py-2">
+      <div className="sm:col-span-2 flex items-center gap-2 mt-4 text-red-500 text-xs font-poppins border-2 border-red-300 dark:border-red-700 px-3 py-2">
         <AlertCircle size={13} className="shrink-0" />
         {error}
       </div>

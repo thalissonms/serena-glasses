@@ -88,7 +88,7 @@ export default function CouponInput() {
   }
 
   return (
-    <div className="flex items-center gap-2 px-2">
+    <div className="flex items-center gap-2">
       <input
         type="text"
         value={code}
@@ -96,16 +96,15 @@ export default function CouponInput() {
         onKeyDown={(e) => e.key === "Enter" && handleApply()}
         placeholder={t("coupon.placeholder")}
         maxLength={40}
-        className="max-w-[80%] flex-1 focus:shadow-[4px_4px_0] focus:shadow-brand-black border-2 focus:border-brand-black dark:border-brand-pink bg-white dark:bg-[#0a0a0a] dark:text-white font-poppins text-xs font-semibold uppercase tracking-wider px-3 py-2 outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-400 dark:placeholder:text-gray-500 transition-all duration-300"
+        className="min-w-0 flex-1 h-10 focus:shadow-[4px_4px_0] focus:shadow-brand-black border-2 border-black dark:border-brand-pink bg-white dark:bg-[#0a0a0a] text-black dark:text-white font-poppins text-xs font-semibold uppercase tracking-wider px-3 outline-none placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-400 dark:placeholder:text-gray-500 transition-all duration-300"
       />
       <button
         type="button"
         onClick={handleApply}
         disabled={loading || !code.trim()}
-        className="dark:border-brand-pink bg-brand-pink dark:bg-brand-pink shadow-[1px_1px_0] shadow-brand-black border-2 border-brand-black text-white font-poppins text-xs font-black uppercase tracking-wider px-4 py-2 hover:bg-brand-pink hover:shadow-[4px_4px_0] dark:hover:bg-white dark:hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer transition-all duration-300"
+        className="h-10 shrink-0 dark:border-brand-pink bg-brand-pink dark:bg-brand-pink shadow-[1px_1px_0] shadow-brand-black border-2 border-brand-black text-white font-poppins text-xs font-black uppercase tracking-wider px-3.5 hover:bg-brand-pink hover:shadow-[4px_4px_0] dark:hover:bg-white dark:hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer transition-all duration-300"
       >
-        {loading ? <Loader2 size={12} className="animate-spin" /> : null}
-        <Check size={24} strokeWidth={4} />
+        {loading ? <Loader2 size={14} className="animate-spin" /> : <Check size={16} strokeWidth={3} />}
       </button>
     </div>
   );

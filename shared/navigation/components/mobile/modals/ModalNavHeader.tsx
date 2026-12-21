@@ -33,7 +33,7 @@ export default function ModalNavHeader({
   const handleBack = onBack ?? smartBack;
 
   return (
-    <header className={clsx("w-full h-16 grid grid-cols-3 items-center bg-brand-pink-light/60 backdrop-blur-3xl sticky top-0 py-2 px-0.5 border-b-2 border-brand-pink/20 border-dashed z-50",
+    <header className={clsx("w-full h-16 grid grid-cols-[48px_1fr_48px] items-center bg-brand-pink-light/60 backdrop-blur-3xl sticky top-0 py-2 px-1 border-b-2 border-brand-pink/20 border-dashed z-50",
       "dark:bg-brand-dark-surface-0 dark:border-brand-dark-surface-1"
     )}>
       <div className="flex justify-start">
@@ -52,10 +52,10 @@ export default function ModalNavHeader({
       </div>
       <div
         className={clsx(
-          "h-[56] flex flex-col items-center justify-center pt-1 -mt-1",
+          "h-[56] min-w-0 flex flex-col items-center justify-center pt-1 -mt-1",
         )}
       >
-        <div className="flex items-center justify-center min-w-90 gap-0.5">
+        <div className="flex items-center justify-center max-w-full min-w-0 gap-1">
           {Icon && (
             <Icon
               className={clsx("text-brand-pink/75 mb-0.5 drop-shadow-[0.5px_0.5px_0px] drop-shadow-brand-black/75", subtitle ? "w-5.5 h-5.5" : "w-6 h-6",

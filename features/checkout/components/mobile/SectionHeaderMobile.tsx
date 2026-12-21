@@ -14,12 +14,12 @@ export function SectionHeaderMobile({ title }: SectionHeaderProps) {
   const { t } = useTranslation("checkout");
 
   return (
-    <div className="w-82 flex items-start gap-3 mb-5">
+    <div className="w-full flex items-start gap-3 mb-5">
       <span className="flex flex-col">
-        <h2 className="text-brand-black/80 font-family-poppins font-bold text-2xl tracking-wider">
+        <h2 className="text-brand-black/80 dark:text-white font-family-poppins font-bold text-2xl tracking-wider">
           {title}
         </h2>
-        <p className="text-sm text-fuchsia-950/60">{t("address.mobileSubtitle")}</p>
+        <p className="text-sm text-fuchsia-950/60 dark:text-gray-300">{t("address.mobileSubtitle")}</p>
       </span>
     </div>
   );

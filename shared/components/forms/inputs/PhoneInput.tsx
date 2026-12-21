@@ -73,7 +73,7 @@ export function PhoneInput({
           disabled={disabled}
           aria-label={t("phone.countryCodeAria")}
           className={clsx(
-            "border-2 border-black px-2 py-2.5 font-inter text-sm bg-white",
+            "border-2 border-pink-300 md:border-black dark:border-brand-pink px-2 py-2.5 font-inter text-sm bg-white dark:bg-[#0a0a0a] text-black dark:text-white",
             "focus:outline-none focus:border-brand-pink transition-colors",
             "disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer",
             "w-24 shrink-0",

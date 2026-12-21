@@ -68,40 +68,41 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
     <div className="p-6 transition-colors">
       <SectionHeaderMobile step={1} title={t("address.title")} />
       <div className="flex flex-col gap-4">
-        <div className="relative flex items-start gap-2 h-32">
-          <RHFCEPInput
-            name="address.cep"
-            label={t("address.cep")}
-            required
-            className="w-full"
-          />
-          <div className="h-full items-center pb-9 flex">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-start gap-2">
+            <RHFCEPInput
+              name="address.cep"
+              label={t("address.cep")}
+              required
+              className="flex-1 min-w-0"
+            />
             <button
               type="button"
               onClick={handleFetch}
               disabled={!canSearch}
               aria-label={t("address.searchCep")}
               className={clsx(
-                "mb-1 flex items-center justify-center bg-brand-pink dark:bg-brand-pink-bg-dark shadow-[4px_4px_0px] shadow-brand-black dark:shadow-brand-blue border-2 border-brand-black dark:border-brand-pink-light text-white dark:text-brand-pink-light active:shadow-[0.5px_0.5px_0] transition-all duration-300 cursor-pointer mr-2 disabled:opacity-50",
+                "mt-[22px] h-11 w-11 shrink-0 flex items-center justify-center bg-brand-pink dark:bg-brand-pink-bg-dark shadow-[4px_4px_0px] shadow-brand-black dark:shadow-brand-blue border-2 border-brand-black dark:border-brand-pink-light text-white dark:text-brand-pink-light active:shadow-[0.5px_0.5px_0] transition-all duration-300 cursor-pointer disabled:opacity-50",
               )}
             >
               {cepLoading ? (
                 <Image
                   src="/loaders/sparkles-loader.gif"
-                  width={48}
-                  height={48}
+                  width={32}
+                  height={32}
                   alt=""
                 />
               ) : (
-                <div className="p-2">
-                  <Search size={24} strokeWidth={3} className="text-white" />
-                </div>
+                <Search size={22} strokeWidth={3} className="text-white" />
               )}
             </button>
+          </div>
+          <div className="flex justify-end pr-13">
             <a
               href="https://buscacepinter.correios.com.br/app/endereco/index.php"
               target="_blank"
-              className="text-sm font-bold absolute top-18 right-16 text-brand-pink/80 hover:to-brand-pink"
+              rel="noopener noreferrer"
+              className="text-xs font-bold text-brand-pink/90 hover:text-brand-pink"
             >
               {t("address.unknownCep")}
             </a>
@@ -112,7 +113,7 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
 
         {showAddressBody && (
           <>
-            <div className="flex items-center gap-3 pl-2 pr-1 font-semibold bg-white shadow-[4px_4px_0px] -mt-8 mb-2 shadow-brand-black border-2 border-black py-3">
+            <div className="flex items-center gap-3 px-3 font-semibold bg-white dark:bg-[#1a1a1a] text-black dark:text-white shadow-[4px_4px_0px] shadow-brand-black dark:shadow-brand-pink border-2 border-black dark:border-brand-pink py-3">
               <MapPin
                 size={30}
                 strokeWidth={2}
