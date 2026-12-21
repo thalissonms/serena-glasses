@@ -35,26 +35,24 @@ export function AddressModule() {
   } = useAddressLogic();
 
   return (
-    <div className="bg-white dark:bg-brand-pink-dark border-2 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] p-6 transition-colors">
+    <div className="bg-white dark:bg-[#1a1a1a] border-2 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] p-6 transition-colors">
       <SectionHeader step={2} title={t("address.title")} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="w-full h-30 flex items-start gap-0.5">
+        <div className="sm:col-span-2 flex items-start gap-2 max-w-md">
           <RHFCEPInput
             name="address.cep"
             label={t("address.cep")}
             required
-            className="w-full"
+            className="flex-1 min-w-0"
           />
-          <div className="items-center pb-5 flex mt-30 h-full">
-            <button
-              type="button"
-              onClick={handleFetch}
-              disabled={!canSearch}
-              className="h-12 truncate dark:border-brand-pink bg-brand-black dark:bg-brand-pink shadow-[1px_1px_0] shadow-brand-black border-2 border-brand-black text-white font-poppins text-xs font-black uppercase tracking-wider px-4 py-2 hover:bg-brand-pink hover:shadow-[4px_4px_0] dark:hover:bg-white dark:hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer transition-all duration-300"
-            >
-              {cepLoading ? t("address.searching") : t("address.searchCep")}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleFetch}
+            disabled={!canSearch}
+            className="mt-[22px] h-11 shrink-0 dark:border-brand-pink bg-brand-black dark:bg-brand-pink shadow-[1px_1px_0] shadow-brand-black border-2 border-brand-black text-white font-poppins text-xs font-black uppercase tracking-wider px-4 hover:bg-brand-pink hover:shadow-[4px_4px_0] dark:hover:bg-white dark:hover:text-black disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer transition-all duration-300"
+          >
+            {cepLoading ? t("address.searching") : t("address.searchCep")}
+          </button>
         </div>
 
         {showAddressBody && (

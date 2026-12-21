@@ -33,7 +33,7 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
               ? "w-6 bg-brand-pink"
               : i < current
                 ? "w-3 bg-brand-pink/60"
-                : "w-3 bg-white/30",
+                : "w-3 bg-black/15 dark:bg-white/30",
           )}
         />
       ))}
@@ -97,7 +97,7 @@ export default function CheckoutMobileContent() {
 
   return (
     <div
-      className="min-h-screen text-black dark:text-white bg-brand-pink-light/15 dark:bg-brand-black-dark"
+      className="min-h-full text-black dark:text-white bg-brand-pink-light/15 dark:bg-brand-black-dark"
       role="dialog"
       aria-modal="true"
       aria-label={t("checkout.title")}

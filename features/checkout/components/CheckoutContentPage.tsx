@@ -12,8 +12,10 @@ import { BoletoPaymentScreen } from "@features/checkout/components/BoletoPayment
 import useCheckout from "@features/checkout/hooks/useCheckout";
 
 const bagSvg = encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fce7f3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(0, 0, 0, 0.025)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-handbag-icon lucide-handbag"><path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z"/><path d="M8 11V6a4 4 0 0 1 8 0v5"/></svg>`,
 );
+
+const bgPattern = `url("data:image/svg+xml,${bagSvg}")`;
 
 export default function CheckoutContentPage() {
   const { t } = useTranslation(["checkout", "general"]);
@@ -76,7 +78,7 @@ export default function CheckoutContentPage() {
     <div
       className="w-full min-h-screen bg-[#FFF0FA] dark:bg-[#0a0a0a] text-black dark:text-white py-12 px-4 sm:px-8 lg:px-20 transition-colors"
       style={{
-        backgroundImage: `url("data:image/svg+xml,${bagSvg}")`,
+        backgroundImage: bgPattern,
         backgroundSize: "60px 50px",
         backgroundRepeat: "repeat",
       }}
