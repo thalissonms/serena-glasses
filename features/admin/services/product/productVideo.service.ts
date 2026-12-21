@@ -1,4 +1,4 @@
-import type { ApiError } from "../../types/error/apiError.interface";
+import type { ApiError } from "../../types/error/apiError.types";
 
 export async function saveVideoUrl(productId: string, url: string) {
   const res = await fetch(`/api/admin/products/${productId}`, {

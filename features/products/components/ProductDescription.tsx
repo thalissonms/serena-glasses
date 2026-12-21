@@ -1,5 +1,12 @@
+/**
+ * Component: ProductDescription — seção completa de descrição editorial, specs, lookbook e reviews.
+ *
+ * Monta especificações técnicas traduzidas com `TFunction<"products">` e renderiza subseções.
+ *
+ * Usado em: ProductPageContent, ProductModalContent.
+ */
 "use client";
-import Image from "next/image";
+import type { TFunction } from "i18next";
 import { Eye, Ruler, Shield, Weight, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Product } from "@features/products/types/product.types";
@@ -15,52 +22,9 @@ const LOOKBOOK: LookbookItem[] = [
   { id: 4, label: "Look 04 — Studio" },
 ];
 
-const REVIEWS: ReviewItem[] = [
-  {
-    name: "Mariana S.",
-    city: "Sete Lagoas",
-    stars: 5,
-    text: "Apaixonada! Chegou super rápido e o acabamento é incrível. Já recebi vários elogios.",
-    date: "Abr 2025",
-    verified: true,
-  },
-  {
-    name: "Camila R.",
-    city: "Contagem",
-    stars: 5,
-    text: "Melhor compra do mês. A lente é escura na medida certa e a armação é levíssima.",
-    date: "Mar 2025",
-    verified: true,
-  },
-  {
-    name: "Letícia P.",
-    city: "BH",
-    stars: 4,
-    text: "Amei o modelo, ficou perfeito no rosto oval. Só esperava a embalagem um pouco maior.",
-    date: "Mar 2025",
-    verified: true,
-  },
-  {
-    name: "Júlia M.",
-    city: "Belo Horizonte",
-    stars: 5,
-    text: "Comprei na cor Rosa e é TUDO. Parece óculos de marca gringa por uma fração do preço.",
-    date: "Fev 2025",
-    verified: true,
-  },
-  {
-    name: "Ana B.",
-    city: "Sete Lagoas",
-    stars: 5,
-    text: "Segunda compra aqui, e continua excelente. Recomendo demais pra quem quer estilo sem gastar muito.",
-    date: "Fev 2025",
-    verified: true,
-  },
-];
-
 function buildSpecs(
   product: Product,
-  t: (key: string) => string,
+  t: TFunction<"products">,
 ): SpecItem[] {
   const width = product.dimensions?.split(" x ")[0] ?? "–";
   return [
@@ -74,7 +38,9 @@ function buildSpecs(
     {
       icon: Shield,
       labelKey: "description.specs.protection",
-      value: product.uvProtection ? "UV400 — bloqueio total" : "Sem proteção UV",
+      value: product.uvProtection
+        ? t("description.specs.uvProtected")
+        : t("description.specs.uvNone"),
     },
     {
       icon: Zap,
@@ -108,10 +74,9 @@ interface ProductDescriptionProps {
   reviews?: ReviewItem[];
 }
 
-export default function ProductDescription({ product, reviews }: ProductDescriptionProps) {
+export default function ProductDescription({ product, reviews = [] }: ProductDescriptionProps) {
   const { t } = useTranslation("products");
   const specs = buildSpecs(product, t);
-  const displayReviews = reviews && reviews.length > 0 ? reviews : REVIEWS;
 
   return (
     <section className="w-full md:max-w-[96vw] mx-auto px-4 pb-12 md:px-20 md:pb-24 flex flex-col gap-10 md:gap-20 bg-transparent py-10 transition-colors">
@@ -126,7 +91,7 @@ export default function ProductDescription({ product, reviews }: ProductDescript
       <ProductEditorial product={product} />
       <ProductSpecs specs={specs} />
       <ProductLookbook items={LOOKBOOK} />
-      <ProductReviews reviews={displayReviews} />
+      <ProductReviews reviews={reviews} />
     </section>
   );
 }

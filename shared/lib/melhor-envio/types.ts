@@ -132,15 +132,14 @@ export interface MeTrackingResponse {
   events: MeTrackingEvent[];
 }
 
-// Shipping quote option returned to client
 export interface ShippingQuoteOption {
   id: number;
   name: string;
   company_name: string;
-  price: number;          // centavos
-  original_price: number; // centavos (before free-shipping override)
+  price: number;
+  original_price: number;
   delivery_days: number;
-  free_reason?: string;   // "city" when zeroed by FREE_SHIPPING_CITIES
+  free_reason?: "city" | "threshold";
 }
 
 // Webhook event envelope from Melhor Envio

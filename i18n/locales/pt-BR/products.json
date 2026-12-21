@@ -1,4 +1,7 @@
 {
+  "meta": {
+    "notFoundTitle": "Produto não encontrado | Serena Glasses"
+  },
   "page": {
     "colorLabel": "Cor:",
     "addToCart": "Adicionar ao Carrinho",
@@ -7,7 +10,6 @@
     "buyNow": "Comprar Agora",
     "buyNowAria": "Comprar {{name}} agora",
     "installments": "Parcele em até 6x sem juros",
-    "back": "Voltar",
     "delivery": {
       "sectionTitle": "Entrega & Garantias",
       "daily": {
@@ -28,14 +30,10 @@
     "title": "Todos os Óculos",
     "titleOutlet": "Outlet",
     "titleSale": "Promoções",
-    "resultCount": "{{count}} produto encontrado",
-    "resultCount_plural": "{{count}} produtos encontrados",
+    "collectionBadge": "Coleção",
+    "resultCount_one": "{{count}} produto encontrado",
+    "resultCount_other": "{{count}} produtos encontrados",
     "filterAll": "Todos",
-    "filterSunglasses": "Solares",
-    "filterMiniDrop": "Mini Drop",
-    "filterAccessories": "Acessórios",
-    "filterOutlet": "Outlet",
-    "filterSale": "Promoções",
     "sortFeatured": "Destaque",
     "sortNewest": "Mais Recentes",
     "sortPriceAsc": "Menor Preço",
@@ -48,20 +46,17 @@
     "newBadge": "Novo",
     "outletBadge": "Outlet",
     "soldOut": "Esgotado",
+    "outOfStock": "Indisponível",
+    "colorsAvailable": "Cores Disponíveis",
+    "colorsShort": "Cores",
     "addToFavorites": "Adicionar aos favoritos"
   },
   "feed": {
     "actionLike": "Favoritar",
     "actionComment": "Ver avaliações de",
     "actionShare": "Compartilhar",
-    "actionSave": "Salvar",
-    "viewReviews": "Ver todas as {{count}} avaliações",
     "reviewsTitle": "Avaliações",
-    "reviewsClose": "Fechar avaliações",
-    "writeReview": "Escrever avaliação",
-    "actionView": "Ver produto",
-    "unavailable": "Indisponível",
-    "soldOut": "Esgotado"
+    "reviewsClose": "Fechar avaliações"
   },
   "attributes": {
     "frameShape": {
@@ -100,6 +95,8 @@
       "title": "Especificações",
       "format": "Formato",
       "protection": "Proteção",
+      "uvProtected": "UV400 — bloqueio total",
+      "uvNone": "Sem proteção UV",
       "lensMaterial": "Material lente",
       "frame": "Armação",
       "weight": "Peso",
@@ -110,7 +107,9 @@
     },
     "reviews": {
       "title": "Avaliações",
-      "count": "{{count}} avaliações",
+      "count_one": "{{count}} avaliação",
+      "count_other": "{{count}} avaliações",
+      "empty": "Este produto ainda não possui avaliações publicadas.",
       "verified": "✓ Verificado"
     }
   }

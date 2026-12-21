@@ -1,17 +1,14 @@
 /**
  * Service: getDashboardV2Data — métricas completas do dashboard admin.
- *
- * Busca pedidos excluindo cancelled/refunded/payment_failed, calcula métricas por
- * faixa de tempo (hoje/7d/30d/total), sparkline 30 dias, últimos 10 pedidos e
- * alertas de estoque baixo (variants com stock_quantity < 5).
- *
- * Usado em: src/app/admin/page.tsx.
+ * Busca pedidos, série de receita 30 dias, últimos 10 pedidos e alertas de estoque baixo.
  */
+import { unstable_cache } from "next/cache";
+import { LOW_STOCK_THRESHOLD } from "@features/admin/consts/products.const";
+import { meRequest } from "@shared/lib/melhor-envio/client";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 const REVENUE_STATUSES = ["paid", "processing", "shipped", "delivered"] as const;
 const EXCLUDED_STATUSES = "(cancelled,refunded,payment_failed)";
-const LOW_STOCK_THRESHOLD = 5;
 
 export interface TimeRangeMetrics {
   revenue: number;
@@ -62,6 +59,19 @@ type MetricOrder = {
   email: string;
 };
 
+export const getMeHealthCached = unstable_cache(
+  async (): Promise<{ connected: boolean; accountEmail: string | null }> => {
+    try {
+      const me = await meRequest<{ email: string }>("GET", "/api/v2/me");
+      return { connected: true, accountEmail: me.email };
+    } catch {
+      return { connected: false, accountEmail: null };
+    }
+  },
+  ["me-health-v2"],
+  { revalidate: 300 },
+);
+
 function computeMetrics(orders: MetricOrder[]): TimeRangeMetrics {
   const revenueOrders = orders.filter((o) =>
     (REVENUE_STATUSES as readonly string[]).includes(o.status),
@@ -93,21 +103,9 @@ function buildSparkline(orders: MetricOrder[]): SparklinePoint[] {
   return Array.from(map.entries()).map(([date, revenue]) => ({ date, revenue }));
 }
 
-type RawLowStock = {
-  id: string;
-  color_name: string;
-  stock_quantity: number;
-  product_id: string;
-  products: { id: string; name_pt: string; slug: string } | null;
-};
-
 export async function getDashboardV2Data(): Promise<DashboardV2Data> {
   const now = new Date();
-  const todayStart = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-  ).toISOString();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
   const weekStart = new Date(now.getTime() - 7 * 86_400_000).toISOString();
   const monthStart = new Date(now.getTime() - 30 * 86_400_000).toISOString();
 
@@ -126,27 +124,24 @@ export async function getDashboardV2Data(): Promise<DashboardV2Data> {
 
     getSupabaseServer()
       .from("product_variants")
-      .select("id, color_name, stock_quantity, product_id, products(id, name_pt, slug)")
+      .select("id, color_name, stock_quantity, product_id, products(id, name, slug)")
       .lt("stock_quantity", LOW_STOCK_THRESHOLD)
       .order("stock_quantity", { ascending: true })
       .limit(20),
   ]);
 
   const allOrders = (metricsRes.data ?? []) as MetricOrder[];
-
   const latestOrders: LatestOrder[] = (latestRes.data ?? []).map((o) => ({
-    id: o.id as string,
-    order_number: o.order_number as string,
-    full_name: o.full_name as string,
-    total: o.total as number | null,
-    status: o.status as string,
-    created_at: o.created_at as string,
-    payment_method: o.payment_method as string,
+    id: o.id,
+    order_number: o.order_number,
+    full_name: o.full_name,
+    total: o.total,
+    status: o.status,
+    created_at: o.created_at ?? "",
+    payment_method: o.payment_method,
   }));
 
-  const lowStockAlerts: LowStockItem[] = (
-    (lowStockRes.data ?? []) as unknown as RawLowStock[]
-  )
+  const lowStockAlerts: LowStockItem[] = (lowStockRes.data ?? [])
     .map((v) => {
       const product = Array.isArray(v.products) ? v.products[0] : v.products;
       if (!product) return null;
@@ -155,7 +150,7 @@ export async function getDashboardV2Data(): Promise<DashboardV2Data> {
         color_name: v.color_name,
         stock_quantity: v.stock_quantity,
         product_id: v.product_id,
-        product_name: product.name_pt,
+        product_name: product.name,
         product_slug: product.slug,
       };
     })

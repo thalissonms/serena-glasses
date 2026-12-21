@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Check, QrCode, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useTranslation } from "react-i18next";
 
 interface PixPaymentScreenProps {
   orderNumber: string;
@@ -13,6 +14,7 @@ interface PixPaymentScreenProps {
 }
 
 export function PixPaymentScreen({ orderNumber, orderId, qrCodeBase64, pixCopyPaste, totalBRL }: PixPaymentScreenProps) {
+  const { t } = useTranslation(["checkout", "general"]);
   const router = useRouter();
   const [copied, setCopied] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<"pending" | "checking">("pending");
@@ -61,7 +63,7 @@ export function PixPaymentScreen({ orderNumber, orderId, qrCodeBase64, pixCopyPa
         <div className="flex items-center gap-3 w-full">
           <div className="w-3 h-8 bg-brand-pink shrink-0" />
           <h2 className="font-poppins font-black text-xl uppercase tracking-wide">
-            Pague via PIX
+            {t("pixScreen.title")}
           </h2>
           {paymentStatus === "checking" && (
             <Loader2 size={14} className="animate-spin text-brand-pink ml-auto" />
@@ -70,17 +72,18 @@ export function PixPaymentScreen({ orderNumber, orderId, qrCodeBase64, pixCopyPa
 
         <div className="text-center">
           <p className="font-inter text-sm text-gray-600 dark:text-gray-400 mb-1">
-            Pedido <span className="font-black text-black dark:text-white">#{orderNumber}</span>
+            {t("pixScreen.orderPrefix")}{" "}
+            <span className="font-black text-black dark:text-white">#{orderNumber}</span>
           </p>
           <p className="font-poppins font-black text-2xl text-brand-pink">{totalBRL}</p>
         </div>
 
-        {/* QR Code */}
         {qrCodeBase64 ? (
           <div className="border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#FF00B6] p-3 bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`data:image/png;base64,${qrCodeBase64}`}
-              alt="QR Code PIX"
+              alt={t("pixScreen.qrAlt")}
               width={200}
               height={200}
               className="block"
@@ -92,10 +95,9 @@ export function PixPaymentScreen({ orderNumber, orderId, qrCodeBase64, pixCopyPa
           </div>
         )}
 
-        {/* Pix Copia e Cola */}
         <div className="w-full">
           <p className="font-poppins font-bold text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">
-            Pix Copia e Cola
+            {t("pixScreen.copyPasteLabel")}
           </p>
           <div className="flex gap-2">
             <div className="flex-1 border-2 border-black dark:border-brand-pink bg-gray-50 dark:bg-[#0a0a0a] px-3 py-2 font-mono text-xs text-gray-700 dark:text-gray-300 truncate">
@@ -107,15 +109,16 @@ export function PixPaymentScreen({ orderNumber, orderId, qrCodeBase64, pixCopyPa
               className="flex items-center gap-1.5 px-4 py-2 border-2 border-black dark:border-brand-pink bg-brand-pink text-white font-poppins font-bold text-xs uppercase tracking-wider shadow-[3px_3px_0_#000] hover:translate-y-0.5 hover:shadow-[1px_1px_0_#000] transition-all cursor-pointer shrink-0"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? "Copiado!" : "Copiar"}
+              {copied ? t("general:actions.copied") : t("general:actions.copy")}
             </button>
           </div>
         </div>
 
         <div className="w-full border-l-4 border-brand-pink pl-4">
           <p className="font-inter text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
-            O código PIX expira em <strong className="text-black dark:text-white">30 minutos</strong>.
-            Após o pagamento, você será redirecionado automaticamente.
+            {t("pixScreen.expiryLeadIn")}{" "}
+            <strong className="text-black dark:text-white">{t("pixScreen.expiryHighlight")}</strong>.{" "}
+            {t("pixScreen.expiryTrail")}
           </p>
         </div>
 
@@ -123,7 +126,7 @@ export function PixPaymentScreen({ orderNumber, orderId, qrCodeBase64, pixCopyPa
           href="/"
           className="w-full text-center py-3 font-poppins font-black text-xs uppercase tracking-widest border-2 border-black dark:border-brand-pink text-black dark:text-white hover:bg-pink-50 dark:hover:bg-[#252525] transition-colors"
         >
-          Continuar comprando
+          {t("general:actions.continueShopping")}
         </Link>
       </div>
     </div>

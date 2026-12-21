@@ -64,7 +64,7 @@ export function Modal({
             </div>
             {description && (
               <Dialog.Description className="font-mono text-[12px] uppercase tracking-widest text-white/40">
-                // {description}
+                {`// ${description}`}
               </Dialog.Description>
             )}
           </div>

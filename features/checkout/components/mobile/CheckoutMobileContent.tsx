@@ -18,7 +18,6 @@ import { useCheckoutPricing } from "@features/checkout/hooks/useCheckoutPricing"
 import { useCheckoutSubmission } from "@features/checkout/hooks/useCheckoutSubmission";
 import { useEmptyCartGuard } from "@features/checkout/hooks/useEmptyCartGuard";
 import clsx from "clsx";
-import PageInterceptTransition from "@shared/navigation/components/mobile/modals/PageInterceptTransition";
 import { ShoppingBagIcon } from "@heroicons/react/24/solid";
 
 
@@ -43,7 +42,7 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
 }
 
 export default function CheckoutMobileContent() {
-  const { t } = useTranslation("checkout");
+  const { t } = useTranslation(["checkout", "general"]);
   const router = useRouter();
   const {
     subtotal,
@@ -109,7 +108,7 @@ export default function CheckoutMobileContent() {
         onBack={handleBack}
         display={t("checkout.title")}
         Icon={ShoppingBagIcon}
-        buttons={{ labelBack: t("cart.back") }}
+        buttons={{ labelBack: t("general:actions.back") }}
       />
       <StepIndicator current={currentIndex} total={totalSteps} />
 

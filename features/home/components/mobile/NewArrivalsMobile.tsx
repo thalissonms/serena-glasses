@@ -1,17 +1,25 @@
 "use client";
+/**
+ * Feed mobile de listagem de produtos com filtros por categoria, ordenação e stories.
+ */
 
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import clsx from "clsx";
+import { GalleryVertical, LayoutGrid } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Product } from "@features/products/types";
 import FilterCategories from "@features/products/components/mobile/FilterCategories";
 import VideoReelsMobile from "@features/home/components/mobile/VideoReelsMobile";
 import { Y2KDivider } from "@features/home/components/mobile/Y2KDivider";
-import { StoryViewerOverlay } from "@features/home/components/mobile/StoryViewerOverlay";
 import { FilterSubCategories } from "@features/products/components/mobile/FilterSubCategories";
-import { GalleryVertical, LayoutGrid } from "lucide-react";
-import { useState } from "react";
-import clsx from "clsx";
-import BannerPromo from "./BannerPromo";
 import { ProductCardY2KMobile } from "@features/products/components/mobile/ProductCardY2KMobile";
+import BannerPromo from "./BannerPromo";
+
+const StoryViewerOverlay = dynamic(
+  () => import("@features/home/components/mobile/StoryViewerOverlay").then((m) => m.StoryViewerOverlay),
+  { ssr: false },
+);
 
 const LAYOUT_SELECT = [
   { label: "layout grid", icon: LayoutGrid, isGrid: true },

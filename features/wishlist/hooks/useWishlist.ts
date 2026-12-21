@@ -1,19 +1,13 @@
 "use client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import type {
+  WishlistItem,
+  WishlistProductSummary,
+  WishlistToggleVariables,
+} from "@features/wishlist/types/wishlist.types";
 import { getAnonymousId } from "@shared/utils/anonymousId";
 
-export type WishlistItem = {
-  id: string;
-  product_id: string;
-  products: {
-    id: string;
-    slug: string;
-    name: string;
-    price: number;
-    compare_at_price: number | null;
-    product_images: { url: string; alt: string | null; position: number }[];
-  } | null;
-};
+export type { WishlistItem, WishlistProductSummary, WishlistToggleVariables };
 
 const KEY = "wishlist";
 
@@ -42,10 +36,7 @@ export function useToggleWishlist() {
     mutationFn: async ({
       productId,
       isWishlisted,
-    }: {
-      productId: string;
-      isWishlisted: boolean;
-    }) => {
+    }: WishlistToggleVariables) => {
       const res = await fetch("/api/wishlist", {
         method: isWishlisted ? "DELETE" : "POST",
         headers: { "Content-Type": "application/json" },

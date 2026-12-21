@@ -1,4 +1,4 @@
-import { ApiError } from "../types/error/apiError.interface";
+import { ApiError } from "../types/error/apiError.types";
 
 export function isApiError(
   error: unknown,

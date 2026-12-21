@@ -4,9 +4,9 @@
  * updateSeo → PATCH /api/admin/products/:id com campos seo_*.
  * Lança ApiError se !res.ok.
  *
- * Usado em: useProductSeo.hook.ts.
+ * Usado em: useProductSeo.ts.
  */
-import type { ApiError } from "../../types/error/apiError.interface";
+import type { ApiError } from "../../types/error/apiError.types";
 
 export interface SeoPayload {
   seo_title?: string | null;

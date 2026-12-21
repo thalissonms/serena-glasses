@@ -1,8 +1,13 @@
-export interface InstallmentsBulkConfig {
-  enabled: boolean;
-  threshold_cents: number;
-  installments: number;
-}
+/**
+ * Util: effectiveInstallments — calcula teto efetivo de parcelamento do carrinho/pedido.
+ *
+ * Combina `maxInstallments` por produto com o limite global `site_settings.installments_bulk`.
+ *
+ * Usado em: useCheckoutPricing, createOrder.service, checkoutRetry.service.
+ */
+import type { SettingValue } from "@shared/schemas/siteSettings.schema";
+
+export type InstallmentsBulkConfig = SettingValue<"installments_bulk">;
 
 export interface InstallmentsItem {
   price: number;

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { ArrowRight, Heart, HeartCrack, HeartMinus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { HeartCrack, HeartMinus } from "lucide-react";
 import { useWishlist, useToggleWishlist } from "@features/wishlist/hooks/useWishlist";
 import { useTranslation } from "react-i18next";
 import { useSmartBack } from "@shared/navigation/hooks/useBackIntercept";
@@ -27,9 +26,8 @@ function SkeletonCard() {
 }
 
 export default function WishlistMobileContent() {
-  const { t } = useTranslation("wishlist");
+  const { t } = useTranslation(["wishlist", "general"]);
   const handleBack = useSmartBack("/");
-  const router = useRouter();
   const { data: items = [], isLoading } = useWishlist();
   const { mutate: toggle } = useToggleWishlist();
 
@@ -37,11 +35,6 @@ export default function WishlistMobileContent() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
   }, []);
 
   const validItems = items.filter((item) => item.products !== null);
@@ -58,7 +51,7 @@ export default function WishlistMobileContent() {
         display={t("title")}
         Icon={HeartIcon}
         counter={validItems.length}
-        buttons={{ labelBack: t("back") }}
+        buttons={{ labelBack: t("general:actions.back") }}
       />
 
       {/* Content */}

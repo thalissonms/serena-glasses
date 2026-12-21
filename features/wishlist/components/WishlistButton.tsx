@@ -1,13 +1,12 @@
 "use client";
 import { useState } from "react";
-import { Heart, HeartPlusIcon } from "lucide-react";
+import { Heart } from "lucide-react";
 import { AnimatePresence, m } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
   useWishlist,
   useToggleWishlist,
 } from "@features/wishlist/hooks/useWishlist";
-import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
 
 interface WishlistButtonProps {
   productId: string;

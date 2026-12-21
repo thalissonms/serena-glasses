@@ -1,4 +1,4 @@
-import type { ApiError } from "../../types/error/apiError.interface";
+import type { ApiError } from "../../types/error/apiError.types";
 import type { MappedCreatePayload } from "../../mappers/productCreate.mapper";
 
 export interface CreateProductResponse {

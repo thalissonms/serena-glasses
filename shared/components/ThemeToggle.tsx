@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { useTheme } from "@shared/providers/ThemeProvider";
 import { useMounted } from "@shared/hooks/useMounted";
 import { useTranslation } from "react-i18next";
-import ButtonIconY2K from "@/shared/components/ui/ButtonIconY2K";
+import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
 
 export function ThemeToggle() {
   const { resolvedTheme, toggleTheme } = useTheme();

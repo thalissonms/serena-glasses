@@ -1,16 +1,6 @@
 {
-  "nav": {
-    "home": "Home",
-    "products": "Products",
-    "contact": "Contact"
-  },
   "showcase": {
     "logoAlt": "Serena Glasses logo"
-  },
-  "carousel": {
-    "prev": "Previous product",
-    "next": "Next product",
-    "goTo": "Go to product"
   },
   "highlights": {
     "freeShipping": "FREE SHIPPING",
@@ -22,6 +12,7 @@
   },
   "footer": {
     "about": "About",
+    "aboutDescription": "Sunglasses and accessories boutique with authentic Y2K identity and UV400 protection.",
     "siteMap": "Sitemap",
     "followUs": "Follow us",
     "credits": "Credits",
@@ -29,31 +20,29 @@
     "allRightsReserved": "All rights reserved.",
     "links": {
       "home": "Home",
+      "products": "Products",
       "outlet": "Outlet",
-      "promotions": "Promotions"
+      "promotions": "Promotions",
+      "trackOrder": "Track order"
     }
   },
-  "newArrivals": {
-    "title": "New Arrivals",
-    "subtitle": "Just landed at Serena",
-    "viewAll": "View all styles"
-  },
   "reels": {
-    "title": "News",
-    "subtitle": "glasses in motion",
-    "dotLabel": "Go to video {{number}}"
+    "title": "News"
   },
   "catalog": {
-    "ariaLabel": "Product catalog"
+    "ariaLabel": "Product catalog",
+    "emptySection": "No products available in this section."
+  },
+  "bannerPromo": {
+    "imageAlt": "Serena Glasses Promotion"
   },
   "storyViewer": {
     "close": "Close",
     "story": "Story {{current}} of {{total}}",
-    "like": "Like",
+    "like": "Favorite",
     "unlike": "Remove from favorites",
     "reviews": "See reviews",
     "share": "Share",
-    "comment": "View product",
     "soldOut": "SOLD OUT",
     "tapLeft": "Previous story",
     "tapRight": "Next story",

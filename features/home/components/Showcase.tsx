@@ -1,43 +1,28 @@
+/**
+ * Component: Showcase — vitrine hero desktop com polaroids empilhadas, estrelas e logo adaptativo por CSS.
+ */
 "use client";
 
 import Image from "next/image";
-import { m, useScroll, useTransform } from "framer-motion";
-import { StackedPolaroids } from "./StackedPolaroids";
-import { useGeneratedStars } from "../utils/generatedStars";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@shared/providers/ThemeProvider";
+import { m, useScroll, useTransform } from "framer-motion";
+import { StackedPolaroids } from "@features/home/components/StackedPolaroids";
+import { useGeneratedStars } from "@features/home/hooks/useGeneratedStars";
 
-const polaroidImages = [
-  "/img/polaroid-1.png",
-  "/img/polaroid-2.png",
-  "/img/polaroid-3.png",
-  "/img/polaroid-4.png",
-  "/img/polaroid-5.png",
-  "/img/polaroid-6.png",
-  "/img/polaroid-7.png",
-  "/img/polaroid-8.png",
-  "/img/polaroid-9.png",
-  "/img/polaroid-10.png",
-  "/img/polaroid-11.png",
-  "/img/polaroid-12.png",
-  "/img/polaroid-13.png",
-  "/img/polaroid-14.png",
-  "/img/polaroid-15.png",
-  "/img/polaroid-16.png",
-  "/img/polaroid-17.png",
+const POLAROID_IMAGES = [
+  "/img/polaroid-1.png", "/img/polaroid-2.png", "/img/polaroid-3.png",
+  "/img/polaroid-4.png", "/img/polaroid-5.png", "/img/polaroid-6.png",
+  "/img/polaroid-7.png", "/img/polaroid-8.png", "/img/polaroid-9.png",
+  "/img/polaroid-10.png", "/img/polaroid-11.png", "/img/polaroid-12.png",
+  "/img/polaroid-13.png", "/img/polaroid-14.png", "/img/polaroid-15.png",
+  "/img/polaroid-16.png", "/img/polaroid-17.png",
 ];
-const Showcase = () => {
+
+export default function Showcase() {
   const { stars, mounted } = useGeneratedStars(25);
   const { t } = useTranslation("home");
-  const { theme, resolvedTheme } = useTheme();
-  const currentTheme = theme === "system" ? resolvedTheme : theme;
   const { scrollYProgress } = useScroll();
-
-  const overlayOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.075, 0.4],
-    [0, 0, 1],
-  );
+  const overlayOpacity = useTransform(scrollYProgress, [0, 0.075, 0.4], [0, 0, 1]);
 
   return (
     <section className="relative overflow-hidden h-[60vh] w-full -mt-24">
@@ -46,7 +31,7 @@ const Showcase = () => {
         style={{ opacity: overlayOpacity }}
       />
       <div className="absolute inset-0 z-0 opacity-45 dark:opacity-40 transition-all duration-150">
-        <StackedPolaroids productImages={polaroidImages} />
+        <StackedPolaroids productImages={POLAROID_IMAGES} />
       </div>
       {mounted && (
         <div className="absolute inset-0 z-15">
@@ -55,22 +40,9 @@ const Showcase = () => {
               key={i}
               initial={{ opacity: 0 }}
               animate={{ opacity: [0, 0.8, 0.3, 1, 0] }}
-              transition={{
-                duration: star.duration,
-                repeat: Infinity,
-                repeatType: "loop",
-                delay: star.delay,
-                ease: "easeInOut",
-              }}
+              transition={{ duration: star.duration, repeat: Infinity, repeatType: "loop", delay: star.delay, ease: "easeInOut" }}
               className="absolute bg-pink-200/80 rounded-full blur-[1.5px]"
-              style={{
-                top: `${star.y}%`,
-                left: `${star.x}%`,
-                width: `${star.size}px`,
-                height: `${star.size}px`,
-                ["--size" as string]: `${star.size}`,
-              }}
-              data-size
+              style={{ top: `${star.y}%`, left: `${star.x}%`, width: `${star.size}px`, height: `${star.size}px` }}
             />
           ))}
         </div>
@@ -84,23 +56,24 @@ const Showcase = () => {
           className="relative"
         >
           <Image
-            src={
-              currentTheme === "dark"
-                ? "/logos/logo-stick-pink-main-dark.png"
-                : "/logos/logo-stick-gradient-main.png"
-            }
+            src="/logos/logo-stick-gradient-main.png"
             alt={t("showcase.logoAlt")}
             width={900}
             height={900}
             priority
-            className="w-60 sm:w-68 md:w-80 lg:w-96 xl:w-100 2xl:w-md object-contain drop-shadow-2xl"
-            role="img"
+            className="w-60 sm:w-68 md:w-80 lg:w-96 xl:w-100 2xl:w-md object-contain drop-shadow-2xl dark:hidden"
+          />
+          <Image
+            src="/logos/logo-stick-pink-main-dark.png"
+            alt={t("showcase.logoAlt")}
+            width={900}
+            height={900}
+            priority
+            className="hidden dark:block w-60 sm:w-68 md:w-80 lg:w-96 xl:w-100 2xl:w-md object-contain drop-shadow-2xl"
           />
           <div className="absolute inset-0 -z-10 blur-3xl opacity-30 bg-brand-pink dark:bg-brand-purple/70 rounded-full scale-75" />
         </m.div>
       </div>
     </section>
   );
-};
-
-export default Showcase;
+}

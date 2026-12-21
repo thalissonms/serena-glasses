@@ -1,6 +1,13 @@
+/**
+ * Component: AddressModule — etapa de endereço e cotação de frete no checkout desktop.
+ *
+ * Gerencia busca de CEP com autofill, trava de campos preenchidos e seleção de frete.
+ *
+ * Usado em: CheckoutContentPage.
+ */
 "use client";
 import { useTranslation } from "react-i18next";
-import { BrazilianState } from "@shared/location/location.enum";
+import { BRAZILIAN_STATE_OPTIONS } from "@shared/location/location.const";
 import { SectionHeader } from "./SectionHeader";
 import {
   RHFTextInput,
@@ -10,16 +17,11 @@ import {
 import { ShippingOptions } from "./ShippingOptions";
 import { useAddressLogic } from "../hooks/useAddressLogic";
 
-const STATE_OPTIONS = Object.values(BrazilianState).map((s) => ({
-  value: s,
-  label: s,
-}));
-
 export function AddressModule() {
   const { t } = useTranslation("checkout");
   const {
     lockedFields,
-    resolved,
+    showAddressBody,
 
     cepLoading,
     cepError,
@@ -55,7 +57,7 @@ export function AddressModule() {
           </div>
         </div>
 
-        {resolved && (
+        {showAddressBody && (
           <>
             {cepError && (
               <p className="sm:col-span-2 text-sm text-red-500">{cepError}</p>
@@ -98,7 +100,7 @@ export function AddressModule() {
               label={t("address.state")}
               options={[
                 { value: "", label: t("address.statePlaceholder") },
-                ...STATE_OPTIONS,
+                ...BRAZILIAN_STATE_OPTIONS,
               ]}
               required
               disabled={lockedFields.has("state")}

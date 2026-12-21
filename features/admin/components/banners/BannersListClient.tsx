@@ -6,9 +6,9 @@ import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Clock, X as XIcon, ExternalLink } from "lucide-react";
 import type { SiteBannerRow } from "@features/home/types/siteBanner.types";
 import { PUBLISH_STATUS_CONFIG } from "../../consts/publishStatus.const";
-import { getPublishStatus } from "../../utils/getPublishStatus.util";
+import { getPublishStatus } from "../../utils/getPublishStatus";
 import { fmtDate } from "../../utils/formatDate";
-import { useDeleteSiteBanner } from "../../hooks/banner/useSiteBanner.hook";
+import { useDeleteSiteBanner } from "../../hooks/banner/useSiteBanner";
 import { isApiError } from "../../utils/isApiError";
 
 interface Props {

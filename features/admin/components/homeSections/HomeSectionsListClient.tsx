@@ -1,36 +1,30 @@
+/**
+ * Component: HomeSectionsListClient — listagem ordenável e CRUD das seções da home.
+ */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
 import {
-  DndContext,
   closestCenter,
+  DndContext,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  arrayMove,
-} from "@dnd-kit/sortable";
-
-import { HomeSection } from "../../types/homeSection/homeSection.types";
-import { CategoryWithSubs } from "@features/categories/types/category.types";
-import { Button } from "../primitives/Button";
-import { Modal } from "../primitives/Modal";
-
-import { useHomeSections } from "../../hooks/homeSection/useHomeSections.hook";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { HomeSectionForm } from "@features/admin/components/homeSections/HomeSectionForm";
+import { HomeSectionsHeader } from "@features/admin/components/homeSections/HomeSectionsHeader";
+import { SortableSectionRow } from "@features/admin/components/homeSections/SortableSectionRow";
+import { useHomeSections } from "@features/admin/hooks/homeSection/useHomeSections";
 import {
   useDeleteHomeSection,
   useReorderHomeSections,
   useToggleHomeSectionActive,
-} from "../../hooks/homeSection/useHomeSectionMutations.hook";
-
-import { HomeSectionForm } from "./HomeSectionForm";
-import { SortableSectionRow } from "./SortableSectionRow";
+} from "@features/admin/hooks/homeSection/useHomeSectionMutations";
+import type { HomeSection } from "@features/admin/types/homeSection/homeSection.types";
+import type { CategoryWithSubs } from "@features/categories/types/category.types";
 
 interface Props {
   initialSections: HomeSection[];
@@ -52,9 +46,8 @@ export default function HomeSectionsListClient({ initialSections, categories }: 
     setSections(serverSections);
   }, [serverSections]);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
-  );
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const activeCount = sections.filter((s) => s.active).length;
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -63,17 +56,12 @@ export default function HomeSectionsListClient({ initialSections, categories }: 
     const oldIdx = sections.findIndex((c) => c.id === active.id);
     const newIdx = sections.findIndex((c) => c.id === over.id);
     const reordered = arrayMove(sections, oldIdx, newIdx);
-
-    // Update local state instantly for UI
     setSections(reordered);
 
-    // Call mutation
-    const payload = reordered.map((s, index) => ({ id: s.id, display_order: index }));
     try {
-      await reorderMutation.mutateAsync(payload);
+      await reorderMutation.mutateAsync(reordered.map((s, index) => ({ id: s.id, display_order: index })));
       toast.success("Ordem salva");
-    } catch (err) {
-      console.error(err)
+    } catch {
       toast.error("Erro ao reordenar seções");
       setSections(serverSections);
     }
@@ -84,8 +72,7 @@ export default function HomeSectionsListClient({ initialSections, categories }: 
     try {
       await deleteMutation.mutateAsync(deleteTarget.id);
       toast.success("Seção excluída");
-    } catch (err) {
-      console.error(err)
+    } catch {
       toast.error("Erro ao excluir seção");
     } finally {
       setDeleteTarget(null);
@@ -94,69 +81,28 @@ export default function HomeSectionsListClient({ initialSections, categories }: 
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Modal
-        open={!!deleteTarget}
-        onOpenChange={(o) => !o && setDeleteTarget(null)}
-        title="Excluir Seção"
-        description="Tem certeza que deseja excluir esta seção da página inicial?"
-        size="sm"
-        footer={
-          <>
-            <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              loading={deleteMutation.isPending}
-              onClick={confirmDelete}
-            >
-              <Trash2 size={14} />
-              Excluir
-            </Button>
-          </>
-        }
-      >
-        <p className="font-mono text-[13px] text-white/60">
-          Excluir <span className="font-bold text-white">{deleteTarget?.title_pt}</span>?
-        </p>
-      </Modal>
-
-      {/* Header */}
-      <div className="mb-8 flex items-end justify-between border-b border-white/10 pb-4">
-        <div>
-          <h1 className="font-shrikhand text-2xl tracking-wide text-white">
-            SEÇÕES DA HOME
-          </h1>
-          <div className="mt-1 flex items-center gap-3">
-            <span className="font-mono text-[12px] tracking-[0.2em] text-brand-pink/60 uppercase">
-              STATUS: {sections.length} ATIVAS
-            </span>
-            <div className="h-px w-12 bg-gradient-to-r from-brand-pink/50 to-transparent"></div>
-          </div>
-        </div>
-        <button
-          onClick={() => {
-            setEditTarget(null);
-            setShowCreate((p) => !p);
-          }}
-          className="group relative flex items-center gap-2 overflow-hidden border border-brand-pink/30 bg-brand-pink/5 px-4 py-2 font-mono text-[12px] uppercase tracking-widest text-brand-pink transition-all hover:bg-brand-pink/10"
-        >
-          <div className="absolute left-0 top-0 h-full w-[2px] bg-brand-pink"></div>
-          <Plus size={15} className="transition-transform group-hover:rotate-90" />
-          [ NOVA SEÇÃO ]
-        </button>
-      </div>
+      <HomeSectionsHeader
+        activeCount={activeCount}
+        totalCount={sections.length}
+        deleteTarget={deleteTarget}
+        isDeleting={deleteMutation.isPending}
+        onCloseDelete={() => setDeleteTarget(null)}
+        onConfirmDelete={confirmDelete}
+        onToggleCreate={() => {
+          setEditTarget(null);
+          setShowCreate((p) => !p);
+        }}
+      />
 
       {(showCreate || editTarget) && (
         <div className="mb-6 relative">
-          {/* Cyber accents for form wrapper */}
-          <div className="absolute -left-1 -top-1 h-2 w-2 border-l border-t border-brand-pink"></div>
-          <div className="absolute -right-1 -top-1 h-2 w-2 border-r border-t border-brand-pink"></div>
-          <div className="absolute -left-1 -bottom-1 h-2 w-2 border-l border-b border-brand-pink"></div>
-          <div className="absolute -right-1 -bottom-1 h-2 w-2 border-r border-b border-brand-pink"></div>
-          
+          <div className="absolute -left-1 -top-1 h-2 w-2 border-l border-t border-brand-pink" />
+          <div className="absolute -right-1 -top-1 h-2 w-2 border-r border-t border-brand-pink" />
+          <div className="absolute -left-1 -bottom-1 h-2 w-2 border-l border-b border-brand-pink" />
+          <div className="absolute -right-1 -bottom-1 h-2 w-2 border-r border-b border-brand-pink" />
+
           <HomeSectionForm
+            key={editTarget?.id ?? "create"}
             categories={categories}
             initialData={editTarget || undefined}
             onCancel={() => {
@@ -169,38 +115,21 @@ export default function HomeSectionsListClient({ initialSections, categories }: 
 
       {sections.length === 0 ? (
         <div className="flex flex-col items-center justify-center border border-dashed border-white/10 bg-[#050505] py-20">
-          <p className="font-mono text-[12px] tracking-[0.2em] text-white/30 uppercase">
-            [ MEMÓRIA VAZIA ]
-          </p>
-          <p className="mt-2 font-mono text-[11px] text-white/20 uppercase">
-            NENHUMA SEÇÃO CONFIGURADA
-          </p>
+          <p className="font-mono text-[12px] tracking-[0.2em] text-white/30 uppercase">[ MEMÓRIA VAZIA ]</p>
+          <p className="mt-2 font-mono text-[11px] text-white/20 uppercase">NENHUMA SEÇÃO CONFIGURADA</p>
         </div>
       ) : (
         <div className="border border-white/10 bg-[#050505] shadow-[inset_0_0_15px_rgba(255,0,182,0.05)] rounded-none">
           <div className="flex items-center gap-3 border-b border-white/10 bg-[#000000] px-4 py-2">
-            <span className="font-mono text-[10px] tracking-[0.3em] text-brand-pink/40 uppercase">
-              {"//"} POS
-            </span>
-            <span className="ml-5 font-mono text-[10px] tracking-[0.3em] text-white/40 uppercase">
-              DADOS DA SEÇÃO
-            </span>
+            <span className="font-mono text-[10px] tracking-[0.3em] text-brand-pink/40 uppercase">{"//"} POS</span>
+            <span className="ml-5 font-mono text-[10px] tracking-[0.3em] text-white/40 uppercase">DADOS DA SEÇÃO</span>
             <span className="flex-1" />
-            <span className="font-mono text-[10px] tracking-[0.3em] text-white/40 uppercase">
-              STATUS
-            </span>
-            <span className="w-[100px]" /> {/* Spacer for actions */}
+            <span className="font-mono text-[10px] tracking-[0.3em] text-white/40 uppercase">STATUS</span>
+            <span className="w-[100px]" />
           </div>
 
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={sections.map((s) => s.id)}
-              strategy={verticalListSortingStrategy}
-            >
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={sections.map((s) => s.id)} strategy={verticalListSortingStrategy}>
               {sections.map((section) => (
                 <SortableSectionRow
                   key={section.id}
@@ -210,11 +139,8 @@ export default function HomeSectionsListClient({ initialSections, categories }: 
                   onToggleActive={async (id, current) => {
                     try {
                       await toggleActiveMutation.mutateAsync({ id, active: !current });
-                      setSections((prev) =>
-                        prev.map((s) => (s.id === id ? { ...s, active: !current } : s))
-                      );
-                    } catch (err) {
-                      console.error(err)
+                      setSections((prev) => prev.map((s) => (s.id === id ? { ...s, active: !current } : s)));
+                    } catch {
                       toast.error("Erro ao atualizar status");
                     }
                   }}

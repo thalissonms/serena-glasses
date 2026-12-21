@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckoutFormProvider } from "@features/checkout/providers/checkout.rhf";
+import { CheckoutFormProvider } from "@features/checkout/providers/CheckoutFormProvider";
 import { useMounted } from "@shared/hooks/useMounted";
 import CheckoutModalContent from "@features/checkout/components/mobile/CheckoutModalContent";
 import { useIsDesktop } from "@shared/hooks/useIsDesktop";

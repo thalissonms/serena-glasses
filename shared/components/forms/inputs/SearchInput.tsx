@@ -3,6 +3,7 @@
 import { forwardRef } from "react";
 import { Search, X } from "lucide-react";
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 
 interface SearchInputProps {
   value: string;
@@ -43,6 +44,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     },
     ref,
   ) {
+    const { t } = useTranslation("general");
     const isLg = size === "lg";
 
     const inputEl = (
@@ -116,7 +118,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           <button
             type="button"
             onClick={onClear}
-            aria-label="Limpar busca"
+            aria-label={t("actions.clearSearch")}
             className={clsx("shrink-0 cursor-pointer", isLg ? "mr-4 p-1.5" : "p-1 mr-1")}
           >
             <X

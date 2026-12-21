@@ -1,22 +1,27 @@
 "use client";
+/**
+ * Ações da barra de navegação: wishlist dropdown, carrinho e gatilho do menu mobile.
+ */
 
+import dynamic from "next/dynamic";
 import { Heart, Menu, ShoppingCart, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCartStore } from "@features/cart/store/cart.store";
 import { useWishlist } from "@features/wishlist/hooks/useWishlist";
-import { WishlistDropdown } from "@features/wishlist/components/WishlistDropdown";
 import { ThemeToggle } from "@shared/components/ThemeToggle";
-import { MobileNav } from "./mobile/MobileNav";
 import { useMounted } from "@shared/hooks/useMounted";
 import ButtonIconY2K, { ButtonNavActionProps } from "../../components/ui/ButtonIconY2K";
 
+const WishlistDropdown = dynamic(
+  () => import("@features/wishlist/components/WishlistDropdown").then((m) => m.WishlistDropdown),
+  { ssr: false },
+);
 
-
-
-
-
-// ─── NavActions ──────────────────────────────────────────────────────────────
+const MobileNav = dynamic(
+  () => import("./mobile/MobileNav").then((m) => m.MobileNav),
+  { ssr: false },
+);
 
 export const NavActions = () => {
   const mounted = useMounted();
@@ -86,7 +91,7 @@ export const NavActions = () => {
         )}
       </button>
 
-      {isMenuOpen && <MobileNav />}
+      {isMenuOpen && <MobileNav onNavigate={() => setIsMenuOpen(false)} />}
     </>
   );
 };

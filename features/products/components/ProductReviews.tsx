@@ -1,15 +1,9 @@
 "use client";
 import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { ReviewItem } from "@features/reviews/types/review.types";
 
-export interface ReviewItem {
-  name: string;
-  city: string;
-  stars: number;
-  text: string;
-  date: string;
-  verified: boolean;
-}
+export type { ReviewItem };
 
 interface ProductReviewsProps {
   reviews: ReviewItem[];
@@ -33,7 +27,10 @@ function StarRow({ count }: { count: number }) {
 
 export default function ProductReviews({ reviews }: ProductReviewsProps) {
   const { t } = useTranslation("products");
-  const avgStars = (reviews.reduce((a, r) => a + r.stars, 0) / reviews.length).toFixed(1);
+  const hasReviews = reviews.length > 0;
+  const avgStars = hasReviews
+    ? (reviews.reduce((a, r) => a + r.stars, 0) / reviews.length).toFixed(1)
+    : "–";
 
   return (
     <div>
@@ -45,20 +42,27 @@ export default function ProductReviews({ reviews }: ProductReviewsProps) {
           </h3>
         </div>
 
-        <div className="flex items-center gap-3 border-4 border-brand-black dark:border-brand-pink px-5 py-2 shadow-[4px_4px_0_var(--brand-pink)] bg-brand-light-surface-0 dark:bg-brand-dark-surface-1">
-          <span className="font-poppins font-black text-4xl text-brand-pink leading-none">
-            {avgStars}
-          </span>
-          <div className="flex flex-col gap-1">
-            <StarRow count={5} />
-            <span className="text-xs text-brand-black/50 dark:text-brand-white/60 font-bold">
-              {t("description.reviews.count", { count: reviews.length })}
+        {hasReviews && (
+          <div className="flex items-center gap-3 border-4 border-brand-black dark:border-brand-pink px-5 py-2 shadow-[4px_4px_0_var(--brand-pink)] bg-brand-light-surface-0 dark:bg-brand-dark-surface-1">
+            <span className="font-poppins font-black text-4xl text-brand-pink leading-none">
+              {avgStars}
             </span>
+            <div className="flex flex-col gap-1">
+              <StarRow count={Math.round(Number(avgStars))} />
+              <span className="text-xs text-brand-black/50 dark:text-brand-white/60 font-bold">
+                {t("description.reviews.count", { count: reviews.length })}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {!hasReviews ? (
+        <p className="text-sm text-brand-black/60 dark:text-brand-white/60 border-2 border-dashed border-brand-pink/30 p-6 text-center">
+          {t("description.reviews.empty")}
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {reviews.map((review, i) => (
           <div
             key={i}
@@ -87,7 +91,8 @@ export default function ProductReviews({ reviews }: ProductReviewsProps) {
             </p>
           </div>
         ))}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

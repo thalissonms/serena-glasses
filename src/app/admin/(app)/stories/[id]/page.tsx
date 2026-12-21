@@ -1,16 +1,10 @@
 /**
- * Page: /admin/stories/[id] — formulário de edição de story existente.
- *
- * Carrega story pelo id. notFound() se não existir.
- * Passa story para StoryFormClient que adapta o formulário ao kind (product/manual).
- *
- * Usado em: StoriesListClient → ação "Editar".
+ * Page: /admin/stories/[id] — edição de story da página inicial.
  */
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@shared/lib/auth/admin";
-import { getSupabaseServer } from "@shared/lib/supabase/server";
 import StoryFormClient from "@features/admin/components/stories/StoryFormClient";
-import type { HomeStoryRow } from "@features/home/types/homeStory.types";
+import { getHomeStoryById } from "@features/admin/services/homeStoriesList.service";
+import { requireAdmin } from "@shared/lib/auth/admin";
 
 export default async function StoryEditPage({
   params,
@@ -19,19 +13,12 @@ export default async function StoryEditPage({
 }) {
   await requireAdmin("/admin/login");
   const { id } = await params;
-  const supabase = getSupabaseServer();
-
-  const { data } = await supabase
-    .from("home_stories")
-    .select("*")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (!data) notFound();
+  const story = await getHomeStoryById(id);
+  if (!story) notFound();
 
   return (
     <div className="p-8">
-      <StoryFormClient story={data as HomeStoryRow} />
+      <StoryFormClient story={story} />
     </div>
   );
 }

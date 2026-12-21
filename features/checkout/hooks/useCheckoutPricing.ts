@@ -25,7 +25,9 @@ export function useCheckoutPricing() {
     installmentsBulk ?? null,
   );
   const discount = appliedCoupon?.discount_applied_cents ?? 0;
-  const isFreeShippingCoupon = appliedCoupon?.discount_type === "free_shipping";
+  const isFreeShippingCoupon = Boolean(
+    appliedCoupon?.free_shipping || appliedCoupon?.discount_type === "free_shipping",
+  );
   const shippingPrice = isFreeShippingCoupon ? 0 : (selectedShipping?.price ?? 0);
   const total = Math.max(0, subtotal - discount + shippingPrice);
 

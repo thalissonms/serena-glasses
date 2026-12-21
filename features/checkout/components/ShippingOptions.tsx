@@ -1,5 +1,6 @@
 "use client";
 import { Truck, Loader2, AlertCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { formatPrice } from "@features/products/utils/formatPrice";
 import { useCartStore } from "@features/cart/store/cart.store";
 import type { ShippingQuoteOption } from "@shared/lib/melhor-envio/types";
@@ -12,6 +13,7 @@ interface ShippingOptionsProps {
 }
 
 export function ShippingOptions({ options, loading, error, onSelect }: ShippingOptionsProps) {
+  const { t } = useTranslation(["checkout", "general"]);
   const selectedShipping = useCartStore((s) => s.selectedShipping);
   const setSelectedShipping = useCartStore((s) => s.setSelectedShipping);
 
@@ -24,7 +26,7 @@ export function ShippingOptions({ options, loading, error, onSelect }: ShippingO
     return (
       <div className="flex items-center gap-2 mt-4 text-gray-500 dark:text-gray-400 text-xs font-poppins">
         <Loader2 size={13} className="animate-spin shrink-0" />
-        Calculando opções de frete...
+        {t("shipping.calculating")}
       </div>
     );
   }
@@ -43,7 +45,7 @@ export function ShippingOptions({ options, loading, error, onSelect }: ShippingO
   return (
     <div className="mt-4 flex flex-col gap-2 sm:col-span-2">
       <p className="font-poppins text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">
-        Opções de envio
+        {t("shipping.optionsTitle")}
       </p>
       {options.map((opt) => {
         const selected = selectedShipping?.id === opt.id;
@@ -72,7 +74,7 @@ export function ShippingOptions({ options, loading, error, onSelect }: ShippingO
               <p className="font-poppins font-bold text-xs">{opt.name}</p>
               <p className="font-inter text-[11px] text-gray-500 dark:text-gray-400">{opt.company_name}</p>
               <p className="font-inter text-[10px] text-gray-400 dark:text-gray-500">
-                {opt.delivery_days <= 1 ? "1 dia útil" : `${opt.delivery_days} dias úteis`}
+                {t("shipping.deliveryDays", { count: Math.max(1, opt.delivery_days) })}
               </p>
             </div>
             <div className="text-right shrink-0">
@@ -83,7 +85,9 @@ export function ShippingOptions({ options, loading, error, onSelect }: ShippingO
                       {formatPrice(opt.original_price)}
                     </p>
                   )}
-                  <p className="font-poppins font-black text-xs text-green-600 dark:text-green-400">Grátis</p>
+                  <p className="font-poppins font-black text-xs text-green-600 dark:text-green-400">
+                    {t("general:status.free")}
+                  </p>
                 </div>
               ) : (
                 <p className="font-poppins font-bold text-xs">{formatPrice(opt.price)}</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useStoryViewer } from "@features/home/hooks/useStoryViewer";
+import { useStoryViewer } from "@features/home/store/storyViewer.store";
 import { useStoryProgress } from "@features/home/hooks/useStoryProgress";
 import { StoryViewerShell } from "@features/home/components/mobile/story-viewer/StoryViewerShell";
 import { StoryProgressBar } from "@features/home/components/mobile/story-viewer/StoryProgressBar";

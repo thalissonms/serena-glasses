@@ -1,8 +1,16 @@
-﻿import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { STOCK_RESERVING_STATUSES } from "../../admin/consts/products.const";
-import type { VariantWithStockInterface } from "../types/product/productVariant.interface";
-import type { ProductImageInterface } from "../types/product/productImage.interface";
-import type { CategoryRef } from "@features/products/types/product.types";
+﻿/**
+ * Service: productEdit — carrega produto completo para edição administrativa com estoque calculado.
+ *
+ * Coage colunas nullable do Postgres e reutiliza DbCategoryRef/DbVariant de productMappers.
+ *
+ * Usado em: admin/products/[id]/page.tsx.
+ */
+import type { ProductImageInterface } from "@features/admin/types/product/productImage.types";
+import type { VariantWithStockInterface } from "@features/admin/types/product/productVariant.types";
+import type { CategoryRef } from "@features/categories/types/category.types";
+import { STOCK_RESERVING_STATUSES } from "@features/orders/consts/orders.const";
+import type { DbCategoryRef, DbVariant } from "@features/products/services/productMappers";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 export interface ProductEditData {
   id: string;
@@ -59,14 +67,6 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
 
   if (!product) return null;
 
-  type DbVariant = {
-    id: string;
-    color_name: string;
-    color_hex: string;
-    in_stock: boolean;
-    stock_quantity: number;
-  };
-
   const variants = (product.product_variants ?? []) as DbVariant[];
   const variantIds = variants.map((v) => v.id);
 
@@ -76,7 +76,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
       .from("order_items")
       .select("variant_id, quantity, orders!inner(status)")
       .in("variant_id", variantIds)
-      .in("orders.status", STOCK_RESERVING_STATUSES as unknown as string[]);
+      .in("orders.status", [...STOCK_RESERVING_STATUSES]);
 
     for (const row of (itemsData ?? []) as { variant_id: string; quantity: number }[]) {
       reservedByVariant.set(
@@ -105,15 +105,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
   const images: ProductImageInterface[] = [...((product.product_images ?? []) as DbImage[])]
     .sort((a, b) => a.position - b.position);
 
-  type DbCategoryRef = {
-    id: string;
-    slug: string;
-    name_pt: string;
-    name_en: string | null;
-    name_es: string | null;
-  };
-  const rawCategories = (product as { categories?: DbCategoryRef | DbCategoryRef[] | null })
-    .categories;
+  const rawCategories = product.categories as DbCategoryRef | DbCategoryRef[] | null | undefined;
   const categoryRow = Array.isArray(rawCategories) ? rawCategories[0] : rawCategories ?? null;
   const category: CategoryRef | null = categoryRow
     ? {
@@ -126,9 +118,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     : null;
 
   type DbProductSubcat = { subcategory_id: string };
-  const subcategoryRows = (
-    product as { product_subcategories?: DbProductSubcat[] | null }
-  ).product_subcategories ?? [];
+  const subcategoryRows = (product.product_subcategories ?? []) as DbProductSubcat[];
   const subcategory_ids = subcategoryRows.map((ps) => ps.subcategory_id);
 
   return {
@@ -140,13 +130,13 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     short_description: product.short_description,
     price: product.price,
     compare_at_price: product.compare_at_price,
-    category_id: (product as { category_id: string | null }).category_id,
+    category_id: product.category_id,
     category,
     subcategory_ids,
     frame_shape: product.frame_shape,
     frame_material: product.frame_material,
     lens_type: product.lens_type,
-    uv_protection: product.uv_protection,
+    uv_protection: Boolean(product.uv_protection),
     weight: product.weight,
     dimensions: product.dimensions,
     tags: product.tags,
@@ -154,11 +144,11 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     seo_title: product.seo_title,
     seo_description: product.seo_description,
     seo_keywords: product.seo_keywords,
-    max_installments: product.max_installments as number,
-    featured: (product as unknown as { featured: boolean }).featured ?? false,
-    is_new: (product as unknown as { is_new: boolean }).is_new ?? false,
-    is_sale: (product as unknown as { is_sale: boolean }).is_sale ?? false,
-    is_outlet: (product as unknown as { is_outlet: boolean }).is_outlet ?? false,
+    max_installments: product.max_installments,
+    featured: Boolean(product.featured),
+    is_new: Boolean(product.is_new),
+    is_sale: Boolean(product.is_sale),
+    is_outlet: Boolean(product.is_outlet),
     video_url: product.video_url,
     variants: variantsWithStock,
     images,

@@ -1,32 +1,20 @@
 "use client";
 
-import { AnimatePresence, m } from "framer-motion";
-import {
-  ArrowRight,
-  Minus,
-  Plus,
-  ShoppingBag,
-  Trash2,
-} from "lucide-react";
-import Image from "next/image";
+import { AnimatePresence } from "framer-motion";
+import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { formatPrice } from "@features/products/utils/formatPrice";
-import { useSmartBack } from "@shared/navigation/hooks/useBackIntercept";
-import PageInterceptTransition from "@shared/navigation/components/mobile/modals/PageInterceptTransition";
-import { CartItem } from "../../types/cart.types";
 import ModalNavHeader from "@shared/navigation/components/mobile/modals/ModalNavHeader";
-
 import { useCartStore } from "@features/cart/store/cart.store";
-import { ListItemMobile } from "@/shared/components/ui/ListItemMobile";
-import ButtonIconY2K from "@/shared/components/ui/ButtonIconY2K";
+import { ListItemMobile } from "@shared/components/ui/ListItemMobile";
+import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
 import clsx from "clsx";
 import { ShoppingCartIcon } from "@heroicons/react/24/solid";
 import { EmptyListMobile } from "@shared/components/ui/EmptyListMobile";
 
 export default function CartMobileContent() {
-  const { t } = useTranslation("checkout");
-  const handleBack = useSmartBack("/products");
+  const { t } = useTranslation(["checkout", "general"]);
   const router = useRouter();
 
   const { items, removeItem, updateQuantity } = useCartStore();
@@ -50,7 +38,7 @@ export default function CartMobileContent() {
       <ModalNavHeader
         pageToBack={"/products"}
         display={t("cart.title")}
-        buttons={{ labelBack: t("cart.back") }}
+        buttons={{ labelBack: t("general:actions.back") }}
         Icon={ShoppingCartIcon}
         counter={items.length > 0 ? items.length : undefined}
       />
@@ -86,7 +74,7 @@ export default function CartMobileContent() {
                         e.stopPropagation();
                         removeItem(item.variantId);
                       }}
-                      label={`Remover ${item.name} dos favoritos`}
+                      label={`${t("cart.removeItem")}: ${item.name}`}
                       icon={Trash2}
                       variant="sm"
                     />

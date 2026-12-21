@@ -1,12 +1,18 @@
 ﻿import { NextResponse } from "next/server";
+import { subcategoryCreateSchema } from "@features/admin/schemas/category.schema";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { subcategoryCreateSchema } from "@features/admin/schemas/category.schema";
+import { dbIdSchema } from "@shared/schemas/primitives.schema";
 
 export const POST = withAdmin<{ id: string }>(async (req, { params }) => {
   const { id: category_id } = await params;
+  if (!dbIdSchema.safeParse(category_id).success) {
+    return NextResponse.json({ error: "Invalid category ID" }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
   const parsed = subcategoryCreateSchema.safeParse(body);
   if (!parsed.success) {

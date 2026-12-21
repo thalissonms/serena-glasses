@@ -1,65 +1,47 @@
-import { MapPin, CreditCard, Package, Truck, Radio } from "lucide-react";
+"use client";
+/**
+ * Resumo público do pedido consultado por número e e-mail na página de rastreio.
+ */
+
+import { CreditCard, MapPin, Package } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { isOrderStatus, type OrderStatus } from "@features/orders/consts/orders.const";
+import type { OrderTrackingEvent, TrackOrderData } from "@features/orders/types/order.types";
 import { formatPrice } from "@features/products/utils/formatPrice";
+import { OrderTrackTimeline } from "./OrderTrackTimeline";
 
-const STATUS_CONFIG: Record<string, { label: string; bg: string; text: string }> = {
-  pending:    { label: "Aguardando pagamento", bg: "bg-yellow-100", text: "text-yellow-800" },
-  paid:       { label: "Pagamento confirmado", bg: "bg-green-100",  text: "text-green-800"  },
-  processing: { label: "Em processamento",     bg: "bg-blue-100",   text: "text-blue-800"   },
-  shipped:    { label: "Enviado",              bg: "bg-purple-100", text: "text-purple-800" },
-  delivered:  { label: "Entregue",             bg: "bg-green-100",  text: "text-green-800"  },
-  cancelled:  { label: "Cancelado",            bg: "bg-red-100",    text: "text-red-800"    },
-};
+const STATUS_STYLE = {
+  pending: { bg: "bg-yellow-100", text: "text-yellow-800" },
+  paid: { bg: "bg-green-100", text: "text-green-800" },
+  processing: { bg: "bg-blue-100", text: "text-blue-800" },
+  shipped: { bg: "bg-purple-100", text: "text-purple-800" },
+  delivered: { bg: "bg-green-100", text: "text-green-800" },
+  cancelled: { bg: "bg-red-100", text: "text-red-800" },
+  payment_failed: { bg: "bg-red-100", text: "text-red-800" },
+  refunded: { bg: "bg-gray-100", text: "text-gray-800" },
+} as const satisfies Record<OrderStatus, { bg: string; text: string }>;
 
-const PAYMENT_LABEL: Record<string, string> = {
-  card:   "Cartão de crédito",
-  pix:    "PIX",
-  boleto: "Boleto bancário",
-};
+const STATUS_LABEL_KEY = {
+  pending: "orderTrack.status.pending",
+  paid: "orderTrack.status.paid",
+  processing: "orderTrack.status.processing",
+  shipped: "orderTrack.status.shipped",
+  delivered: "orderTrack.status.delivered",
+  cancelled: "orderTrack.status.cancelled",
+  payment_failed: "orderTrack.status.payment_failed",
+  refunded: "orderTrack.status.refunded",
+} as const satisfies Record<OrderStatus, `orderTrack.status.${OrderStatus}`>;
 
-interface OrderItem {
-  id: string;
-  product_name: string;
-  color_name: string;
-  price: number;
-  quantity: number;
-}
-
-interface TrackingEvent {
-  id: string;
-  occurred_at: string;
-  description: string;
-  location?: string | null;
-}
-
-interface Order {
-  order_number: string;
-  status: string;
-  created_at: string;
-  full_name: string;
-  street: string;
-  street_number: string;
-  complement?: string;
-  neighborhood: string;
-  city: string;
-  state: string;
-  cep: string;
-  payment_method: string;
-  installments: number;
-  subtotal: number;
-  total: number;
-  tracking_code?: string | null;
-  tracking_carrier?: string | null;
-  order_items: OrderItem[];
-}
-
-interface OrderTrackResultProps {
-  order: Order;
-  trackingEvents?: TrackingEvent[];
-}
-
-export default function OrderTrackResult({ order, trackingEvents = [] }: OrderTrackResultProps) {
-  const status = STATUS_CONFIG[order.status] ?? STATUS_CONFIG.pending;
-  const createdAt = new Date(order.created_at).toLocaleDateString("pt-BR", {
+export default function OrderTrackResult({
+  order,
+  trackingEvents = [],
+}: {
+  order: TrackOrderData;
+  trackingEvents?: OrderTrackingEvent[];
+}) {
+  const { t, i18n } = useTranslation("general");
+  const statusStyle = isOrderStatus(order.status) ? STATUS_STYLE[order.status] : STATUS_STYLE.pending;
+  const createdAt = new Date(order.created_at).toLocaleDateString(i18n.language || "pt-BR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -67,86 +49,38 @@ export default function OrderTrackResult({ order, trackingEvents = [] }: OrderTr
 
   return (
     <div className="w-full max-w-lg mx-auto mt-8 flex flex-col gap-4">
-      {/* Header */}
       <div className="border-4 border-black dark:border-brand-pink shadow-[6px_6px_0_#FF00B6] bg-white dark:bg-[#1a1a1a] p-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
             <p className="font-poppins text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-              Número do pedido
+              {t("orderTrack.orderNumberLabel")}
             </p>
             <p className="font-poppins font-black text-xl tracking-wider text-black dark:text-white mt-0.5">
               #{order.order_number}
             </p>
           </div>
           <span
-            className={`font-poppins text-xs font-bold uppercase tracking-wider px-3 py-1.5 border-2 border-black ${status.bg} ${status.text} whitespace-nowrap`}
+            className={`font-poppins text-xs font-bold uppercase tracking-wider px-3 py-1.5 border-2 border-black ${statusStyle.bg} ${statusStyle.text} whitespace-nowrap`}
           >
-            {status.label}
+            {isOrderStatus(order.status) ? t(STATUS_LABEL_KEY[order.status]) : order.status}
           </span>
         </div>
-        <p className="font-inter text-xs text-gray-400 dark:text-gray-500">Pedido realizado em {createdAt}</p>
+        <p className="font-inter text-xs text-gray-400 dark:text-gray-500">
+          {t("orderTrack.placedAt", { date: createdAt })}
+        </p>
       </div>
 
-      {/* Tracking */}
-      {(order.tracking_code || order.tracking_carrier) && (
-        <div className="border-4 border-black dark:border-purple-500 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#a855f7] bg-white dark:bg-[#1a1a1a]">
-          <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-purple-500/50">
-            <Truck size={14} className="text-purple-500" />
-            <h2 className="font-poppins font-black text-xs uppercase tracking-wider">Rastreio</h2>
-          </div>
-          <div className="px-5 py-4">
-            {order.tracking_code && (
-              <p className="font-mono font-bold text-sm text-black dark:text-white">{order.tracking_code}</p>
-            )}
-            {order.tracking_carrier && (
-              <p className="font-inter text-xs text-gray-500 dark:text-gray-400 mt-0.5">{order.tracking_carrier}</p>
-            )}
-          </div>
-        </div>
-      )}
+      <OrderTrackTimeline
+        trackingCode={order.tracking_code}
+        trackingCarrier={order.tracking_carrier}
+        trackingEvents={trackingEvents}
+      />
 
-      {/* Tracking timeline */}
-      {trackingEvents.length > 0 && (
-        <div className="border-4 border-black dark:border-purple-500 shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#a855f7] bg-white dark:bg-[#1a1a1a]">
-          <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-purple-500/50">
-            <Radio size={14} className="text-purple-500" />
-            <h2 className="font-poppins font-black text-xs uppercase tracking-wider">Histórico de rastreio</h2>
-          </div>
-          <div className="px-5 py-4">
-            <ol className="relative border-l-2 border-black dark:border-purple-500/40 ml-2 space-y-0">
-              {trackingEvents.map((ev, idx) => {
-                const date = new Date(ev.occurred_at);
-                const dateStr = date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
-                const timeStr = date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-                const isFirst = idx === 0;
-                return (
-                  <li key={ev.id} className="ml-4 pb-5 last:pb-0">
-                    <span
-                      className={`absolute -left-2.5 mt-1 h-4 w-4 border-2 border-black dark:border-purple-500 ${isFirst ? "bg-purple-500" : "bg-white dark:bg-[#1a1a1a]"}`}
-                    />
-                    <p className="font-poppins font-bold text-sm text-black dark:text-white leading-snug">
-                      {ev.description}
-                    </p>
-                    {ev.location && (
-                      <p className="font-inter text-xs text-gray-500 dark:text-gray-400 mt-0.5">{ev.location}</p>
-                    )}
-                    <p className="font-inter text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-                      {dateStr} às {timeStr}
-                    </p>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </div>
-      )}
-
-      {/* Items */}
       <div className="border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] bg-white dark:bg-[#1a1a1a]">
         <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-brand-pink/50">
           <Package size={14} className="text-brand-pink" />
           <h2 className="font-poppins font-black text-xs uppercase tracking-wider">
-            Itens do pedido
+            {t("orderTrack.itemsTitle")}
           </h2>
         </div>
         <div className="divide-y divide-gray-100 dark:divide-brand-pink/20">
@@ -165,19 +99,20 @@ export default function OrderTrackResult({ order, trackingEvents = [] }: OrderTr
           ))}
         </div>
         <div className="border-t-2 border-black dark:border-brand-pink/50 px-5 py-4 flex justify-between items-baseline">
-          <span className="font-poppins font-black text-sm uppercase tracking-wide">Total</span>
+          <span className="font-poppins font-black text-sm uppercase tracking-wide">
+            {t("orderTrack.total")}
+          </span>
           <span className="font-yellowtail text-2xl text-brand-pink leading-none">
             {formatPrice(order.total)}
           </span>
         </div>
       </div>
 
-      {/* Address */}
       <div className="border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] bg-white dark:bg-[#1a1a1a]">
         <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-brand-pink/50">
           <MapPin size={14} className="text-brand-pink" />
           <h2 className="font-poppins font-black text-xs uppercase tracking-wider">
-            Endereço de entrega
+            {t("orderTrack.addressTitle")}
           </h2>
         </div>
         <div className="px-5 py-4">
@@ -189,22 +124,23 @@ export default function OrderTrackResult({ order, trackingEvents = [] }: OrderTr
           <p className="font-inter text-sm text-gray-600 dark:text-gray-400">
             {order.neighborhood} · {order.city} / {order.state}
           </p>
-          <p className="font-inter text-xs text-gray-400 dark:text-gray-500 mt-1">CEP {order.cep}</p>
+          <p className="font-inter text-xs text-gray-400 dark:text-gray-500 mt-1">
+            {t("orderTrack.postalCodeLabel")} {order.cep}
+          </p>
         </div>
       </div>
 
-      {/* Payment */}
       <div className="border-4 border-black dark:border-brand-pink shadow-[4px_4px_0_#000] dark:shadow-[4px_4px_0_#FF00B6] bg-white dark:bg-[#1a1a1a]">
         <div className="flex items-center gap-2 px-5 py-4 border-b-2 border-black dark:border-brand-pink/50">
           <CreditCard size={14} className="text-brand-pink" />
-          <h2 className="font-poppins font-black text-xs uppercase tracking-wider">Pagamento</h2>
+          <h2 className="font-poppins font-black text-xs uppercase tracking-wider">
+            {t("orderTrack.paymentTitle")}
+          </h2>
         </div>
         <div className="px-5 py-4">
           <p className="font-poppins font-semibold text-sm">
-            {PAYMENT_LABEL[order.payment_method] ?? order.payment_method}
-            {order.payment_method === "card" && order.installments > 1
-              ? ` · ${order.installments}×`
-              : ""}
+            {t(`orderTrack.paymentMethods.${order.payment_method}`, { defaultValue: order.payment_method })}
+            {order.payment_method === "card" && order.installments > 1 ? ` · ${order.installments}×` : ""}
           </p>
         </div>
       </div>

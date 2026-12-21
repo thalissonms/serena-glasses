@@ -1,20 +1,24 @@
-﻿import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
-
-/**
- * Cliente Supabase server-side com leitura/escrita de cookies.
- * Usar em Server Components / Server Actions / Route Handlers
- * quando precisar do user autenticado (auth via cookie).
+﻿/**
+ * Lib: supabase/server-auth — cliente Supabase SSR com leitura e escrita de cookies de sessão.
  *
- * Para queries que precisam ignorar RLS (catÃ¡logo pÃºblico, admin com service_role),
- * continuar usando `getSupabaseServer()` de `./server.ts`.
+ * Usado em Server Components, Route Handlers e helpers de autenticação para validar o usuário logado.
+ *
+ * Usado em: shared/lib/auth/admin.ts.
  */
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@shared/lib/supabase/database.types";
+
 export async function createSupabaseServerAuthClient() {
   const cookieStore = await cookies();
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  return createServerClient(url, key, {
+  if (!url || !anonKey) {
+    throw new Error("Variáveis NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY são obrigatórias.");
+  }
+
+  return createServerClient<Database>(url, anonKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -31,7 +35,6 @@ export async function createSupabaseServerAuthClient() {
             }),
           );
         } catch {
-          // Server Component: cookies nÃ£o podem ser setados aqui.
         }
       },
     },

@@ -1,11 +1,32 @@
 export const dynamic = "force-dynamic";
 
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProductBySlug } from "@features/products/services/productService";
-import { getSupabaseServer } from "@shared/lib/supabase/server";
+import i18n from "@i18n/i18n";
 import ProductPageContent from "@features/products/components/ProductPageContent";
 import ProductModalContent from "@features/products/components/mobile/ProductModalContent";
-import type { ReviewItem } from "@features/products/components/ProductReviews";
+import { getProductBySlug } from "@features/products/services/productService";
+import { getPublicProductReviews } from "@features/reviews/services/productReviewsPublic.service";
+import { ResponsiveView } from "@shared/components/ResponsiveView";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
+  if (!product) return { title: i18n.t("products:meta.notFoundTitle") };
+
+  const primaryImage = product.images.find((i) => i.isPrimary)?.url ?? product.images[0]?.url;
+  const description = product.description?.slice(0, 155) || `${product.name} — Serena Glasses`;
+
+  return {
+    title: `${product.name} | Serena Glasses`,
+    description,
+    openGraph: primaryImage ? { title: product.name, description, images: [primaryImage] } : undefined,
+  };
+}
 
 export default async function ProductPage({
   params,
@@ -17,41 +38,22 @@ export default async function ProductPage({
 
   if (!product) notFound();
 
-  const { data: rawReviews } = await getSupabaseServer()
-    .from("product_reviews")
-    .select("author_name, rating, comment, city, purchased_at, created_at")
-    .eq("product_id", product.id)
-    .eq("status", "approved")
-    .not("review_submitted_at", "is", null)
-    .order("purchased_at", { ascending: false })
-    .limit(9);
-
-  const reviews: ReviewItem[] = (rawReviews ?? []).map((r) => ({
-    name: r.author_name,
-    city: r.city ?? "",
-    stars: r.rating,
-    text: r.comment ?? "",
-    date: new Date(r.purchased_at ?? r.created_at ?? Date.now()).toLocaleDateString("pt-BR", {
-      month: "short",
-      year: "numeric",
-    }),
-    verified: true,
-  }));
+  const reviews = await getPublicProductReviews(product.id, 9);
 
   return (
-    <>
-      <div className="hidden md:block"
-        style={{
-          backgroundImage: "url('/backgrounds/bg-grid.svg')",
-          backgroundPosition: "center",
-          backgroundSize: "cover",
-        }}
-      >
-        <ProductPageContent product={product} videoSrc={product.videoUrl} reviews={reviews} />
-      </div>
-      <div className="md:hidden">
-        <ProductModalContent product={product} reviews={reviews} />
-      </div>
-    </>
+    <ResponsiveView
+      desktop={
+        <div
+          style={{
+            backgroundImage: "url('/backgrounds/bg-grid.svg')",
+            backgroundPosition: "center",
+            backgroundSize: "cover",
+          }}
+        >
+          <ProductPageContent product={product} videoSrc={product.videoUrl} reviews={reviews} />
+        </div>
+      }
+      mobile={<ProductModalContent product={product} reviews={reviews} />}
+    />
   );
 }

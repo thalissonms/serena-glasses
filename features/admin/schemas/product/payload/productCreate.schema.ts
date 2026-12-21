@@ -1,14 +1,20 @@
+/**
+ * Schema: productCreate — validador Zod v4 de criação de produto (POST) no admin.
+ *
+ * Exige slug canônico, preço em centavos positivo, peso inteiro >= 1g e IDs GUID válidos.
+ *
+ * Usado em: api/admin/products/route.ts, productCreate.mapper, productCreate.service.
+ */
 import { z } from "zod";
-
-const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+import { dbIdSchema, slugSchema } from "@shared/schemas/primitives.schema";
 
 export const productCreateSchema = z.object({
-  name: z.string().min(2).max(120),
-  slug: z.string().regex(slugRegex, "Slug inválido (use apenas a-z, 0-9 e -)").max(120),
+  name: z.string().trim().min(2).max(120),
+  slug: slugSchema,
   price: z.number().int().positive("Preço deve ser maior que zero"),
   weight: z.number().int().min(1, "Peso deve ser maior que 0"),
-  category_id: z.string().uuid().optional(),
-  subcategory_ids: z.array(z.string().uuid()).optional(),
+  category_id: dbIdSchema.optional(),
+  subcategory_ids: z.array(dbIdSchema).optional(),
 });
 
-
+export type ProductCreateInput = z.infer<typeof productCreateSchema>;

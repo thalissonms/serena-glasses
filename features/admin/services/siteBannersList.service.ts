@@ -1,5 +1,8 @@
-﻿import { getSupabaseServer } from "@shared/lib/supabase/server";
+﻿/**
+ * Service: siteBannersList — consultas de banners do topo no painel admin e storefront.
+ */
 import type { SiteBannerRow } from "@features/home/types/siteBanner.types";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 export async function getSiteBannersList(): Promise<SiteBannerRow[]> {
   const { data, error } = await getSupabaseServer()
@@ -11,7 +14,17 @@ export async function getSiteBannersList(): Promise<SiteBannerRow[]> {
   return (data ?? []) as SiteBannerRow[];
 }
 
-export async function getActiveSiteBanners(_lang = "pt"): Promise<SiteBannerRow[]> {
+export async function getSiteBannerById(id: string): Promise<SiteBannerRow | null> {
+  const { data } = await getSupabaseServer()
+    .from("site_banners")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  return (data as SiteBannerRow | null) ?? null;
+}
+
+export async function getActiveSiteBanners(): Promise<SiteBannerRow[]> {
   const { data, error } = await getSupabaseServer()
     .from("site_banners")
     .select("*")

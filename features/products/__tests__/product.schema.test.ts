@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  productCategoryEnum,
   frameShapeEnum,
   frameMaterialEnum,
   lensTypeEnum,
@@ -29,19 +28,6 @@ const fakeCategory = (slug = "test"): CategoryRef => ({
 // ─── Enums ──────────────────────────────────────────────────────────
 
 describe("Product Enums", () => {
-  it("productCategoryEnum legado segue aceitando os 3 slugs herdados", () => {
-    // O enum-string segue exportado ate a Etapa 4 (consumido por
-    // getCategoryIcon). Validamos so a forma — categoria real agora e ref.
-    expect(productCategoryEnum.safeParse("sunglasses").success).toBe(true);
-    expect(productCategoryEnum.safeParse("accessories").success).toBe(true);
-    expect(productCategoryEnum.safeParse("miniDrop").success).toBe(true);
-  });
-
-  it("productCategoryEnum rejeita categorias inválidas", () => {
-    expect(productCategoryEnum.safeParse("invalid").success).toBe(false);
-    expect(productCategoryEnum.safeParse("").success).toBe(false);
-  });
-
   it("frameShapeEnum aceita todos os formatos", () => {
     const shapes = ["round", "square", "cat-eye", "aviator", "rectangle", "oversized", "geometric", "butterfly"];
     shapes.forEach((s) => expect(frameShapeEnum.safeParse(s).success).toBe(true));

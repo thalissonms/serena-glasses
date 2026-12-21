@@ -9,13 +9,13 @@ import { ArrowLeft, Trash2 } from "lucide-react";
 
 import type { ProductEditData } from "@features/admin/services/productEdit.service";
 import type { CategoryWithSubs } from "@features/categories/types/category.types";
-import { TabId } from "../../types/product/tabId.type";
+import { TabId } from "../../types/product/tabId.types";
 import { TABS_EDIT } from "../../consts/tabs.const";
 
 import { Button } from "@features/admin/components/primitives/Button";
 import { Modal } from "@features/admin/components/primitives/Modal";
 
-import { DetailsTab } from "./ProductDatailTab";
+import { ProductDetailsTab } from "./ProductDetailsTab";
 import { VariantsTab } from "./ProductVariantsTab";
 import { ImagesTab } from "./ProductImagesTab";
 import { VideoTab } from "./ProductVideoTab";
@@ -138,7 +138,7 @@ export default function ProductEditClient({ product, categories }: Props) {
       {/* All panels always mounted — hidden via CSS to preserve form state */}
       <div className="bg-[#0a0a0a] border border-white/5 border-t-0 p-6">
         <div className={clsx(activeTab !== "details" && "hidden")}>
-          <DetailsTab product={product} categories={categories} />
+          <ProductDetailsTab product={product} categories={categories} />
         </div>
         <div className={clsx(activeTab !== "variants" && "hidden")}>
           <VariantsTab

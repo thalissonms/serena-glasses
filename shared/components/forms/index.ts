@@ -1,28 +1,18 @@
-// ─── Base inputs (sem RHF — usáveis em qualquer contexto) ─────────────
-
-export { TextInput } from "./inputs/TextInput";
-export type { TextInputProps } from "./inputs/TextInput";
-
-export { NumberInput } from "./inputs/NumberInput";
-export type { NumberInputProps } from "./inputs/NumberInput";
-
-export { MaskedInput, CNPJInput, CPFInput, CEPInput } from "./inputs/MaskedInput";
-export type { MaskedInputProps } from "./inputs/MaskedInput";
-
-export { SelectInput } from "./inputs/SelectInput";
-export type { SelectInputProps, SelectOption } from "./inputs/SelectInput";
-
-export { CheckboxInput } from "./inputs/CheckboxInput";
-export type { CheckboxInputProps } from "./inputs/CheckboxInput";
-
-export { PhoneInput } from "./inputs/PhoneInput";
-export type { PhoneInputProps } from "./inputs/PhoneInput";
-
-export { DateInput } from "./inputs/DateInput";
-export type { DateInputProps } from "./inputs/DateInput";
-
-// ─── RHF inputs (requerem <FormProvider> do react-hook-form) ──────────
-
+/**
+ * Re-exports enxutos de inputs base e wrappers RHF sem componentes pesados de calendário.
+ */
+export { TextInput, type TextInputProps } from "@shared/components/forms/inputs/TextInput";
+export { NumberInput, type NumberInputProps } from "@shared/components/forms/inputs/NumberInput";
+export {
+  MaskedInput,
+  CNPJInput,
+  CPFInput,
+  CEPInput,
+  type MaskedInputProps,
+} from "@shared/components/forms/inputs/MaskedInput";
+export { SelectInput, type SelectInputProps, type SelectOption } from "@shared/components/forms/inputs/SelectInput";
+export { CheckboxInput, type CheckboxInputProps } from "@shared/components/forms/inputs/CheckboxInput";
+export { PhoneInput, type PhoneInputProps } from "@shared/components/forms/inputs/PhoneInput";
 export {
   RHFTextInput,
   RHFNumberInput,
@@ -33,5 +23,4 @@ export {
   RHFSelectInput,
   RHFCheckboxInput,
   RHFPhoneInput,
-  RHFDateInput,
-} from "./rhf";
+} from "@shared/components/forms/rhf";

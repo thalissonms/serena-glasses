@@ -11,6 +11,8 @@ const options: InitOptions = {
   },
   lng: "pt-BR",
   fallbackLng: "pt-BR",
+  defaultNS: "general",
+  fallbackNS: "general",
   interpolation: {
     escapeValue: false,
   },

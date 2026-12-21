@@ -5,7 +5,7 @@ import { Modal } from "../primitives/Modal";
 import { Button } from "../primitives/Button";
 import { Input } from "../primitives/Input";
 import { Search } from "lucide-react";
-import { useProducts } from "../../hooks/product/useProducts.hook";
+import { useProducts } from "../../hooks/product/useProducts";
 
 import { formatPrice } from "@features/products/utils/formatPrice";
 

@@ -1,12 +1,18 @@
 ﻿import { NextResponse } from "next/server";
+import { subcategoryPatchSchema } from "@features/admin/schemas/category.schema";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { subcategoryPatchSchema } from "@features/admin/schemas/category.schema";
+import { dbIdSchema } from "@shared/schemas/primitives.schema";
 
 export const PATCH = withAdmin<{ id: string }>(async (req, { params }) => {
   const { id } = await params;
+  if (!dbIdSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid subcategory ID" }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
   const parsed = subcategoryPatchSchema.safeParse(body);
   if (!parsed.success) {
@@ -23,6 +29,9 @@ export const PATCH = withAdmin<{ id: string }>(async (req, { params }) => {
 
 export const DELETE = withAdmin<{ id: string }>(async (_req, { params }) => {
   const { id } = await params;
+  if (!dbIdSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid subcategory ID" }, { status: 400 });
+  }
   const { error } = await getSupabaseServer()
     .from("subcategories")
     .update({ active: false })

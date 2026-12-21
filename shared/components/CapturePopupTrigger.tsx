@@ -46,9 +46,12 @@ export function CapturePopupTrigger() {
 
     if (cfg.trigger === "scroll") {
       const handler = () => {
-        if (window.scrollY > window.innerHeight * 0.5) setOpen(true);
+        if (window.scrollY > window.innerHeight * 0.5) {
+          setOpen(true);
+          window.removeEventListener("scroll", handler);
+        }
       };
-      window.addEventListener("scroll", handler, { once: true });
+      window.addEventListener("scroll", handler, { passive: true });
       return () => window.removeEventListener("scroll", handler);
     }
   }, [cfg, dismissed]);

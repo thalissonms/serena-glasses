@@ -1,13 +1,19 @@
 ﻿import { NextResponse } from "next/server";
-import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { withAdmin } from "@shared/lib/auth/withAdmin";
 import { variantCreateSchema } from "@features/admin/schemas/variantCreate.schema";
-import { uniqueVariantCode } from "@features/admin/utils/generateProductCode";
+import { uniqueVariantCode } from "@features/admin/services/productCode.service";
+import { withAdmin } from "@shared/lib/auth/withAdmin";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
+import { dbIdSchema } from "@shared/schemas/primitives.schema";
 
 export const POST = withAdmin<{ id: string }>(async (req, { params }) => {
   const { id } = await params;
+  if (!dbIdSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "Invalid product ID" }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
-  if (!body) return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
   const parsed = variantCreateSchema.safeParse(body);
   if (!parsed.success) {
@@ -19,11 +25,15 @@ export const POST = withAdmin<{ id: string }>(async (req, { params }) => {
 
   const { data: product } = await getSupabaseServer()
     .from("products")
-    .select("code")
+    .select("id, code")
     .eq("id", id)
     .maybeSingle();
 
-  const variantCode = product?.code
+  if (!product) {
+    return NextResponse.json({ error: "Produto não encontrado" }, { status: 404 });
+  }
+
+  const variantCode = product.code
     ? await uniqueVariantCode(product.code, parsed.data.color_name)
     : null;
 

@@ -1,24 +1,26 @@
+/**
+ * RootLayout da aplicação: configura fontes, provedores globais, tema inicial e pixels dinâmicos com nonce CSP.
+ */
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import Script from "next/script";
-import "../../styles/tailwind.css";
-import { SpeedInsights } from "@vercel/speed-insights/next"
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { pixelsSchema } from "@features/admin/schemas/siteSettings.schema";
+import { getSetting } from "@features/admin/services/siteSettings.service";
+import { Y2KToaster } from "@shared/components/Y2KToaster";
+import { siteConfig } from "@shared/config";
+import ModalPresence from "@shared/navigation/components/mobile/modals/ModalPresence";
+import { AnimationProvider } from "@shared/providers/AnimationProvider";
+import { QueryProvider } from "@shared/providers/QueryProvider";
+import { ThemeProvider } from "@shared/providers/ThemeProvider";
 import {
   allFontVariablesClassNames,
   localFontVariablesClassNames,
 } from "@shared/utils/typography";
-
 import i18n from "@i18n/i18n";
-
 import I18nProvider from "@i18n/i18nProvider";
-
-import { siteConfig } from "@shared/config";
-import { QueryProvider } from "@shared/providers/QueryProvider";
-import { ThemeProvider } from "@shared/providers/ThemeProvider";
-import { getSetting } from "@features/admin/services/siteSettings.service";
-import ModalPresence from "@shared/navigation/components/mobile/modals/ModalPresence";
-import { Y2KToaster } from "@shared/components/Y2KToaster";
-import { AnimationProvider } from "@shared/providers/AnimationProvider";
+import "../../styles/tailwind.css";
 
 const themeInitScript = `
 (function() {
@@ -34,8 +36,6 @@ const themeInitScript = `
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
@@ -83,9 +83,13 @@ export default async function RootLayout({
         ? i18n.options.fallbackLng
         : undefined;
 
-  const [pixels] = await Promise.all([
+  const [reqHeaders, rawPixels] = await Promise.all([
+    headers(),
     getSetting("pixels").catch(() => null),
   ]);
+  const nonce = reqHeaders.get("x-nonce") ?? undefined;
+  const parsedPixels = pixelsSchema.safeParse(rawPixels);
+  const pixels = parsedPixels.success ? parsedPixels.data : null;
 
   return (
     <html
@@ -94,10 +98,9 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <ThemeProvider>
           <QueryProvider>
             <I18nProvider>
@@ -111,36 +114,33 @@ export default async function RootLayout({
             </I18nProvider>
           </QueryProvider>
         </ThemeProvider>
-        <Script
-          src="https://sdk.mercadopago.com/js/v2"
-          strategy="afterInteractive"
-        />
         {pixels?.meta_pixel_id && (
-          <Script id="meta-pixel" strategy="afterInteractive">{`
+          <Script id="meta-pixel" nonce={nonce} strategy="afterInteractive">{`
             !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
             n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
             t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
             document,'script','https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init','${pixels.meta_pixel_id}');fbq('track','PageView');
+            fbq('init',${JSON.stringify(pixels.meta_pixel_id)});fbq('track','PageView');
           `}</Script>
         )}
         {pixels?.ga4_id && (
           <>
             <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${pixels.ga4_id}`}
+              nonce={nonce}
+              src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(pixels.ga4_id)}`}
               strategy="afterInteractive"
             />
-            <Script id="ga4" strategy="afterInteractive">{`
+            <Script id="ga4" nonce={nonce} strategy="afterInteractive">{`
               window.dataLayer=window.dataLayer||[];
               function gtag(){dataLayer.push(arguments);}
               gtag('js',new Date());
-              gtag('config','${pixels.ga4_id}');
+              gtag('config',${JSON.stringify(pixels.ga4_id)});
             `}</Script>
           </>
         )}
         {pixels?.tiktok_pixel_id && (
-          <Script id="tiktok-pixel" strategy="afterInteractive">{`
+          <Script id="tiktok-pixel" nonce={nonce} strategy="afterInteractive">{`
             !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];
             ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];
             ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0))}};
@@ -151,7 +151,7 @@ export default async function RootLayout({
             ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=document.createElement("script");
             o.type="text/javascript";o.async=!0;o.src=i+"?sdkid="+e+"&lib="+t;
             var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
-            ttq.load('${pixels.tiktok_pixel_id}');ttq.page();}(window,document,'ttq');
+            ttq.load(${JSON.stringify(pixels.tiktok_pixel_id)});ttq.page();}(window,document,'ttq');
           `}</Script>
         )}
       </body>

@@ -1,14 +1,8 @@
 "use client";
 /**
- * Component: WishlistListClient — viewer SCAFFOLD de favoritos agregados por produto.
- *
- * Filtro client-side: busca por nome de produto.
- * Sort: total_favorites DESC (padrão), last_added DESC.
- * Table: thumb, nome do produto, total favoritos, última adição.
- * Read-only — sem CRUD.
- *
- * Usado em: src/app/admin/wishlist/page.tsx.
+ * Viewer read-only de favoritos agregados por produto no Admin.
  */
+import Image from "next/image";
 import { useState, useMemo } from "react";
 import { fmtDate } from "../../utils/formatDate";
 import { Search, Heart, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
@@ -28,8 +22,6 @@ interface Props {
 }
 
 type SortKey = "total_favorites" | "last_added";
-
-
 
 export function WishlistListClient({ items }: Props) {
   const [q, setQ] = useState("");
@@ -74,7 +66,6 @@ export function WishlistListClient({ items }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col gap-2">
         <DevBadge />
         <div className="flex items-center gap-3">
@@ -83,11 +74,11 @@ export function WishlistListClient({ items }: Props) {
             Wishlists
           </h1>
         </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/25">{"// "}{items.length} produtos favoritados — somente leitura
+        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/25">
+          {items.length} produtos favoritados — somente leitura
         </p>
       </div>
 
-      {/* KPI Strip */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {[
           { label: "Produtos Favoritados", value: items.length.toString() },
@@ -108,7 +99,6 @@ export function WishlistListClient({ items }: Props) {
         ))}
       </div>
 
-      {/* Search */}
       <div className="relative max-w-sm">
         <Search
           size={16}
@@ -123,7 +113,6 @@ export function WishlistListClient({ items }: Props) {
         />
       </div>
 
-      {/* Table */}
       <div className="border border-white/5 overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
@@ -163,13 +152,14 @@ export function WishlistListClient({ items }: Props) {
                 >
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 shrink-0 border border-white/5 bg-[#050505] overflow-hidden">
+                      <div className="relative w-9 h-9 shrink-0 border border-white/5 bg-[#050505] overflow-hidden">
                         {row.product_thumb ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <Image
                             src={row.product_thumb}
                             alt={row.product_name}
-                            className="w-full h-full object-cover"
+                            fill
+                            sizes="36px"
+                            className="object-cover"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">

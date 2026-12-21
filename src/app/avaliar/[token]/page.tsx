@@ -1,6 +1,12 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
+import i18n from "@i18n/i18n";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { ReviewFormClient } from "@features/reviews/components/ReviewFormClient";
+import {
+  ReviewExpiredState,
+  ReviewFormClient,
+  ReviewSubmittedState,
+} from "@features/reviews/components/ReviewFormClient";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +22,7 @@ export default async function ReviewPage({ params }: Props) {
   const { data: review } = await supabase
     .from("product_reviews")
     .select(
-      `id, author_name, city, purchased_at, review_submitted_at, review_token_expires_at,
-       products ( name, product_images ( url, position ) )`,
+      "id, author_name, city, purchased_at, review_submitted_at, review_token_expires_at, products(name, product_images(url, position))",
     )
     .eq("review_token", token)
     .maybeSingle();
@@ -30,12 +35,9 @@ export default async function ReviewPage({ params }: Props) {
 
   const alreadySubmitted = !!review.review_submitted_at;
 
-  const product = review.products as unknown as {
-    name: string;
-    product_images: { url: string; position: number | null }[];
-  } | null;
+  const product = review.products;
 
-  const images = product?.product_images ?? [];
+  const images = [...(product?.product_images ?? [])];
   const thumb =
     images.sort((a, b) => (a.position ?? 99) - (b.position ?? 99))[0]?.url ?? null;
 
@@ -47,7 +49,7 @@ export default async function ReviewPage({ params }: Props) {
     : null;
 
   return (
-    <main className="min-h-screen bg-[#FFF0FA] flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-[#FFF0FA] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
@@ -62,24 +64,24 @@ export default async function ReviewPage({ params }: Props) {
 
         <div className="bg-white border-4 border-black shadow-[6px_6px_0_#FF00B6] p-6 md:p-8">
           {alreadySubmitted ? (
-            <SubmittedState name={review.author_name} />
+            <ReviewSubmittedState name={review.author_name} />
           ) : expired ? (
-            <ExpiredState />
+            <ReviewExpiredState />
           ) : (
             <>
-              {/* Product info */}
               <div className="flex items-center gap-4 mb-6 pb-6 border-b-2 border-black">
                 {thumb && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={thumb}
                     alt={product?.name ?? ""}
+                    width={64}
+                    height={64}
                     className="w-16 h-16 object-cover border-2 border-black shrink-0"
                   />
                 )}
                 <div>
                   <p className="font-poppins font-black text-sm uppercase tracking-wider text-black">
-                    {product?.name ?? "Produto"}
+                    {product?.name ?? i18n.t("general:reviewPage.defaultProduct")}
                   </p>
                   {review.author_name && (
                     <p className="text-xs text-gray-500 mt-0.5">{review.author_name}</p>
@@ -92,51 +94,15 @@ export default async function ReviewPage({ params }: Props) {
                 </div>
               </div>
 
-              <p className="font-poppins font-semibold text-sm text-gray-700 mb-6">
-                Como foi sua experiência com este produto?
-              </p>
-
               <ReviewFormClient
                 reviewId={review.id}
                 token={token}
-                productName={product?.name ?? "Produto"}
+                productName={product?.name ?? i18n.t("general:reviewPage.defaultProduct")}
               />
             </>
           )}
         </div>
       </div>
-    </main>
-  );
-}
-
-function SubmittedState({ name }: { name: string }) {
-  return (
-    <div className="text-center py-4">
-      <div className="text-5xl mb-4">★</div>
-      <h2 className="font-poppins font-black text-xl uppercase text-black mb-2">
-        Obrigada, {name}!
-      </h2>
-      <p className="text-sm text-gray-600 leading-relaxed">
-        Seu comentário foi enviado e será analisado pela nossa equipe. Assim que aprovado, ele aparecerá na página do produto.
-      </p>
-      <p className="text-xs text-gray-400 mt-4">
-        Compartilhe sua foto com a gente no Instagram{" "}
-        <strong className="text-brand-pink">@serenaglasses</strong>
-      </p>
-    </div>
-  );
-}
-
-function ExpiredState() {
-  return (
-    <div className="text-center py-4">
-      <h2 className="font-poppins font-black text-xl uppercase text-black mb-2">
-        Link expirado
-      </h2>
-      <p className="text-sm text-gray-600 leading-relaxed">
-        Este link de avaliação expirou. Entre em contato pelo Instagram{" "}
-        <strong>@serenaglasses</strong> se precisar de ajuda.
-      </p>
     </div>
   );
 }

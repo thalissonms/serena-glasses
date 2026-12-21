@@ -1,6 +1,30 @@
+/**
+ * Component: _shared — primitivos de layout, máscara e tipagem RHF para inputs de formulário.
+ *
+ * Exporta InputLabel, InputError, InputHint, inputCls, applyMask e tipos genéricos `RHFInputProps`.
+ *
+ * Usado em: shared/components/forms/rhf, rhfAdmin e inputs/*.
+ */
 import clsx from "clsx";
+import type { FieldPath, FieldValues, RegisterOptions } from "react-hook-form";
 
 export type InputVariant = "checkout" | "admin" | "search";
+
+export type RHFInputProps<TProps, TFieldValues extends FieldValues = FieldValues> = Omit<
+  TProps,
+  "value" | "onChange" | "onBlur" | "error"
+> & {
+  name: FieldPath<TFieldValues>;
+  rules?: RegisterOptions<TFieldValues, FieldPath<TFieldValues>>;
+};
+
+export type RHFCheckboxFieldProps<TProps, TFieldValues extends FieldValues = FieldValues> = Omit<
+  TProps,
+  "checked" | "onChange" | "onBlur" | "error"
+> & {
+  name: FieldPath<TFieldValues>;
+  rules?: RegisterOptions<TFieldValues, FieldPath<TFieldValues>>;
+};
 
 export function InputLabel({
   htmlFor,

@@ -21,7 +21,7 @@ const CheckoutHeader = ({
 
   function headingText() {
     if (itemsAmount && itemsAmount > 0) {
-      return `${itemsAmount} ${t(itemsAmount > 1 ? "header.itemsPlural" : "header.item")}`;
+      return `${itemsAmount} ${t("header.item", { count: itemsAmount })}`;
     }
     return finishingOrder ? t("header.finishing") : t("header.empty");
   }

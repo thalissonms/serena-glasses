@@ -1,62 +1,59 @@
-# API Routes
+# API Routes (`src/app/api/`)
 
-REST API routes via Next.js App Router. Todas as rotas admin são protegidas por `withAdmin`. Rate limiting via Upstash (configurado em `src/proxy.ts`).
+REST API routes via Next.js App Router (**53 arquivos `route.ts`**). Rotas admin possuem dupla proteção: `src/proxy.ts` + `withAdmin` / `getAdminFromCookies()` no handler. Rate limiting via Upstash configurado em `src/proxy.ts` (`shared/lib/ratelimit.ts`).
 
-## Mapa de rotas
+> **Referência completa e detalhada de todos os 53 endpoints:** [AGENT/ARCHITECTURE.md](../../../AGENT/ARCHITECTURE.md).
 
-### Públicas
+## Resumo por Grupo
+
+### Públicas (12 rotas)
 
 | Rota | Método(s) | Descrição |
 |------|-----------|-----------|
-| `/api/categories` | GET | Lista categorias ativas com subcategorias |
-| `/api/checkout` | POST | Cria pedido + processa pagamento (PIX/boleto/cartão) + retry |
-| `/api/checkout/coupon/validate` | POST | Preview de cupom (validação sem consumir) |
-| `/api/checkout/shipping/quote` | POST | Cotação de frete via Melhor Envio |
-| `/api/home` | GET | Dados da home (stories, banners) |
-| `/api/orders` | GET | Rastreio por order_number + email |
-| `/api/review/submit` | POST | Submissão de avaliação via token |
-| `/api/search` | GET | Busca full-text com facets |
-| `/api/site-banners` | GET | Banners ativos do topo |
-| `/api/site-settings` | GET | Configurações públicas do site |
-| `/api/wishlist` | GET/POST/DELETE | CRUD de favoritos (anonymous_id) |
+| `/api/categories` | `GET` | Lista categorias ativas com subcategorias (`revalidate = 300`) |
+| `/api/checkout` | `POST` | Cria pedido ou faz retry em cartão + cobra no MP + e-mail |
+| `/api/checkout/coupon/validate` | `POST` | Preview de cupom (validação sem consumir) |
+| `/api/checkout/shipping/quote` | `POST` | Cotação de frete via ViaCEP + Melhor Envio (cache Redis 10m) |
+| `/api/home/stories` | `GET` | Stories ativos/agendados da home (`?lang=`) |
+| `/api/orders/[id]/status` | `GET` | Polling leve de status do pedido (PIX/Boleto) |
+| `/api/review/submit` | `POST` | Submissão de avaliação via `review_token` |
+| `/api/search` | `GET` | Busca textual com filtros (`subcategory`, `shape`, `color`) |
+| `/api/search/facets` | `GET` | Facetas disponíveis no catálogo ativo |
+| `/api/site-banners/active` | `GET` | Banners de topo ativos dentro da janela de agendamento |
+| `/api/site-settings/[key]` | `GET` | Configuração específica validada contra `SETTING_SCHEMAS` |
+| `/api/wishlist` | `GET`, `POST`, `DELETE` | CRUD de favoritos (`anonymous_id`) |
 
-### Admin (`/api/admin/*`) — todas protegidas por `withAdmin`
+> O rastreio público por número do pedido + e-mail ocorre via Server Component em `/order/track` (`src/app/(app)/order/track/page.tsx`), protegido por `trackLimiter` em `src/proxy.ts`.
 
-| Rota | Métodos | Descrição |
-|------|---------|-----------|
-| `/api/admin/categories` | GET/POST/PATCH | CRUD de categorias + reorder |
-| `/api/admin/subcategories` | POST/PATCH/DELETE | CRUD de subcategorias |
-| `/api/admin/coupons` | GET/POST/PATCH | CRUD de cupons |
-| `/api/admin/home-stories` | GET/POST/PATCH/DELETE | Stories da home (upload de mídia) |
-| `/api/admin/me` | GET | Dados do admin autenticado |
-| `/api/admin/melhor-envio` | * | Integração Melhor Envio (OAuth, etiqueta, tracking) |
-| `/api/admin/orders` | GET/PATCH | Gestão de pedidos (status, envio) |
-| `/api/admin/products` | GET/POST/PATCH | CRUD de produtos |
-| `/api/admin/reviews` | GET/PATCH/DELETE | Moderação de avaliações |
-| `/api/admin/site-banners` | POST/PATCH/DELETE | Banners do topo |
-| `/api/admin/site-settings` | PATCH | Configurações do site (Zod por chave) |
-| `/api/admin/variants` | PATCH | Atualizar variantes (estoque, cor) |
-| `/api/admin/test-email` | POST | Envio de email de teste |
+### Admin (`/api/admin/*` — 36 rotas)
 
-### Webhooks
+- **Identidade & Saúde:** `test-email` (`POST`), `melhor-envio/{health,oauth/start,oauth/callback}` (`GET`)
+- **Catálogo:** `products` (`GET`/`POST`), `products/[id]` (`PATCH`/`DELETE`), `products/[id]/{images,variants,video}`, `images/[imageId]` (`PATCH`/`DELETE`), `variants/[id]` (`PATCH`/`DELETE`)
+- **Taxonomia:** `categories` (`GET`/`POST`), `categories/[id]` (`PATCH`/`DELETE`), `categories/reorder` (`POST`), `categories/[id]/subcategories` (`POST`), `subcategories/[id]` (`PATCH`/`DELETE`), `subcategories/reorder` (`POST`)
+- **Pedidos:** `orders/[id]` (`PATCH`), `orders/[id]/shipment` (`POST`/`GET`/`DELETE`), `orders/[id]/refund` (`POST`), `orders/[id]/retry` (`POST`)
+- **Promoções & Reviews:** `coupons` (`GET`/`POST`), `coupons/[id]` (`PATCH`/`DELETE`), `reviews/[id]` (`PATCH`/`DELETE`)
+- **CMS & Home:** `home-sections` (`GET`/`POST`), `home-sections/[id]` (`PATCH`/`DELETE`), `home-sections/reorder` (`PATCH`), `home-stories` (`GET`/`POST`/`[id]`/`reorder`/`upload`), `site-banners` (`GET`/`POST`/`[id]`), `site-highlight` (`GET`/`PUT`), `site-highlight/upload` (`POST`), `site-settings/[key]` (`PATCH`)
 
-| Rota | Descrição |
-|------|-----------|
-| `/api/webhooks/mercadopago` | Notificações de pagamento MP → atualiza status do pedido |
-| `/api/webhooks/melhor-envio` | Eventos de tracking ME → atualiza rastreio |
+### Webhooks (2 rotas)
 
-### Cron
+| Rota | Autenticação | Descrição |
+|------|--------------|-----------|
+| `/api/webhooks/mercadopago` | HMAC-SHA256 (`MP_WEBHOOK_SECRET`) | Atualiza status do pedido, grava `coupon_usages` e envia e-mails |
+| `/api/webhooks/melhor-envio` | Query `?token=` (`MELHOR_ENVIO_WEBHOOK_SECRET`) | Persiste tracking, atualiza status e dispara convite de review ao entregar |
+
+### Crons (3 rotas — `Authorization: Bearer CRON_SECRET`)
 
 | Rota | Descrição |
 |------|-----------|
-| `/api/cron` | Cancela pedidos expirados (PIX +30min, Boleto +2 dias) |
+| `/api/cron/expire-orders` | Cancela `pending` com `expires_at < now()` (PIX +30min, Boleto +2 dias) |
+| `/api/cron/refresh-tracking` | Polling de rastreio Melhor Envio para pedidos `shipped` |
+| `/api/cron/retry-failed-payments` | Dispara e-mail de recuperação para `payment_failed` após 2h |
 
 ## Padrões
 
-- **Auth admin:** `withAdmin(handler)` → 401 automático
-- **Validação:** `safeParse` Zod → 400 com issues
-- **JSON malformado:** `await req.json().catch(() => null)` → 400
+- **Auth admin:** `withAdmin(handler)` → `401` automático
+- **Validação:** `safeParse` Zod → `400` com `issues`
+- **JSON malformado:** `await req.json().catch(() => null)` → `400`
 - **Resposta:** sempre `NextResponse.json(...)`
-- **Status codes:** 200 (ok) · 201 (criado) · 400 (validação) · 401 (auth) · 404 (não encontrado) · 409 (conflito) · 500 (erro)
-- **Body fields:** snake_case (matching DB)
+- **Body fields:** `snake_case` (matching DB)
 - **Rate limiting:** configurado em `src/proxy.ts`, limiters em `shared/lib/ratelimit.ts`

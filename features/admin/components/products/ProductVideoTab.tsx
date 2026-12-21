@@ -1,14 +1,25 @@
 "use client";
+/**
+ * Aba de vídeo do produto no Admin (upload MP4/WebM via XHR ou URL externa YouTube/CDN).
+ */
 
 import React, { useState, useRef } from "react";
 import { toast } from "sonner";
 import { clsx } from "clsx";
 import { Trash2, Save, Link2, Video } from "lucide-react";
-
 import { isApiError } from "../../utils/isApiError";
-import { useDeleteVideo, useSaveVideoUrl } from "../../hooks/product/useProductVideo.hook";
+import { useDeleteVideo, useSaveVideoUrl } from "../../hooks/product/useProductVideo";
 import { Button } from "../primitives/Button";
 import { AdminUploadBox } from "../primitives/AdminUploadBox";
+
+function getYouTubeId(url: string): string | null {
+  return (
+    url.match(/[?&]v=([^&]+)/)?.[1] ??
+    url.match(/youtu\.be\/([^?]+)/)?.[1] ??
+    url.match(/embed\/([^?]+)/)?.[1] ??
+    null
+  );
+}
 
 export function VideoTab({
   productId,
@@ -98,26 +109,14 @@ export function VideoTab({
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
-  function getYouTubeId(url: string): string | null {
-    const m =
-      url.match(/[?&]v=([^&]+)/) ??
-      url.match(/youtu\.be\/([^?]+)/) ??
-      url.match(/embed\/([^?]+)/);
-    return m?.[1] ?? null;
-  }
-
   const ytId = savedUrl ? getYouTubeId(savedUrl) : null;
 
   return (
     <div className="max-w-xl space-y-6">
-      {/* Upload de arquivo */}
       <div className="flex flex-col gap-1.5">
-        <label className="font-mono text-[11px] tracking-[0.2em] text-white/40 uppercase">{"// "}Upload de Arquivo
-        </label>
+        <label className="font-mono text-[11px] tracking-[0.2em] text-white/40 uppercase">Upload de Arquivo</label>
         <AdminUploadBox
-          onFilesSelect={(files) => {
-            if (files[0]) handleFileUpload(files[0]);
-          }}
+          onFilesSelect={(files) => files[0] && handleFileUpload(files[0])}
           accept="video/mp4,video/webm"
           isUploading={uploading}
           progress={progress}
@@ -128,25 +127,16 @@ export function VideoTab({
         />
       </div>
 
-      {/* Divisor */}
       <div className="flex items-center gap-3">
         <div className="flex-1 border-t border-white/10" />
-        <span className="font-mono text-[11px] tracking-widest text-white/20 uppercase">{"// "}ou URL externa</span>
+        <span className="font-mono text-[11px] tracking-widest text-white/20 uppercase">ou URL externa</span>
         <div className="flex-1 border-t border-white/10" />
       </div>
 
-      {/* URL externa (YouTube, CDN) */}
       <div className="flex flex-col gap-1.5">
-        <label className="font-mono text-[11px] tracking-[0.2em] text-white/40 uppercase">{"// "}URL do Vídeo
-        </label>
+        <label className="font-mono text-[11px] tracking-[0.2em] text-white/40 uppercase">URL do Vídeo</label>
         <div className="flex gap-2">
-          <div
-            className={clsx(
-              "flex flex-1 items-center border-2 border-brand-pink/20 bg-[#0a0a0a]",
-              "focus-within:border-brand-pink focus-within:shadow-[0_0_8px_rgba(255,0,182,0.2)]",
-              "transition-all duration-150",
-            )}
-          >
+          <div className={clsx("flex flex-1 items-center border-2 border-brand-pink/20 bg-[#0a0a0a]", "focus-within:border-brand-pink focus-within:shadow-[0_0_8px_rgba(255,0,182,0.2)] transition-all duration-150")}>
             <Link2 size={15} className="ml-3 shrink-0 text-white/25" />
             <input
               type="url"
@@ -156,26 +146,17 @@ export function VideoTab({
               className="flex-1 bg-transparent px-3 py-2.5 font-mono text-[14px] text-white outline-none placeholder:text-white/20"
             />
           </div>
-          <Button
-            type="button"
-            variant="primary"
-            size="md"
-            loading={saveMutation.isPending}
-            disabled={!videoUrl.trim()}
-            onClick={handleSave}
-          >
+          <Button type="button" variant="primary" size="md" loading={saveMutation.isPending} disabled={!videoUrl.trim()} onClick={handleSave}>
             <Save size={15} />
             Salvar
           </Button>
         </div>
       </div>
 
-      {/* Preview */}
       {savedUrl && (
         <div className="space-y-3">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-0">
-            <p className="font-mono text-[11px] tracking-widest text-white/30 uppercase">{"// "}Preview
-            </p>
+            <p className="font-mono text-[11px] tracking-widest text-white/30 uppercase">Preview</p>
             <button
               type="button"
               onClick={handleDelete}
@@ -197,11 +178,7 @@ export function VideoTab({
               />
             </div>
           ) : (
-            <video
-              src={savedUrl}
-              controls
-              className="w-full border border-white/8 bg-black"
-            />
+            <video src={savedUrl} controls className="w-full border border-white/8 bg-black" />
           )}
         </div>
       )}

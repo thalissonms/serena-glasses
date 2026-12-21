@@ -1,16 +1,17 @@
 "use client";
+/**
+ * Anima entrada/saída apenas das rotas interceptadas em paralelo via `@modal`.
+ */
 
 import { AnimatePresence, m } from "framer-motion";
 import { usePathname } from "next/navigation";
 
-const INTERCEPTED_ROUTES = ["/wishlist", "/search", "/cart", "/checkout", "/products/"];
+const EXACT_MODAL_ROUTES = new Set(["/wishlist", "/search", "/cart", "/checkout"]);
 
 export default function ModalPresence({ modal }: { modal: React.ReactNode }) {
   const pathname = usePathname();
-
-  const isInterceptedRoute = INTERCEPTED_ROUTES.some((route) =>
-    pathname.startsWith(route)
-  );
+  const isInterceptedRoute =
+    EXACT_MODAL_ROUTES.has(pathname) || pathname.startsWith("/products/");
 
   return (
     <AnimatePresence mode="wait">

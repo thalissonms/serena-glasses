@@ -6,10 +6,16 @@
   },
   "title": "Favoritos",
   "ariaLabel": "Seus favoritos",
-  "back": "voltar",
   "empty": {
     "title": "Lista Vazia",
     "description": "Salve os óculos que você adorou enquanto explora nossa coleção."
+  },
+  "dropdown": {
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} itens",
+    "emptyTitle": "Nenhum favorito ainda",
+    "emptyHint": "Clique no ♡ nos produtos",
+    "viewAllProducts": "Ver todos os produtos"
   },
   "listAriaLabel": "Produtos favoritos",
   "removeAriaLabel": "Remover {{name}} dos favoritos"

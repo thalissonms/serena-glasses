@@ -1,6 +1,7 @@
+import { notFound } from "next/navigation";
 import ProductModalContent from "@features/products/components/mobile/ProductModalContent";
 import { getProductBySlug } from "@features/products/services/productService";
-import { notFound } from "next/navigation";
+import { getPublicProductReviews } from "@features/reviews/services/productReviewsPublic.service";
 
 export default async function ProductModal({
   params,
@@ -12,5 +13,7 @@ export default async function ProductModal({
 
   if (!product) notFound();
 
-  return <ProductModalContent product={product} />;
+  const reviews = await getPublicProductReviews(product.id, 9);
+
+  return <ProductModalContent product={product} reviews={reviews} />;
 }

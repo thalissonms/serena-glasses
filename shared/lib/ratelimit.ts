@@ -1,3 +1,7 @@
+/**
+ * Limitadores de taxa (sliding window via Upstash Redis) para endpoints públicos.
+ * Retorna null em dev/local quando `UPSTASH_REDIS_REST_*` não está configurado.
+ */
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
@@ -21,3 +25,5 @@ export const trackLimiter         = makeLimiter("rl:track",          [5,  "1 m"]
 export const shippingQuoteLimiter = makeLimiter("rl:shipping-quote", [10, "1 m"]);
 export const searchLimiter        = makeLimiter("rl:search",         [30, "1 m"]);
 export const reviewSubmitLimiter  = makeLimiter("rl:review-submit",  [5,  "1 h"]);
+export const wishlistLimiter      = makeLimiter("rl:wishlist",       [30, "1 m"]);
+export const orderStatusLimiter   = makeLimiter("rl:order-status",   [30, "1 m"]);

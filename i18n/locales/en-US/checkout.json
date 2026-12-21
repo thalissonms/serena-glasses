@@ -1,4 +1,8 @@
 {
+  "actions": {
+    "confirmOrder": "Confirm order",
+    "continue": "Continue"
+  },
   "cart": {
     "title": "Cart",
     "emptyTitle": "Your cart is empty",
@@ -8,37 +12,46 @@
     "increaseQty": "Increase quantity",
     "decreaseQty": "Decrease quantity",
     "total": "Total",
-    "checkout": "Checkout",
-    "back": "Back"
+    "checkout": "Checkout"
+  },
+  "checkout": {
+    "title": "Checkout"
   },
   "header": {
     "myCart": "My cart",
-    "item": "item",
-    "itemsPlural": "items",
+    "item_one": "item",
+    "item_other": "items",
     "empty": "Empty",
     "finishing": "Finishing order"
   },
-  "breadcrumb": {
-    "cart": "Cart",
-    "checkout": "Checkout"
-  },
   "sidebar": {
     "title": "Your order",
+    "items": "Items",
     "subtotal": "Subtotal",
     "discount": "Discount",
-    "coupon": {
-      "placeholder": "Coupon code",
-      "apply": "Apply",
-      "remove": "Remove",
-      "applied": "Coupon applied"
-    },
     "shipping": "Shipping",
-    "shippingFree": "Free",
     "total": "Total",
-    "confirmOrder": "Confirm order",
+    "orInstallments": "or {{label}} interest-free",
     "finishOrder": "Checkout",
-    "continueShopping": "← Continue shopping",
     "securePayment": "100% secure payment"
+  },
+  "coupon": {
+    "title": "Coupon",
+    "placeholder": "Coupon code",
+    "optionalHint": "Coupon is optional. You can continue without applying one.",
+    "appliedToast": "Coupon {{code}} applied!",
+    "invalidError": "Invalid coupon",
+    "validateError": "Failed to validate coupon",
+    "freeShippingLabel": "Free shipping",
+    "removeAriaLabel": "Remove coupon"
+  },
+  "shipping": {
+    "calculating": "Calculating shipping options...",
+    "calculateAtAddress": "Calculated at address step",
+    "optionsTitle": "Shipping options",
+    "quoteError": "Error calculating shipping. Please try again.",
+    "deliveryDays_one": "1 business day",
+    "deliveryDays_other": "{{count}} business days"
   },
   "identification": {
     "title": "Identification",
@@ -51,6 +64,7 @@
   },
   "address": {
     "title": "Shipping address",
+    "mobileSubtitle": "Tell us where you would like your order delivered",
     "cep": "ZIP code",
     "street": "Street",
     "streetPlaceholder": "Ex: Flower Street",
@@ -65,7 +79,12 @@
     "state": "State",
     "statePlaceholder": "Select",
     "searchCep": "Search ZIP",
-    "searching": "Searching..."
+    "searching": "Searching...",
+    "fillRequired": "Please complete all address fields before continuing.",
+    "cepNotFound": "ZIP code not found. Please fill in your address manually.",
+    "cepFetchFailed": "Could not look up ZIP code. Please fill in your address manually.",
+    "unknownCep": "Don't know my ZIP code",
+    "postalPrefix": "ZIP"
   },
   "payment": {
     "title": "Payment",
@@ -86,8 +105,28 @@
     "boletoLeadIn": "The boleto will be generated after confirmation and expires in",
     "boletoDueDays": "3 business days",
     "boletoTrail": "The order is processed after payment confirmation.",
-    "boletoNote": "Delivery time starts counting only after payment confirmation.",
-    "confirmOrder": "Confirm order"
+    "boletoNote": "Delivery time starts counting only after payment confirmation."
+  },
+  "review": {
+    "title": "Review order"
+  },
+  "pixScreen": {
+    "title": "Pay via PIX",
+    "orderPrefix": "Order",
+    "qrAlt": "PIX QR Code",
+    "copyPasteLabel": "PIX Copy & Paste",
+    "expiryLeadIn": "This PIX code expires in",
+    "expiryHighlight": "30 minutes",
+    "expiryTrail": "After payment, you will be redirected automatically."
+  },
+  "boletoScreen": {
+    "title": "Bank Slip (Boleto)",
+    "orderPrefix": "Order",
+    "openPdf": "Open Boleto (PDF)",
+    "barcodeLabel": "Digitable Line",
+    "dueLeadIn": "This boleto expires in",
+    "dueHighlight": "3 business days",
+    "dueTrail": "After payment, confirmation can take up to 3 business days."
   },
   "validation": {
     "fullNameMin": "Full name required",
@@ -105,12 +144,25 @@
     "cardExpiryInvalid": "Invalid expiry date (MM/YY)",
     "cardCvvInvalid": "Invalid CVV"
   },
+  "errors": {
+    "selectShipping": "Select a shipping option before continuing.",
+    "paymentNotLoaded": "Payment service not loaded. Please reload the page.",
+    "invalidCardData": "Invalid card details. Please check and try again.",
+    "processFailed": "Error processing order. Please try again.",
+    "orderCancelled": "Order cancelled after multiple payment failures. You can place a new order with another card.",
+    "paymentDeclined": "Payment declined. Please check your card details.",
+    "paymentNotApproved": "Payment not approved. Please try another card.",
+    "submitFailed": "Could not complete your order. Please try again.",
+    "requiredFields": "Please fill in all required fields.",
+    "paymentUnavailable": "Payment service unavailable. Please reload the page.",
+    "cardBrandUnknown": "Card brand not recognized.",
+    "cardTokenFailed": "Could not tokenize card."
+  },
   "success": {
     "title": "Order Confirmed!",
     "subtitle": "Thank you for your purchase",
     "orderLabel": "Order number",
     "message": "You will receive an email with your order details shortly.",
-    "continueShopping": "Continue shopping",
     "trackOrder": "Track order"
   }
 }

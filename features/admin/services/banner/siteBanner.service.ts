@@ -1,4 +1,4 @@
-import type { ApiError } from "../../types/error/apiError.interface";
+import type { ApiError } from "../../types/error/apiError.types";
 import type { SiteBannerCreateInput, SiteBannerPatchInput } from "../../schemas/siteBanner.schema";
 
 export async function deleteSiteBanner(id: string): Promise<void> {

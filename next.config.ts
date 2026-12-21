@@ -85,12 +85,6 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
 
-      {
-        protocol: "https",
-        hostname: "cdn.example.com",
-        pathname: "/**",
-      },
-
       // Host específico do projeto Supabase
       ...(supabaseHostname
         ? [

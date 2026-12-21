@@ -1,14 +1,18 @@
-import { z } from "zod";
-import { homeSectionCreateSchema, homeSectionUpdateSchema } from "../../schemas/homeSection.schema";
+/**
+ * Types: homeSection — contratos administrativos de home_sections e tipos inferidos de formulário.
+ *
+ * Reutiliza HomeSectionType canônico de @features/home/types/homeSection.types.
+ *
+ * Usado em: useHomeSectionForm, HomeSectionForm, homeSectionsAdmin.service.
+ */
+import type { z } from "zod";
+import type {
+  homeSectionCreateSchema,
+  homeSectionUpdateSchema,
+} from "@features/admin/schemas/homeSection.schema";
+import type { HomeSectionType } from "@features/home/types/homeSection.types";
 
-export type HomeSectionType =
-  | "manual"
-  | "subcategory"
-  | "category"
-  | "is_new"
-  | "is_sale"
-  | "is_outlet"
-  | "featured";
+export type { HomeSectionType };
 
 export interface HomeSection {
   id: string;
@@ -21,7 +25,6 @@ export interface HomeSection {
   active: boolean;
   created_at: string;
   updated_at: string;
-  // Relacionamentos vindos do banco
   subcategories?: { name_pt: string } | null;
   categories?: { name_pt: string } | null;
   home_section_products?: { product_id: string; position: number }[] | null;

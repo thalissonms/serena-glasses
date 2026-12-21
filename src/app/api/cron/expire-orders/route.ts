@@ -1,17 +1,17 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+﻿/**
+ * Cron `/api/cron/expire-orders` — expira pedidos PIX/Boleto vencidos e envia aviso de cancelamento.
+ * Autenticado estritamente via `verifyCronRequest`.
+ */
+import { NextRequest, NextResponse } from "next/server";
+import { sendOrderCancelledEmail } from "@features/emails/services/sendOrderEmail.service";
+import { verifyCronRequest } from "@shared/lib/auth/cron";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { sendOrderCancelledEmail } from "@features/emails/services/sendOrderEmail";
 
 const BATCH_SIZE = 100;
 
 export async function GET(request: NextRequest) {
-  const cronSecret = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization");
-
-  // In production, CRON_SECRET must match. In dev without the var, allow.
-  if (cronSecret && auth !== `Bearer ${cronSecret}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = verifyCronRequest(request);
+  if (denied) return denied;
 
   const { data: expired, error } = await getSupabaseServer()
     .from("orders")

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Check, MessageCircle, ShoppingCart } from "lucide-react";
 import type { Product } from "@features/products/types/product.types";
 import { useAddToCart } from "@features/cart/hooks/useAddToCart";
-import { useReviewsOverlay } from "@features/products/hooks/useReviewsOverlay";
+import { useReviewsOverlay } from "@features/products/store/reviewsOverlay.store";
 import { useCartStore } from "@features/cart/store/cart.store";
 import { useMounted } from "@shared/hooks/useMounted";
 
@@ -35,7 +35,7 @@ const ProductActionsMobile = ({
     return (
       <div className="w-full h-full flex justify-center items-center">
         <span className="font-family-poppins font-bold text-brand-yellow text-shadow-[1.5px_1.5px_0px] text-shadow-brand-pink text-2xl uppercase tracking-wide">
-          {t("feed.soldOut")}
+          {t("card.soldOut")}
         </span>
       </div>
     );

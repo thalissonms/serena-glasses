@@ -8,9 +8,9 @@ import { clsx } from "clsx";
 import { Save, X } from "lucide-react";
 
 import { isApiError } from "../../utils/isApiError";
-import { useUpdateSeo } from "../../hooks/product/useProductSeo.hook";
+import { useUpdateSeo } from "../../hooks/product/useProductSeo";
 import { productSeoSchema } from "../../schemas/product/form/productSeoForm.schema";
-import type { ProductSeoFormData } from "../../types/product/productSeoFormData.type";
+import type { ProductSeoFormData } from "../../types/product/productSeoFormData.types";
 import { Button } from "../primitives/Button";
 import { Input } from "../primitives/Input";
 import Textarea from "../primitives/inputs/Textarea";

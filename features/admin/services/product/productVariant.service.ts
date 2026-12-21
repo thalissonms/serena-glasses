@@ -5,10 +5,10 @@
  * deleteVariant → DELETE /api/admin/variants/:id.
  * Ambas lançam ApiError se !res.ok.
  *
- * Usado em: useProductVariant.hook.ts.
+ * Usado em: useProductVariant.ts.
  */
-import type { ApiError } from "../../types/error/apiError.interface";
-import type { VariantAddData } from "../../types/product/productVariantAdd.type";
+import type { ApiError } from "../../types/error/apiError.types";
+import type { VariantAddData } from "../../types/product/productVariantAdd.types";
 
 export interface VariantCreatedData {
   id: string;

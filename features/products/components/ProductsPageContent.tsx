@@ -17,16 +17,16 @@ import PageTitle from "@shared/components/ui/PageTitle";
 import Y2KBadge from "@shared/components/ui/Y2KBadge";
 import { Pill, PillY2K } from "@shared/components/ui/Pills";
 import useFilterProducts from "../hooks/useFilterProducts";
-import { ListingParams } from "../types/productsFindParams.type";
+import { ListingParams } from "../types/productsFindParams.types";
 import ProductCardY2K from "./ProductCardY2K";
 import ProductModal from "./modal/ProductModal";
-import { useProductModal } from "../hooks/useProductModal";
+import { useProductModal } from "@features/products/store/productModal.store";
 
 function getTitle(
   params: ListingParams,
   categories: CategoryRef[] | undefined,
   language: string,
-  t: TFunction,
+  t: TFunction<"products">,
 ): string {
   if (params.category) {
     const current = categories?.find((c) => c.slug === params.category);
@@ -89,7 +89,7 @@ export function ProductsPageContent({
   const hasFilters = subcategories.length > 0;
 
   return (
-    <main
+    <div
       className="min-h-screen w-full bg-brand-light-surface-0 py-12 pb-20 text-brand-black transition-colors dark:bg-brand-dark-surface-0 dark:text-brand-white"
       style={{
         backgroundImage: "url('/backgrounds/bg-grid.svg')",
@@ -102,7 +102,7 @@ export function ProductsPageContent({
           <PageTitle title={title} />
           {hasFilters && (
             <div className="flex flex-col items-center">
-              <Y2KBadge text={"Coleção"} />
+              <Y2KBadge text={t("listing.collectionBadge")} />
               <div className="z-3 flex gap-3 p-3">
                 <PillY2K
                   active={!params.subcategory}
@@ -173,6 +173,6 @@ export function ProductsPageContent({
           <ProductModal />
         )}
       </div>
-    </main>
+    </div>
   );
 }

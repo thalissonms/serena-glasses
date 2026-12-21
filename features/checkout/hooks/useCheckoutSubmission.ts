@@ -2,41 +2,26 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import i18n from "@i18n/i18n";
 import { useCartStore } from "@features/cart/store/cart.store";
-import { useCheckoutForm } from "../providers/checkout.rhf";
+import { useCheckoutForm } from "@features/checkout/providers/CheckoutFormProvider";
 import { useMpCardToken } from "./useMpCardToken";
 import { getAnonymousId } from "@shared/utils/anonymousId";
 import { formatPrice } from "@features/products/utils/formatPrice";
 import { y2kToast } from "@shared/lib/y2kToast";
-import { PaymentMethod } from "../enums/checkout.enum";
+import { PaymentMethod } from "@features/checkout/consts/checkout.const";
 import type { CheckoutFormData, CheckoutPhase } from "../types/checkout.types";
 
 type Props = {
-  /** Total final em centavos — usado pra montar `totalBRL` nas telas de PIX/Boleto. */
   total: number;
-  /** Vindo de `useCheckoutPricing`. Necessário pro payload diferenciar frete zerado por cupom. */
   isFreeShippingCoupon: boolean;
-  /** Limpa o rascunho do sessionStorage após pedido aprovado. */
   clearDraft: () => void;
-  /** Sinaliza ao `useEmptyCartGuard` que o `clearCart()` que vem a seguir é esperado. */
   onComplete: () => void;
 };
 
 /**
- * Núcleo do checkout: tokeniza cartão (MP), faz POST em `/api/checkout`, e
- * gerencia transições de fase (`form` → `pix` | `boleto` | sucesso/retry).
- *
- * Casos cobertos pelo retorno do `/api/checkout`:
- * - `kind: "approved"` → limpa rascunho/carrinho, navega pra success.
- * - `kind: "cancelled"` → toast + reseta retry (cartão excedeu tentativas).
- * - `kind: "data_error"` → toast + guarda `orderId` pra retry no mesmo pedido,
- *   incrementa `cardRetryCount` pro `PaymentModule` renderizar feedback.
- * - PIX/Boleto → muda `phase` pra renderizar a tela respectiva.
- *
- * Erros pré-submissão (frete não escolhido, RHF validation, token MP) vão pra
- * `y2kToast`. Não há mais estado de erro inline.
- *
- * @requires Estar dentro de `<CheckoutFormProvider>`.
+ * Núcleo do checkout: tokeniza cartão (MP), envia POST /api/checkout
+ * e gerencia transições de fase (form -> pix | boleto | aprovado | retry).
  */
 export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft, onComplete }: Props) {
   const { handleSubmit, watch, setValue } = useCheckoutForm();
@@ -62,7 +47,7 @@ export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft,
     setIsSubmitting(true);
 
     if (!selectedShipping) {
-      y2kToast.error("Selecione uma opção de frete antes de continuar.");
+      y2kToast.error(i18n.t("checkout:errors.selectShipping"));
       setIsSubmitting(false);
       return;
     }
@@ -73,7 +58,7 @@ export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft,
 
       if (paymentMethod === PaymentMethod.Card) {
         if (!isReady) {
-          y2kToast.error("Serviço de pagamento não carregado. Recarregue a página.");
+          y2kToast.error(i18n.t("checkout:errors.paymentNotLoaded"));
           setIsSubmitting(false);
           return;
         }
@@ -93,8 +78,9 @@ export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft,
           });
           cardToken = tokenResult.token;
           cardPaymentMethodId = tokenResult.paymentMethodId;
-        } catch (err: any) {
-          y2kToast.error(err?.message ?? "Dados do cartão inválidos. Verifique e tente novamente.");
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : undefined;
+          y2kToast.error(msg ?? i18n.t("checkout:errors.invalidCardData"));
           setIsSubmitting(false);
           return;
         }
@@ -126,7 +112,7 @@ export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft,
       const result = await res.json().catch(() => ({}));
 
       if (!res.ok && !result.kind) {
-        y2kToast.error(result.error ?? "Erro ao processar pedido. Tente novamente.");
+        y2kToast.error(result.error ?? i18n.t("checkout:errors.processFailed"));
         setIsSubmitting(false);
         return;
       }
@@ -143,10 +129,7 @@ export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft,
         }
 
         if (kind === "cancelled") {
-          y2kToast.error(
-            result.errorMessage ??
-              "Pedido cancelado após múltiplas falhas de pagamento. Você pode criar um novo pedido com outro cartão.",
-          );
+          y2kToast.error(result.errorMessage ?? i18n.t("checkout:errors.orderCancelled"));
           setPendingOrderId(null);
           setCardRetryCount(null);
           setIsSubmitting(false);
@@ -154,43 +137,43 @@ export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft,
         }
 
         if (kind === "data_error") {
-          y2kToast.error(result.errorMessage ?? "Pagamento recusado. Verifique os dados do cartão.");
+          y2kToast.error(result.errorMessage ?? i18n.t("checkout:errors.paymentDeclined"));
           setPendingOrderId(result.orderId);
           setCardRetryCount(result.attempts);
           setIsSubmitting(false);
           return;
         }
 
-        y2kToast.error(result.error ?? "Pagamento não aprovado. Tente outro cartão.");
+        y2kToast.error(result.error ?? i18n.t("checkout:errors.paymentNotApproved"));
         setIsSubmitting(false);
         return;
       }
 
       if (paymentMethod === PaymentMethod.PIX) {
+        onComplete();
+        clearDraft();
+        clearCart();
         setPhase({
-          status: "pix",
-          orderNumber: result.orderNumber,
-          orderId: result.orderId ?? "",
-          qrCodeBase64: result.payment?.qrCodeBase64 ?? "",
-          pixCopyPaste: result.payment?.pixCopyPaste ?? "",
+          status: "pix", orderNumber: result.orderNumber, orderId: result.orderId ?? "",
+          qrCodeBase64: result.payment?.qrCodeBase64 ?? "", pixCopyPaste: result.payment?.pixCopyPaste ?? "",
           totalBRL: formatPrice(total),
         });
         return;
       }
 
       if (paymentMethod === PaymentMethod.Boleto) {
+        onComplete();
+        clearDraft();
+        clearCart();
         setPhase({
-          status: "boleto",
-          orderNumber: result.orderNumber,
-          orderId: result.orderId ?? "",
-          boletoUrl: result.payment?.boletoUrl ?? "",
-          barcode: result.payment?.barcode ?? "",
+          status: "boleto", orderNumber: result.orderNumber, orderId: result.orderId ?? "",
+          boletoUrl: result.payment?.boletoUrl ?? "", barcode: result.payment?.barcode ?? "",
           totalBRL: formatPrice(total),
         });
         return;
       }
     } catch {
-      y2kToast.error("Não foi possível finalizar o pedido. Tente novamente.");
+      y2kToast.error(i18n.t("checkout:errors.submitFailed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -198,7 +181,7 @@ export function useCheckoutSubmission({ total, isFreeShippingCoupon, clearDraft,
 
   const submitCheckout = handleSubmit(
     onSubmit,
-    () => y2kToast.error("Por favor, preencha todos os campos obrigatórios."),
+    () => y2kToast.error(i18n.t("checkout:errors.requiredFields")),
   );
 
   return {

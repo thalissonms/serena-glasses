@@ -6,7 +6,6 @@ import { formatPrice, formatInstallment } from "@features/products/utils/formatP
 import { useCartStore } from "@features/cart/store/cart.store";
 import CouponInput from "./CouponInput";
 import { SmartLink } from "@shared/components/SmartLink";
-import Link from "next/link";
 
 const OrderSummarySidebar = ({
   isFinished = false,
@@ -15,14 +14,16 @@ const OrderSummarySidebar = ({
   isFinished?: boolean;
   isSubmitting?: boolean;
 }) => {
-  const { t } = useTranslation("checkout");
+  const { t } = useTranslation(["checkout", "general"]);
   const items = useCartStore((state) => state.items);
   const appliedCoupon = useCartStore((state) => state.appliedCoupon);
   const selectedShipping = useCartStore((state) => state.selectedShipping);
 
   const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const discount = appliedCoupon?.discount_applied_cents ?? 0;
-  const isFreeShippingCoupon = appliedCoupon?.discount_type === "free_shipping";
+  const isFreeShippingCoupon = Boolean(
+    appliedCoupon?.free_shipping || appliedCoupon?.discount_type === "free_shipping",
+  );
   const shippingPrice = isFreeShippingCoupon
     ? 0
     : (selectedShipping?.price ?? 0);
@@ -96,7 +97,7 @@ const OrderSummarySidebar = ({
             {!selectedShipping && !isFreeShippingCoupon ? (
               <span className="text-gray-400 dark:text-gray-500 text-xs font-normal">
                 {isFinished
-                  ? "Calcular no endereço"
+                  ? t("shipping.calculateAtAddress")
                   : "-"}
               </span>
             ) : shippingPrice === 0 ? (
@@ -116,7 +117,7 @@ const OrderSummarySidebar = ({
                     </span>
                   )}
                 <span className="font-semibold text-green-600 dark:text-green-400">
-                  {t("sidebar.shippingFree")}
+                  {t("general:status.free")}
                 </span>
               </span>
             ) : (
@@ -142,7 +143,7 @@ const OrderSummarySidebar = ({
               </div>
               {label && (
                 <p className="font-inter text-[11px] text-gray-400 dark:text-gray-500 text-right mb-5">
-                  ou {label} sem juros
+                  {t("sidebar.orInstallments", { label })}
                 </p>
               )}
             </>
@@ -161,7 +162,7 @@ const OrderSummarySidebar = ({
             ) : (
               <Lock size={14} />
             )}
-            {isSubmitting ? "Processando..." : t("sidebar.confirmOrder")}
+            {isSubmitting ? t("general:status.processing") : t("actions.confirmOrder")}
           </button>
         ) : (
           <div className="flex flex-col gap-5">
@@ -181,7 +182,7 @@ const OrderSummarySidebar = ({
               href="/"
               className="text-center text-xs font-poppins font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 hover:text-brand-pink transition-colors"
             >
-              {t("sidebar.continueShopping")}
+              ← {t("general:actions.continueShopping")}
             </SmartLink>
           </div>
         )}

@@ -1,3 +1,6 @@
+/**
+ * Endpoint `GET /api/search/facets` — retorna subcategorias, formatos e cores apenas de produtos ativos.
+ */
 import { NextResponse } from "next/server";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 
@@ -5,7 +8,11 @@ export async function GET() {
   const supabase = getSupabaseServer();
 
   const [subcatsRes, shapesRes, colorsRes] = await Promise.all([
-    supabase.from("subcategories").select("slug, name_pt, name_en, name_es"),
+    supabase
+      .from("subcategories")
+      .select("slug, name_pt, name_en, name_es")
+      .eq("active", true)
+      .order("display_order", { ascending: true }),
     supabase
       .from("products")
       .select("frame_shape")
@@ -13,7 +20,8 @@ export async function GET() {
       .not("frame_shape", "is", null),
     supabase
       .from("product_variants")
-      .select("color_name, color_hex")
+      .select("color_name, color_hex, products!inner(active)")
+      .eq("products.active", true)
       .not("color_name", "is", null),
   ]);
 
@@ -22,7 +30,7 @@ export async function GET() {
       (shapesRes.data ?? []).map((r) => [
         r.frame_shape,
         { slug: r.frame_shape as string, label_pt: r.frame_shape as string },
-      ])
+      ]),
     ).values(),
   ];
 
@@ -31,7 +39,7 @@ export async function GET() {
       (colorsRes.data ?? []).map((r) => [
         r.color_name,
         { name: r.color_name as string, hex: r.color_hex as string },
-      ])
+      ]),
     ).values(),
   ];
 
@@ -44,6 +52,6 @@ export async function GET() {
 
   return NextResponse.json(
     { subcategories, shapes, colors },
-    { headers: { "Cache-Control": "s-maxage=300, stale-while-revalidate=60" } }
+    { headers: { "Cache-Control": "s-maxage=300, stale-while-revalidate=60" } },
   );
 }

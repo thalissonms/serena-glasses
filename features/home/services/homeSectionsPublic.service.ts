@@ -1,37 +1,25 @@
-import { getSupabaseServer } from "@shared/lib/supabase/server";
-import { Product } from "@features/products/types/product.types";
+/**
+ * Serviço público de consulta de seções ativas da home e resolução de produtos sem consultas redundantes.
+ */
 import {
+  isHomeSectionType,
+  type DbHomeSection,
+  type PublicHomeSection,
+} from "@features/home/types/homeSection.types";
+import {
+  getAllProducts,
+  getFeaturedProducts,
   getNewProducts,
   getPromotionProducts,
-  getFeaturedProducts,
-  getAllProducts,
+  getSaleProducts,
 } from "@features/products/services/productService";
+import type { Product } from "@features/products/types/product.types";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
-export type PublicHomeSection = {
-  id: string;
-  title_pt: string;
-  title_en?: string;
-  title_es?: string;
-  type: "manual" | "subcategory" | "category" | "is_new" | "is_sale" | "is_outlet" | "featured";
-  is_special_component: boolean;
-  products: Product[];
-};
-
-export type DbHomeSection = {
-  id: string;
-  title_pt: string;
-  title_en: string | null;
-  title_es: string | null;
-  type: "manual" | "subcategory" | "category" | "is_new" | "is_sale" | "is_outlet" | "featured";
-  is_special_component: boolean;
-  category_id: string | null;
-  subcategory_id: string | null;
-};
+export type { DbHomeSection, PublicHomeSection };
 
 export async function getPublicHomeSections(): Promise<PublicHomeSection[]> {
   const supabase = getSupabaseServer();
-
-  // 1. Fetch active sections
   const { data: sections, error } = await supabase
     .from("home_sections")
     .select("*")
@@ -43,63 +31,68 @@ export async function getPublicHomeSections(): Promise<PublicHomeSection[]> {
     return [];
   }
 
-  // 2. Resolve products for each section
-  const resolvedSections = await Promise.all(
-    sections.map(async (section: DbHomeSection) => {
-      let products: Product[] = [];
+  let allProductsPromise: Promise<Product[]> | null = null;
+  const loadAllProductsOnce = () => {
+    allProductsPromise ??= getAllProducts();
+    return allProductsPromise;
+  };
 
+  const validSections: DbHomeSection[] = sections
+    .filter((s) => isHomeSectionType(s.type))
+    .map((s) => ({
+      id: s.id,
+      title_pt: s.title_pt,
+      type: s.type as DbHomeSection["type"],
+      is_special_component: s.is_special_component,
+      category_id: s.category_id,
+      subcategory_id: s.subcategory_id,
+      display_order: s.display_order,
+      active: s.active,
+    }));
+
+  return Promise.all(
+    validSections.map(async (section) => {
+      let products: Product[] = [];
       try {
         switch (section.type) {
-          case "manual":
-            // Fetch manual products
-            const { data: manualLinks, error: manualErr } = await supabase
-              .from("home_section_products")
-              .select("product_id")
-              .eq("section_id", section.id)
-              .order("position", { ascending: true });
-
-            if (manualErr) {
-              console.error("Error fetching manual links for section", section.id, manualErr);
-            }
-
+          case "manual": {
+            const [{ data: manualLinks, error: manualErr }, allProducts] = await Promise.all([
+              supabase
+                .from("home_section_products")
+                .select("product_id")
+                .eq("section_id", section.id)
+                .order("position", { ascending: true }),
+              loadAllProductsOnce(),
+            ]);
+            if (manualErr) console.error("Error fetching manual links for section", section.id, manualErr);
             if (manualLinks && manualLinks.length > 0) {
-              const productIds = manualLinks.map((l: { product_id: string }) => l.product_id);
-              // We need a way to fetch multiple products by IDs.
-              // For now, we fetch all and filter, or we can use Supabase directly,
-              // but we want the enriched products with stock.
-              // We can fetch all active products and filter by IDs to preserve order.
-              const allProducts = await getAllProducts();
-              products = productIds
-                .map((id: string) => allProducts.find((p) => p.id === id))
-                .filter(Boolean) as Product[];
+              const byId = new Map(allProducts.map((p) => [p.id, p]));
+              products = manualLinks.map((l: { product_id: string }) => byId.get(l.product_id)).filter(Boolean) as Product[];
             }
             break;
+          }
           case "is_new":
             products = await getNewProducts();
             break;
           case "is_outlet":
-            products = await getPromotionProducts(); // is_outlet in the current service
+            products = await getPromotionProducts();
             break;
           case "is_sale":
-            // To do: fetch sale products, for now fallback to promotion
-            products = await getPromotionProducts();
+            products = await getSaleProducts();
             break;
           case "featured":
             products = await getFeaturedProducts();
             break;
           case "category":
-            // We need a function to get by category, fallback to search/all
             if (section.category_id) {
-              const allProducts = await getAllProducts();
+              const allProducts = await loadAllProductsOnce();
               products = allProducts.filter((p) => p.category?.id === section.category_id);
             }
             break;
           case "subcategory":
             if (section.subcategory_id) {
-              const allProducts = await getAllProducts();
-              products = allProducts.filter((p) =>
-                p.subcategories?.some(sub => sub.id === section.subcategory_id)
-              );
+              const allProducts = await loadAllProductsOnce();
+              products = allProducts.filter((p) => p.subcategories?.some((sub) => sub.id === section.subcategory_id));
             }
             break;
         }
@@ -110,14 +103,10 @@ export async function getPublicHomeSections(): Promise<PublicHomeSection[]> {
       return {
         id: section.id,
         title_pt: section.title_pt,
-        title_en: section.title_en,
-        title_es: section.title_es,
         type: section.type,
         is_special_component: section.is_special_component,
         products,
-      } as PublicHomeSection;
-    })
+      };
+    }),
   );
-
-  return resolvedSections;
 }

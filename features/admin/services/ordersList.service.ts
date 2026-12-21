@@ -1,5 +1,8 @@
-﻿import { getSupabaseServer } from "@shared/lib/supabase/server";
-import type { OrderInterface } from "../types/order/orders.interface";
+﻿/**
+ * Service: getOrdersList — lista paginada e filtrada de pedidos para `/admin/orders`.
+ */
+import type { OrderInterface } from "@features/admin/types/order/orders.types";
+import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 export interface OrderFilters {
   q?: string;
@@ -35,8 +38,12 @@ export async function getOrdersList(filters: OrderFilters = {}): Promise<OrdersL
   if (from) query = query.gte("created_at", `${from}T00:00:00`);
   if (to) query = query.lte("created_at", `${to}T23:59:59`);
   if (q) {
-    // VÃ­rgulas e parÃªnteses quebram o parser de .or() â€" sanitiza
-    const safeQ = q.replace(/[,()]/g, "");
+    const safeQ = q
+      .trim()
+      .slice(0, 100)
+      .replace(/[%_\\]/g, "\\$&")
+      .replace(/[,()*."']/g, "")
+      .trim();
     if (safeQ) {
       query = query.or(
         `order_number.ilike.%${safeQ}%,full_name.ilike.%${safeQ}%,email.ilike.%${safeQ}%`,

@@ -1,94 +1,88 @@
+/**
+ * Proxy: proxy — ponto único de interceptação HTTP no Next.js 16.
+ *
+ * Injeta nonce/CSP, aplica rate limits Upstash, protege rotas `/admin` e `/api/admin` e aplica modo manutenção.
+ *
+ * Usado em: Next.js runtime global (substitui middleware.ts).
+ */
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { checkoutLimiter, couponLimiter, trackLimiter, shippingQuoteLimiter, searchLimiter, reviewSubmitLimiter } from "@shared/lib/ratelimit";
 import type { Ratelimit } from "@upstash/ratelimit";
+import { isAdminEmail } from "@shared/lib/auth/admin";
+import { isMaintenanceEnabled } from "@shared/lib/maintenance";
+import {
+  checkoutLimiter,
+  couponLimiter,
+  orderStatusLimiter,
+  reviewSubmitLimiter,
+  searchLimiter,
+  shippingQuoteLimiter,
+  trackLimiter,
+  wishlistLimiter,
+} from "@shared/lib/ratelimit";
+import { buildCspHeader } from "@shared/lib/security/csp";
+import type { Database } from "@shared/lib/supabase/database.types";
 
-const PUBLIC_ADMIN_PATHS = new Set(["/admin/login", "/admin/login"]);
-
+const PUBLIC_ADMIN_PATHS = new Set(["/admin/login"]);
 const STATIC_EXT = /\.(ico|png|jpg|jpeg|gif|webp|svg|css|js|woff2?|ttf|eot|map)$/i;
-
 const isProd = process.env.NODE_ENV === "production";
 
 function getIp(req: NextRequest): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anonymous";
+  return (
+    req.headers.get("x-real-ip")?.trim() ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    "anonymous"
+  );
 }
 
 function tooManyRequests(reset: number): NextResponse {
-  const retryAfter = Math.ceil((reset - Date.now()) / 1000);
+  const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
   return NextResponse.json(
     { error: "Too many requests. Try again later." },
     { status: 429, headers: { "Retry-After": String(retryAfter) } },
   );
 }
 
-function getAdminEmails(): string[] {
-  return (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+function getLimiterForRequest(pathname: string, verb: string): Ratelimit | null {
+  if (pathname === "/api/checkout" && verb === "POST") return checkoutLimiter;
+  if (pathname === "/api/checkout/coupon/validate" && verb === "POST") return couponLimiter;
+  if (pathname === "/api/checkout/shipping/quote" && verb === "POST") return shippingQuoteLimiter;
+  if (pathname === "/order/track") return trackLimiter;
+  if ((pathname === "/api/search" || pathname === "/api/search/facets") && verb === "GET") return searchLimiter;
+  if (pathname === "/api/review/submit" && verb === "POST") return reviewSubmitLimiter;
+  if (pathname === "/api/wishlist") return wishlistLimiter;
+  if (/^\/api\/orders\/[^/]+\/status$/.test(pathname) && verb === "GET") return orderStatusLimiter;
+  return null;
 }
 
-function buildCsp(nonce: string): string {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+async function hasAdminSession(request: NextRequest, response?: NextResponse): Promise<boolean> {
+  const hasSbCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-"));
+  if (!hasSbCookie) return false;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return false;
 
-  if (!isProd) {
-    return [
-      "default-src 'self'",
-      "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://sdk.mercadopago.com https://http2.mlstatic.com https://connect.facebook.net https://www.googletagmanager.com https://analytics.tiktok.com",
-      "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' data: blob: https://images.unsplash.com https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com ${supabaseUrl}`,
-      `connect-src 'self' ws: wss: https://api.mercadopago.com https://*.mercadopago.com https://http2.mlstatic.com https://*.mercadolibre.com https://api.mercadolibre.com ${supabaseUrl} https://viacep.com.br`,
-      `media-src 'self' ${supabaseUrl}`,
-      "frame-src 'self' https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com",
-      "font-src 'self' data:",
-      "object-src 'none'",
-      "base-uri 'self'",
-    ].join("; ");
-  }
-
-  return [
-    "default-src 'self'",
-    // 'unsafe-inline' ignored by browsers that support strict-dynamic (modern); fallback for legacy
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' https://sdk.mercadopago.com https://http2.mlstatic.com https://connect.facebook.net https://www.googletagmanager.com https://analytics.tiktok.com`,
-    "style-src 'self' 'unsafe-inline' https://sdk.mercadopago.com https://http2.mlstatic.com",
-    `img-src 'self' data: blob: https://images.unsplash.com https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com ${supabaseUrl} https://www.facebook.com https://www.google-analytics.com`,
-    "font-src 'self' data: https://http2.mlstatic.com",
-    `connect-src 'self' https://api.mercadopago.com https://*.mercadopago.com https://http2.mlstatic.com https://*.mercadolibre.com https://api.mercadolibre.com ${supabaseUrl} https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://viacep.com.br`,
-    `media-src 'self' ${supabaseUrl}`,
-    "frame-src 'self' https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'self'",
-    "upgrade-insecure-requests",
-  ].join("; ");
-}
-
-async function isMaintenanceEnabled(): Promise<boolean> {
-  try {
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) return false;
-
-    const res = await fetch(
-      `${url}/rest/v1/site_settings?key=eq.maintenance&select=value`,
-      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
-    );
-    if (!res.ok) return false;
-    const data = await res.json() as Array<{ value: { enabled?: boolean } }>;
-    return !!data[0]?.value?.enabled;
-  } catch {
-    return false;
-  }
+  const supabase = createServerClient<Database>(url, anonKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (cookiesToSet) => {
+        if (!response) return;
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  const { data: { user } } = await supabase.auth.getUser();
+  return isAdminEmail(user?.email);
 }
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const verb = request.method;
 
-  // Video upload: body pode ter até 50 MB. Passagem direta sem modificar headers
-  // para evitar buffering do stream pelo middleware. Auth via withAdmin na rota.
-  if (/^\/api\/admin\/products\/[^/]+\/video$/.test(pathname) && verb === "POST") {
+  if (
+    verb === "POST" &&
+    (/^\/api\/admin\/products\/[^/]+\/video$/.test(pathname) || pathname === "/api/admin/home-stories/upload")
+  ) {
     return NextResponse.next();
   }
 
@@ -97,103 +91,55 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("x-pathname", pathname);
   requestHeaders.set("x-nonce", nonce);
 
-  // Rate limiting
-  let limiter: Ratelimit | null = null;
-  if (pathname === "/api/checkout" && verb === "POST") limiter = checkoutLimiter;
-  else if (pathname === "/api/checkout/coupon/validate" && verb === "POST") limiter = couponLimiter;
-  else if (pathname === "/api/checkout/shipping/quote" && verb === "POST") limiter = shippingQuoteLimiter;
-  else if (pathname === "/order/track") limiter = trackLimiter;
-  else if ((pathname === "/api/search" || pathname === "/api/search/facets") && verb === "GET") limiter = searchLimiter;
-  else if (pathname === "/api/review/submit" && verb === "POST") limiter = reviewSubmitLimiter;
-
+  const limiter = getLimiterForRequest(pathname, verb);
   if (limiter) {
-    const ip = getIp(request);
     try {
-      const { success, reset } = await limiter.limit(ip);
+      const { success, reset } = await limiter.limit(getIp(request));
       if (!success) return tooManyRequests(reset);
     } catch {
       console.error("[ratelimit] Redis error, failing open");
     }
   }
 
-  const csp = buildCsp(nonce);
-  function withCsp(res: NextResponse): NextResponse {
+  const csp = buildCspHeader(nonce, isProd);
+  const withCsp = (res: NextResponse) => {
     res.headers.set("Content-Security-Policy", csp);
     return res;
-  }
+  };
 
   const isAdminPath = pathname.startsWith("/admin");
   const isAdminApi = pathname.startsWith("/api/admin");
 
-  // Admin auth guard
   if (isAdminPath || isAdminApi) {
-    if (PUBLIC_ADMIN_PATHS.has(pathname))
-      return withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
-
-    const response = NextResponse.next({
-      request: { headers: requestHeaders },
-    });
-
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              response.cookies.set(name, value, options),
-            );
-          },
-        },
-      },
-    );
-
-    const { data: { user } } = await supabase.auth.getUser();
-    const adminEmails = getAdminEmails();
-    const isAuthorized = !!user?.email && adminEmails.includes(user.email.toLowerCase());
-
-    if (!isAuthorized) {
-      if (isAdminApi) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (PUBLIC_ADMIN_PATHS.has(pathname)) {
+      const response = NextResponse.next({ request: { headers: requestHeaders } });
+      if (await hasAdminSession(request, response)) {
+        const adminUrl = request.nextUrl.clone();
+        adminUrl.pathname = "/admin";
+        adminUrl.search = "";
+        return NextResponse.redirect(adminUrl);
       }
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = pathname.startsWith("/admin")
-        ? "/admin/login"
-        : "/admin/login";
-      return NextResponse.redirect(loginUrl);
+      return withCsp(response);
     }
-
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    if (!(await hasAdminSession(request, response))) {
+      if (isAdminApi) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/admin/login";
+      const sbCookies = request.cookies.getAll().filter((c) => c.name.startsWith("sb-"));
+      if (sbCookies.length > 0) loginUrl.searchParams.set("error", "unauthorized");
+      const redirectRes = NextResponse.redirect(loginUrl);
+      sbCookies.forEach((c) => redirectRes.cookies.delete(c.name));
+      return redirectRes;
+    }
     return withCsp(response);
   }
 
-  // Maintenance mode — only for public page routes (not API, not static assets)
-  const isPublicPage =
-    !pathname.startsWith("/api/") &&
-    pathname !== "/manutencao" &&
-    !STATIC_EXT.test(pathname);
-
-  if (isPublicPage) {
-    const maintenance = await isMaintenanceEnabled();
-    if (maintenance) {
-      const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-          cookies: {
-            getAll() { return request.cookies.getAll(); },
-            setAll() {},
-          },
-        },
-      );
-      const { data: { user } } = await supabase.auth.getUser();
-      const isAdmin = !!user?.email && getAdminEmails().includes(user.email.toLowerCase());
-      if (!isAdmin) {
-        return withCsp(NextResponse.rewrite(new URL("/manutencao", request.url)));
-      }
-    }
+  const isPublicPage = !pathname.startsWith("/api/") && pathname !== "/manutencao" && !STATIC_EXT.test(pathname);
+  if (isPublicPage && (await isMaintenanceEnabled()) && !(await hasAdminSession(request))) {
+    return withCsp(
+      NextResponse.rewrite(new URL("/manutencao", request.url), { request: { headers: requestHeaders } }),
+    );
   }
 
   return withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
@@ -201,15 +147,12 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Admin and rate-limited API routes
-    "/admin/:path*",
     "/admin/:path*",
     "/api/admin/:path*",
     "/api/checkout",
     "/api/checkout/coupon/validate",
     "/api/checkout/shipping/quote",
     "/order/track",
-    // Public pages — for maintenance mode (excludes Next.js internals and static files)
     "/((?!_next/static|_next/image|favicon\\.ico).*)",
   ],
 };

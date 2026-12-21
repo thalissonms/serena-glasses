@@ -1,4 +1,8 @@
 {
+  "actions": {
+    "confirmOrder": "Confirmar pedido",
+    "continue": "Continuar"
+  },
   "cart": {
     "title": "Carrinho",
     "emptyTitle": "Seu carrinho está vazio",
@@ -8,40 +12,46 @@
     "increaseQty": "Aumentar quantidade",
     "decreaseQty": "Diminuir quantidade",
     "total": "Total",
-    "checkout": "Finalizar pedido",
-    "back": "Voltar"
+    "checkout": "Finalizar pedido"
   },
-  "checkout":{
-    "title":"Checkout"
+  "checkout": {
+    "title": "Checkout"
   },
   "header": {
     "myCart": "Meu carrinho",
-    "item": "item",
-    "itemsPlural": "itens",
+    "item_one": "item",
+    "item_other": "itens",
     "empty": "Vazio",
     "finishing": "Finalizar pedido"
   },
-  "breadcrumb": {
-    "cart": "Carrinho",
-    "checkout": "Checkout"
-  },
   "sidebar": {
     "title": "Seu pedido",
+    "items": "Itens",
     "subtotal": "Subtotal",
     "discount": "Desconto",
-    "coupon": {
-      "placeholder": "Código do cupom",
-      "apply": "Aplicar",
-      "remove": "Remover",
-      "applied": "Cupom aplicado"
-    },
     "shipping": "Frete",
-    "shippingFree": "Grátis",
     "total": "Total",
-    "confirmOrder": "Confirmar pedido",
+    "orInstallments": "ou {{label}} sem juros",
     "finishOrder": "Finalizar pedido",
-    "continueShopping": "← Continuar comprando",
     "securePayment": "Pagamento 100% seguro"
+  },
+  "coupon": {
+    "title": "Cupom",
+    "placeholder": "Código do cupom",
+    "optionalHint": "Cupom é opcional. Você pode continuar sem aplicar.",
+    "appliedToast": "Cupom {{code}} aplicado!",
+    "invalidError": "Cupom inválido",
+    "validateError": "Erro ao validar cupom",
+    "freeShippingLabel": "Frete grátis",
+    "removeAriaLabel": "Remover cupom"
+  },
+  "shipping": {
+    "calculating": "Calculando opções de frete...",
+    "calculateAtAddress": "Calcular no endereço",
+    "optionsTitle": "Opções de envio",
+    "quoteError": "Erro ao calcular frete. Tente novamente.",
+    "deliveryDays_one": "1 dia útil",
+    "deliveryDays_other": "{{count}} dias úteis"
   },
   "identification": {
     "title": "Identificação",
@@ -54,6 +64,7 @@
   },
   "address": {
     "title": "Endereço de entrega",
+    "mobileSubtitle": "Diga onde você deseja que entreguemos seus produtos",
     "cep": "CEP",
     "street": "Rua / Logradouro",
     "streetPlaceholder": "Ex: Rua das Flores",
@@ -69,7 +80,11 @@
     "statePlaceholder": "Selecione",
     "searchCep": "Buscar CEP",
     "searching": "Buscando...",
-    "fillRequired": "Preencha todos os campos do endereço antes de continuar."
+    "fillRequired": "Preencha todos os campos do endereço antes de continuar.",
+    "cepNotFound": "CEP não encontrado. Preencha o endereço manualmente.",
+    "cepFetchFailed": "Não foi possível buscar o CEP. Preencha o endereço manualmente.",
+    "unknownCep": "Não sei meu CEP",
+    "postalPrefix": "CEP"
   },
   "payment": {
     "title": "Pagamento",
@@ -90,8 +105,28 @@
     "boletoLeadIn": "O boleto será gerado após a confirmação e terá vencimento em",
     "boletoDueDays": "3 dias úteis",
     "boletoTrail": "O pedido é separado após a confirmação do pagamento.",
-    "boletoNote": "O prazo de entrega começa a contar somente após a confirmação do pagamento.",
-    "confirmOrder": "Confirmar pedido"
+    "boletoNote": "O prazo de entrega começa a contar somente após a confirmação do pagamento."
+  },
+  "review": {
+    "title": "Revisar pedido"
+  },
+  "pixScreen": {
+    "title": "Pague via PIX",
+    "orderPrefix": "Pedido",
+    "qrAlt": "QR Code PIX",
+    "copyPasteLabel": "Pix Copia e Cola",
+    "expiryLeadIn": "O código PIX expira em",
+    "expiryHighlight": "30 minutos",
+    "expiryTrail": "Após o pagamento, você será redirecionado automaticamente."
+  },
+  "boletoScreen": {
+    "title": "Boleto Bancário",
+    "orderPrefix": "Pedido",
+    "openPdf": "Abrir Boleto (PDF)",
+    "barcodeLabel": "Linha Digitável",
+    "dueLeadIn": "O boleto vence em",
+    "dueHighlight": "3 dias úteis",
+    "dueTrail": "Após o pagamento, a confirmação pode levar até 3 dias úteis."
   },
   "validation": {
     "fullNameMin": "Nome obrigatório",
@@ -109,12 +144,25 @@
     "cardExpiryInvalid": "Validade inválida (MM/AA)",
     "cardCvvInvalid": "CVV inválido"
   },
+  "errors": {
+    "selectShipping": "Selecione uma opção de frete antes de continuar.",
+    "paymentNotLoaded": "Serviço de pagamento não carregado. Recarregue a página.",
+    "invalidCardData": "Dados do cartão inválidos. Verifique e tente novamente.",
+    "processFailed": "Erro ao processar pedido. Tente novamente.",
+    "orderCancelled": "Pedido cancelado após múltiplas falhas de pagamento. Você pode criar um novo pedido com outro cartão.",
+    "paymentDeclined": "Pagamento recusado. Verifique os dados do cartão.",
+    "paymentNotApproved": "Pagamento não aprovado. Tente outro cartão.",
+    "submitFailed": "Não foi possível finalizar o pedido. Tente novamente.",
+    "requiredFields": "Por favor, preencha todos os campos obrigatórios.",
+    "paymentUnavailable": "Serviço de pagamento não disponível. Recarregue a página.",
+    "cardBrandUnknown": "Bandeira do cartão não reconhecida.",
+    "cardTokenFailed": "Não foi possível tokenizar o cartão."
+  },
   "success": {
     "title": "Pedido Confirmado!",
     "subtitle": "Obrigada pela sua compra",
     "orderLabel": "Número do pedido",
     "message": "Você receberá um e-mail com os detalhes do seu pedido em breve.",
-    "continueShopping": "Continuar comprando",
     "trackOrder": "Acompanhar pedido"
   }
 }

@@ -4,6 +4,7 @@ import { m, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 interface PopupButton {
   label: string;
@@ -34,6 +35,7 @@ export function CapturePopup({
   closeOnOverlay = true,
   showCloseButton = true,
 }: CapturePopupProps) {
+  const { t } = useTranslation("general");
   const [target, setTarget] = useState<HTMLElement | null>(null);
   useEffect(() => setTarget(document.body), []);
 
@@ -79,7 +81,7 @@ export function CapturePopup({
               {showCloseButton && (
                 <button
                   onClick={onClose}
-                  aria-label="Fechar"
+                  aria-label={t("actions.close")}
                   className="absolute top-2 right-2 p-1 hover:text-brand-pink"
                 >
                   <X size={20} />

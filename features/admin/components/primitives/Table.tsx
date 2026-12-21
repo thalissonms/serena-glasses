@@ -59,7 +59,7 @@ export function Table<T>({
                 )}
               >
                 <span className={clsx("inline-flex items-center gap-1", col.align === "center" && "justify-center", col.align === "right" && "justify-end")}>
-                  // {col.label}
+                  {`// ${col.label}`}
                   {col.sortable &&
                     (sort?.key === col.key ? (
                       sort.direction === "asc" ? (

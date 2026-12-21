@@ -1,6 +1,7 @@
 "use client";
 import clsx from "clsx";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { InputError, InputLabel, applyMask, inputCls } from "./_shared";
 
 interface Country {
@@ -45,6 +46,7 @@ export function PhoneInput({
   defaultCountryCode = "+55",
   className,
 }: PhoneInputProps) {
+  const { t } = useTranslation("general");
   const [country, setCountry] = useState<Country>(
     COUNTRIES.find((c) => c.code === defaultCountryCode) ?? COUNTRIES[0],
   );
@@ -69,7 +71,7 @@ export function PhoneInput({
           value={country.code}
           onChange={(e) => handleCountryChange(e.target.value)}
           disabled={disabled}
-          aria-label="Código do país"
+          aria-label={t("phone.countryCodeAria")}
           className={clsx(
             "border-2 border-black px-2 py-2.5 font-inter text-sm bg-white",
             "focus:outline-none focus:border-brand-pink transition-colors",
