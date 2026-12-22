@@ -9,6 +9,7 @@
     "added": "✓ Added!",
     "buyNow": "Buy Now",
     "buyNowAria": "Buy {{name}} now",
+    "mediaVideoAria": "Video of {{name}}",
     "installments": "Up to 6x interest-free",
     "delivery": {
       "sectionTitle": "Shipping & Guarantees",
@@ -55,6 +56,7 @@
     "actionLike": "Favorite",
     "actionComment": "View reviews of",
     "actionShare": "Share",
+    "actionExpand": "Open product page",
     "reviewsTitle": "Reviews",
     "reviewsClose": "Close reviews"
   },
@@ -103,7 +105,13 @@
       "totalWidth": "Total width"
     },
     "lookbook": {
-      "title": "Lookbook"
+      "title": "Lookbook",
+      "items": {
+        "urban": "Look 01 — Urban",
+        "beach": "Look 02 — Beach",
+        "night": "Look 03 — Night",
+        "studio": "Look 04 — Studio"
+      }
     },
     "reviews": {
       "title": "Reviews",

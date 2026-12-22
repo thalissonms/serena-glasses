@@ -72,10 +72,10 @@ export function SearchMobileBody({
       {!isFetching && hasResults && (
         <>
           <div
-            className="relative z-10 px-4 py-2 bg-brand-pink/10 dark:bg-brand-pink/5 border-b border-brand-pink/20"
+            className="relative z-10 border-b border-brand-pink/30 bg-brand-pink/10 px-4 py-2 dark:border-brand-pink/25 dark:bg-brand-pink/15"
             aria-live="polite"
           >
-            <p className="font-poppins text-[10px] uppercase tracking-widest text-brand-pink/70 dark:text-brand-pink/50">
+            <p className="font-mono text-[11px] font-bold tracking-widest text-brand-black/80 uppercase dark:text-brand-pink-light">
               {t("results.listHeader", { count: results.length })}
             </p>
           </div>

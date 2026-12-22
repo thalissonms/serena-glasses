@@ -43,12 +43,19 @@ export async function GET() {
     ).values(),
   ];
 
-  const subcategories = (subcatsRes.data ?? []).map((r) => ({
-    slug: r.slug as string,
-    label_pt: r.name_pt as string,
-    label_en: (r.name_en as string | null) ?? undefined,
-    label_es: (r.name_es as string | null) ?? undefined,
-  }));
+  const subcategories = [
+    ...new Map(
+      (subcatsRes.data ?? []).map((r) => [
+        r.slug as string,
+        {
+          slug: r.slug as string,
+          label_pt: r.name_pt as string,
+          label_en: (r.name_en as string | null) ?? undefined,
+          label_es: (r.name_es as string | null) ?? undefined,
+        },
+      ]),
+    ).values(),
+  ];
 
   return NextResponse.json(
     { subcategories, shapes, colors },

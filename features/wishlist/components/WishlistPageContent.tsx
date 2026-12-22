@@ -10,8 +10,6 @@
 import { Heart, HeartCrack } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ProductCardY2K from "@features/products/components/ProductCardY2K";
-import ProductModal from "@features/products/components/modal/ProductModal";
-import { useProductModal } from "@features/products/store/productModal.store";
 import { useWishlistProducts } from "@features/wishlist/hooks/useWishlist";
 import PageTitle from "@shared/components/ui/PageTitle";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
@@ -20,17 +18,14 @@ import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/compone
 export default function WishlistPageContent() {
   const { t } = useTranslation(["wishlist", "general", "checkout"]);
   const { data: items = [], isLoading } = useWishlistProducts();
-  const { selectedProduct, isOpen } = useProductModal();
-  const validItems = items.filter((item) => item.product !== null);
+  const validItems = items.filter(
+    (item): item is typeof item & { product: NonNullable<typeof item.product> } =>
+      item.product !== null,
+  );
 
   return (
     <div
-      className="min-h-screen w-full bg-brand-light-surface-0 px-4 py-12 pb-20 text-brand-black transition-colors sm:px-8 lg:px-20 dark:bg-brand-dark-surface-0 dark:text-brand-white"
-      style={{
-        backgroundImage: "url('/backgrounds/bg-grid.svg')",
-        backgroundPosition: "center",
-        backgroundSize: "cover",
-      }}
+      className="bg-grid min-h-screen w-full bg-brand-light-surface-0 px-4 py-12 pb-20 text-brand-black transition-colors sm:px-8 lg:px-20 dark:bg-brand-dark-surface-0 dark:text-brand-white"
       role="region"
       aria-label={t("ariaLabel")}
     >
@@ -81,13 +76,11 @@ export default function WishlistPageContent() {
           >
             {validItems.map((item, i) => (
               <li key={item.id} className="group h-full">
-                <ProductCardY2K product={item.product!} index={i} />
+                <ProductCardY2K product={item.product} index={i} />
               </li>
             ))}
           </ul>
         )}
-
-        {isOpen && selectedProduct && <ProductModal />}
       </div>
     </div>
   );

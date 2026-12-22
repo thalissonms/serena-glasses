@@ -1,28 +1,22 @@
 "use client";
-import { Star } from "lucide-react";
+/**
+ * Component: ProductReviews — seção de avaliações aprovadas do produto no tema Y2K.
+ *
+ * Renderiza média geral no cabeçalho glossy de Y2KPanel e cartões individuais chanfrados
+ * com selo de compra verificada e estado vazio coerente.
+ *
+ * Usado em: ProductDescription.
+ */
+import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import type { ReviewItem } from "@features/reviews/types/review.types";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { StarRow } from "./StarRow";
 
 export type { ReviewItem };
 
 interface ProductReviewsProps {
   reviews: ReviewItem[];
-}
-
-function StarRow({ count }: { count: number }) {
-  return (
-    <div className="flex gap-0.5">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star
-          key={i}
-          size={14}
-          className={
-            i < count ? "text-brand-yellow fill-brand-yellow" : "text-brand-black/20 dark:text-brand-white/20 fill-brand-black/20 dark:fill-brand-white/20"
-          }
-        />
-      ))}
-    </div>
-  );
 }
 
 export default function ProductReviews({ reviews }: ProductReviewsProps) {
@@ -33,66 +27,80 @@ export default function ProductReviews({ reviews }: ProductReviewsProps) {
     : "–";
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-3 h-8 bg-brand-pink" />
-          <h3 className="font-poppins font-black text-2xl uppercase tracking-wide">
+    <Y2KPanel>
+      <Y2KPanelHeader
+        left={
+          <h3 className={Y2K_PANEL_TITLE_CLASS}>
             {t("description.reviews.title")}
           </h3>
-        </div>
-
-        {hasReviews && (
-          <div className="flex items-center gap-3 border-4 border-brand-black dark:border-brand-pink px-5 py-2 shadow-[4px_4px_0_var(--brand-pink)] bg-brand-light-surface-0 dark:bg-brand-dark-surface-1">
-            <span className="font-poppins font-black text-4xl text-brand-pink leading-none">
-              {avgStars}
-            </span>
-            <div className="flex flex-col gap-1">
-              <StarRow count={Math.round(Number(avgStars))} />
-              <span className="text-xs text-brand-black/50 dark:text-brand-white/60 font-bold">
+        }
+        right={
+          hasReviews ? (
+            <div className="flex items-center gap-2 rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 px-2.5 py-1 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:bg-brand-dark-surface-0">
+              <span className="font-mono text-sm font-black text-brand-pink dark:text-brand-yellow">
+                {avgStars}
+              </span>
+              <span className="font-mono text-[10px] font-bold text-brand-black/70 uppercase dark:text-brand-white/75">
                 {t("description.reviews.count", { count: reviews.length })}
               </span>
             </div>
+          ) : undefined
+        }
+      />
+
+      <div className="p-4 md:p-5">
+        {!hasReviews ? (
+          <p className="rounded-md border-2 border-dashed border-brand-pink/35 bg-brand-light-surface-0/60 p-6 text-center font-inter text-sm text-brand-black/65 dark:bg-brand-dark-surface-0/60 dark:text-brand-white/70">
+            {t("description.reviews.empty")}
+          </p>
+        ) : (
+          <div
+            className={clsx(
+              "grid gap-4",
+              reviews.length === 1
+                ? "max-w-xl grid-cols-1"
+                : reviews.length === 2
+                  ? "grid-cols-1 md:grid-cols-2"
+                  : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+            )}
+          >
+            {reviews.map((review, i) => (
+              <Y2KPanel
+                key={`${review.name}-${review.date}-${i}`}
+                size="mobile"
+                className={clsx(
+                  "gap-3 bg-brand-light-surface-0 p-4 dark:bg-brand-dark-surface-0",
+                  i === 0 && "md:col-span-2 lg:col-span-1",
+                )}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-poppins text-sm font-black tracking-wide text-brand-black uppercase dark:text-brand-white">
+                      {review.name}
+                    </p>
+                    <p className="font-inter text-xs text-brand-black/55 dark:text-brand-white/55">
+                      {[review.city, review.date].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  {review.verified && (
+                    <span className="shrink-0 rounded-sm border-2 border-brand-black/75 bg-brand-blue px-2 py-0.5 font-mono text-[10px] font-black tracking-wider text-brand-black uppercase">
+                      {t("description.reviews.verified")}
+                    </span>
+                  )}
+                </div>
+
+                <StarRow count={review.stars} />
+
+                {review.text && (
+                  <p className="border-l-4 border-brand-pink pl-3 font-inter text-sm leading-relaxed text-brand-black/80 dark:text-brand-white/80">
+                    {review.text}
+                  </p>
+                )}
+              </Y2KPanel>
+            ))}
           </div>
         )}
       </div>
-
-      {!hasReviews ? (
-        <p className="text-sm text-brand-black/60 dark:text-brand-white/60 border-2 border-dashed border-brand-pink/30 p-6 text-center">
-          {t("description.reviews.empty")}
-        </p>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {reviews.map((review, i) => (
-          <div
-            key={i}
-            className={`border-4 border-brand-black dark:border-brand-pink shadow-[5px_5px_0_var(--brand-black)] dark:shadow-[5px_5px_0_var(--brand-pink)] p-5 flex flex-col gap-3 ${
-              i === 0 ? "md:col-span-2 lg:col-span-1" : ""
-            } bg-brand-light-surface-0 dark:bg-brand-dark-surface-1`}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="font-black text-sm uppercase tracking-wide">{review.name}</p>
-                <p className="text-xs text-brand-black/40 dark:text-brand-white/50">
-                  {review.city} · {review.date}
-                </p>
-              </div>
-              {review.verified && (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-pink border border-brand-pink px-2 py-0.5 rounded-full shrink-0">
-                  {t("description.reviews.verified")}
-                </span>
-              )}
-            </div>
-
-            <StarRow count={review.stars} />
-
-            <p className="text-sm text-brand-black/70 dark:text-brand-white/80 leading-relaxed border-l-4 border-brand-pink pl-3">
-              {review.text}
-            </p>
-          </div>
-        ))}
-        </div>
-      )}
-    </div>
+    </Y2KPanel>
   );
 }

@@ -1,13 +1,23 @@
 "use client";
-
+/**
+ * Component: FiltersSheet — gaveta mobile de filtros de busca no tema Y2K.
+ *
+ * Permite selecionar subcategoria, formato e cor com Pills e acionar limpeza ou aplicação
+ * usando Y2KButton e ButtonIconY2K acima da NavBottom.
+ *
+ * Usado em: SearchMobileResults.
+ */
 import { useState } from "react";
+import { m } from "framer-motion";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { m } from "framer-motion";
 import { useSearchFacets } from "@features/search/hooks/useSearch";
 import type { SearchFilters } from "@features/search/types/search.types";
-import clsx from "clsx";
-import { Pill } from "@shared/components/ui/Pills";
+import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
+import { PillY2K } from "@shared/components/ui/Pills";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
+import { Y2K_PANEL_TITLE_MOBILE_CLASS, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { pickLocale } from "@shared/utils/pickLocale";
 
 export function FiltersSheet({
   filters,
@@ -18,7 +28,7 @@ export function FiltersSheet({
   onApply: (f: SearchFilters) => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation("search");
+  const { t, i18n } = useTranslation("search");
   const { data: facets } = useSearchFacets();
   const [local, setLocal] = useState<SearchFilters>(filters);
 
@@ -32,48 +42,49 @@ export function FiltersSheet({
       animate={{ y: 0 }}
       exit={{ y: "100%" }}
       transition={{ type: "spring", stiffness: 340, damping: 36 }}
-      className="fixed inset-x-0 z-300 bg-white dark:bg-brand-dark-surface-0 flex flex-col rounded-t-md bottom-(--nav-bottom-height)"
+      className="fixed inset-x-0 bottom-(--nav-bottom-height) z-300 flex max-h-[80vh] flex-col rounded-t-lg border-t-4 border-brand-black/80 bg-brand-light-surface-2 dark:border-brand-pink/80 dark:bg-brand-dark-surface-1"
       role="dialog"
       aria-modal="true"
       aria-label={t("filters.title")}
     >
-      <div className="flex justify-center pt-3 pb-1">
-        <div className="w-8 h-1 rounded-full bg-black/20 dark:bg-white/20" />
+      <div className="flex justify-center pt-2.5 pb-1">
+        <div className="h-1.5 w-10 rounded-full bg-brand-pink/40" />
       </div>
 
-      <div className="flex items-center justify-between px-4 py-2 border-b-2 border-black dark:border-brand-white/40">
-        <h2 className={clsx("font-family-poppins uppercase tracking-widest font-bold text-2xl text-brand-pink",
-          "[-webkit-text-stroke:1px_rgba(18,18,18,1)] [text-stroke:1px_rgba(18,18,18,1)] dark:[-webkit-text-stroke:1px_rgba(155,0,255,0.75)] dark:[text-stroke:1.5px_rgba(155,0,255,0.75)]",
-          "text-shadow-[2px_2px_0] text-shadow-brand-black"
-        )}>{t("filters.title")}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t("filters.close")}
-          className="p-2 hover:bg-brand-pink hover:text-white transition-colors cursor-pointer"
-        >
-          <X size={18} aria-hidden="true" />
-        </button>
-      </div>
+      <Y2KPanelHeader
+        size="mobile"
+        left={
+          <h2 className={Y2K_PANEL_TITLE_MOBILE_CLASS}>
+            {t("filters.title")} ✦
+          </h2>
+        }
+        right={
+          <ButtonIconY2K
+            icon={X}
+            variant="sm"
+            onClick={onClose}
+            label={t("filters.close")}
+          />
+        }
+      />
 
-      <div className="overflow-y-auto flex-1 px-4 py-4 space-y-5">
+      <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4">
         {facets?.subcategories && facets.subcategories.length > 0 && (
           <section>
-            <p className="font-poppins text-xs font-black uppercase tracking-widest text-black dark:text-white mb-2">
+            <p className="mb-2 font-mono text-xs font-black tracking-widest text-brand-black uppercase dark:text-brand-pink-light">
               {t("filters.subcategories")}
             </p>
             <div className="flex flex-wrap gap-2">
               {facets.subcategories
-                .filter((sub, index, self) => self.findIndex(t => t.slug === sub.slug) === index)
+                .filter((sub, index, self) => self.findIndex((item) => item.slug === sub.slug) === index)
                 .map((sub) => (
-                  <Pill
+                  <PillY2K
                     key={sub.slug}
                     onClick={() => toggle("subcategory", sub.slug)}
-                    aria-label={sub.label_pt}
                     active={local.subcategory === sub.slug}
                   >
-                    {sub.label_pt}
-                  </Pill>
+                    {pickLocale(sub, i18n.language)}
+                  </PillY2K>
                 ))}
             </div>
           </section>
@@ -81,19 +92,18 @@ export function FiltersSheet({
 
         {facets?.shapes && facets.shapes.length > 0 && (
           <section>
-            <p className="font-poppins text-xs font-black uppercase tracking-widest text-black dark:text-white mb-2">
+            <p className="mb-2 font-mono text-xs font-black tracking-widest text-brand-black uppercase dark:text-brand-pink-light">
               {t("filters.shapes")}
             </p>
             <div className="flex flex-wrap gap-2">
               {facets.shapes.map((shape) => (
-                <Pill
+                <PillY2K
                   key={shape.slug}
                   onClick={() => toggle("shape", shape.slug)}
-                  aria-label={shape.label_pt}
                   active={local.shape === shape.slug}
                 >
                   {shape.label_pt}
-                </Pill>
+                </PillY2K>
               ))}
             </div>
           </section>
@@ -101,49 +111,58 @@ export function FiltersSheet({
 
         {facets?.colors && facets.colors.length > 0 && (
           <section>
-            <p className="font-poppins text-xs font-black uppercase tracking-widest text-black dark:text-white mb-2">
+            <p className="mb-2 font-mono text-xs font-black tracking-widest text-brand-black uppercase dark:text-brand-pink-light">
               {t("filters.colors")}
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2">
               {facets.colors.map((color) => (
-                <Pill
+                <PillY2K
                   key={color.name}
                   onClick={() => toggle("color", color.name)}
-                  aria-label={color.name}
                   active={local.color === color.name}
                 >
                   <span
-                    className={`w-3 h-3 rounded-full border-2 transition-all block ${local.color === color.name
-                      ? "border-brand-pink shadow-[0_0_0_0.5px] shadow-brand-pink"
-                      : "border-black/30 dark:border-white/20"
-                      }`}
+                    className={`block h-3 w-3 shrink-0 rounded-full border-2 transition-all ${
+                      local.color === color.name
+                        ? "border-brand-white shadow-[0_0_0_1px] shadow-brand-black"
+                        : "border-brand-black/40 dark:border-brand-white/30"
+                    }`}
                     style={{ backgroundColor: color.hex }}
                   />
-                  <span className="text-[9px] font-poppins text-black/60 dark:text-white/50 leading-tight text-center max-w-10 truncate">
+                  <span className="font-poppins text-[11px] leading-tight whitespace-nowrap">
                     {color.name}
                   </span>
-                </Pill>
+                </PillY2K>
               ))}
             </div>
           </section>
         )}
       </div>
 
-      <div className="flex gap-3 px-4 py-4 border-t-2 border-black dark:border-brand-pink">
-        <button
-          type="button"
-          onClick={() => { setLocal({}); onApply({}); onClose(); }}
-          className="flex-1 py-3 font-poppins text-xs font-black uppercase tracking-widest border-2 border-black dark:border-brand-pink text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-brand-pink transition-all cursor-pointer"
+      <div className="flex gap-3 border-t-2 border-brand-black/75 px-4 py-3.5 dark:border-brand-pink/60">
+        <Y2KButton
+          variant="ghost"
+          size="default"
+          className="flex-1"
+          onClick={() => {
+            setLocal({});
+            onApply({});
+            onClose();
+          }}
         >
           {t("filters.clear")}
-        </button>
-        <button
-          type="button"
-          onClick={() => { onApply(local); onClose(); }}
-          className="flex-2 py-3 font-poppins text-xs font-black uppercase tracking-widest border-2 border-black dark:border-brand-pink bg-brand-pink text-white shadow-[4px_4px_0_#000] active:shadow-[2px_2px_0_#000] active:translate-y-0.5 transition-all cursor-pointer"
+        </Y2KButton>
+        <Y2KButton
+          variant="primary"
+          size="default"
+          className="flex-2"
+          onClick={() => {
+            onApply(local);
+            onClose();
+          }}
         >
           {t("filters.apply")}
-        </button>
+        </Y2KButton>
       </div>
     </m.div>
   );

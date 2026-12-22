@@ -126,3 +126,9 @@
   scrollbar-width: thin;
   scrollbar-color: #ff00b6 #0f0f0f;
 }
+
+.bg-grid {
+  background-image: url("/backgrounds/bg-grid.svg");
+  background-position: center;
+  background-size: cover;
+}

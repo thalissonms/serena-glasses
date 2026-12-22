@@ -16,8 +16,8 @@
     "count_other": "{{count}} resultados",
     "empty": "Nenhum resultado para \"{{q}}\"",
     "emptyHint": "Tente outras palavras-chave ou remova os filtros.",
-    "listHeader_one": "{{count}} resultado ✦ deslize pra explorar",
-    "listHeader_other": "{{count}} resultados ✦ deslize pra explorar"
+    "listHeader_one": "{{count}} resultado encontrado",
+    "listHeader_other": "{{count}} resultados encontrados"
   },
   "emptyResults": {
     "title": "Sem resultados",

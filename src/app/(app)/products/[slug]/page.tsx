@@ -1,13 +1,21 @@
+/**
+ * Página: ProductPage — página independente de detalhe do produto (desktop e mobile).
+ *
+ * Server Component que gera metadata SEO, busca produto e avaliações aprovadas e delega
+ * a visualização ao ResponsiveView.
+ *
+ * Usado em: rota /products/[slug].
+ */
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import i18n from "@i18n/i18n";
-import ProductPageContent from "@features/products/components/ProductPageContent";
 import ProductModalContent from "@features/products/components/mobile/ProductModalContent";
+import ProductPageContent from "@features/products/components/ProductPageContent";
 import { getProductBySlug } from "@features/products/services/productService";
 import { getPublicProductReviews } from "@features/reviews/services/productReviewsPublic.service";
 import { ResponsiveView } from "@shared/components/ResponsiveView";
+import i18n from "@i18n/i18n";
 
 export async function generateMetadata({
   params,
@@ -43,13 +51,7 @@ export default async function ProductPage({
   return (
     <ResponsiveView
       desktop={
-        <div
-          style={{
-            backgroundImage: "url('/backgrounds/bg-grid.svg')",
-            backgroundPosition: "center",
-            backgroundSize: "cover",
-          }}
-        >
+        <div className="bg-grid bg-brand-light-surface-0 text-brand-black transition-colors dark:bg-brand-dark-surface-0 dark:text-brand-white">
           <ProductPageContent product={product} videoSrc={product.videoUrl} reviews={reviews} />
         </div>
       }

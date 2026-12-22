@@ -1,32 +1,24 @@
 "use client";
 /**
- * Visualizador vertical 9:16 de vídeo ou foto principal do produto com efeito neon inicial.
+ * Component: ProductMediaViewer — visualizador 9:16 instantâneo de foto e vídeo no tema Y2K.
+ *
+ * Exibe a imagem principal imediatamente sem cortina de bloqueio e faz fade-in suave do vídeo
+ * quando pronto, permitindo alternar entre vídeo e miniaturas das fotos do produto.
+ *
+ * Usado em: ProductPageContent (página independente e modal rápido).
  */
-
+import { useState } from "react";
 import Image from "next/image";
 import clsx from "clsx";
-import { useEffect, useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
-
-const textStyles = [
-  { text: "text-brand-pink", shadow: "drop-shadow-[3px_3px_0px_#00BFFF]" },
-  { text: "text-brand-blue", shadow: "drop-shadow-[3px_3px_0px_#FFFFFF]" },
-  { text: "text-brand-yellow", shadow: "drop-shadow-[3px_3px_0px_#FF00B6]" },
-] as const;
-
-const restingStyle = {
-  text: "text-brand-pink",
-  shadow: "drop-shadow-[6px_3px_0px_rgba(0,0,0,1)]",
-} as const;
-
-const FLICKER_MS = 300;
-const FLICKER_DURATION_MS = 2400;
+import { Play } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { ProductImage } from "@features/products/types/product.types";
 
 interface ProductMediaViewerProps {
   name: string;
   videoSrc?: string;
   fallbackImageUrl?: string;
-  /** Tailwind override for the outer wrapper (responsive sizing). */
+  images?: ProductImage[];
   className?: string;
 }
 
@@ -34,86 +26,118 @@ export default function ProductMediaViewer({
   name,
   videoSrc,
   fallbackImageUrl,
-  className = "w-full max-w-42 md:max-w-106 mx-auto md:mx-0",
+  images = [],
+  className = "mx-auto w-full max-w-96 md:mx-0 lg:max-w-106",
 }: ProductMediaViewerProps) {
-  const [styleIndex, setStyleIndex] = useState(0);
-  const [flickering, setFlickering] = useState(true);
+  const { t } = useTranslation("products");
+  const [videoReady, setVideoReady] = useState(false);
+  const [activeMedia, setActiveMedia] = useState<string>(videoSrc ? "video" : "img-0");
 
-  useEffect(() => {
-    let i = 0;
-    const interval = setInterval(() => {
-      i = (i + 1) % textStyles.length;
-      setStyleIndex(i);
-    }, FLICKER_MS);
-    const timeout = setTimeout(() => {
-      clearInterval(interval);
-      setFlickering(false);
-    }, FLICKER_DURATION_MS);
-    return () => {
-      clearInterval(interval);
-      clearTimeout(timeout);
-    };
-  }, []);
-
-  const current = flickering ? textStyles[styleIndex] : restingStyle;
+  const sortedImages = [...images].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+  const selectedImageIndex = activeMedia.startsWith("img-")
+    ? Number(activeMedia.replace("img-", ""))
+    : 0;
+  const displayedImageUrl = sortedImages[selectedImageIndex]?.url ?? fallbackImageUrl;
+  const displayedImageAlt = sortedImages[selectedImageIndex]?.alt || name;
+  const isShowingVideo = Boolean(videoSrc) && activeMedia === "video";
+  const showThumbs = sortedImages.length > (videoSrc ? 0 : 1);
 
   return (
-    <div
-      className={clsx(
-        "relative aspect-9/16 border-4 border-brand-black dark:border-brand-pink-light shadow-[8px_8px_0px] shadow-brand-pink dark:shadow-brand-blue overflow-hidden bg-brand-black",
-        className,
-      )}
-    >
-      <AnimatePresence>
-        {flickering && (
-          <m.div
-            className="absolute w-full h-full bg-brand-black z-20"
-            initial={{ opacity: 0.75 }}
-            animate={{ opacity: 0.75 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+    <div className={clsx("flex flex-col gap-3 md:sticky md:top-6", className)}>
+      <div className="relative aspect-9/16 w-full overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-2 shadow-[6px_6px_0px] shadow-brand-purple dark:border-brand-pink/75 dark:bg-brand-dark-surface-1 dark:shadow-brand-pink/90">
+        {displayedImageUrl ? (
+          <Image
+            src={displayedImageUrl}
+            alt={displayedImageAlt}
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 424px"
+            className="object-cover"
+          />
+        ) : (
+          <div
+            className="absolute inset-0 flex items-center justify-center bg-brand-light-surface-2 text-brand-pink/30 dark:bg-brand-dark-surface-1"
             aria-hidden="true"
+          >
+            <span className="font-jocham text-5xl">✦</span>
+          </div>
+        )}
+
+        {isShowingVideo && videoSrc && (
+          <video
+            src={videoSrc}
+            poster={fallbackImageUrl}
+            preload="metadata"
+            autoPlay
+            loop
+            muted
+            playsInline
+            onCanPlay={() => setVideoReady(true)}
+            aria-label={name}
+            className={clsx(
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
+              videoReady ? "opacity-100" : "opacity-0",
+            )}
           />
         )}
-      </AnimatePresence>
-
-      {videoSrc ? (
-        <video
-          src={videoSrc}
-          className="absolute inset-0 w-full h-full object-cover"
-          autoPlay
-          loop
-          muted
-          playsInline
-          aria-label={name}
-        />
-      ) : fallbackImageUrl ? (
-        <Image
-          src={fallbackImageUrl}
-          alt={name}
-          fill
-          sizes="(max-width: 768px) 100vw, 424px"
-          className="object-cover"
-        />
-      ) : (
-        <div className="absolute inset-0 bg-brand-black/90" aria-hidden="true" />
-      )}
-
-      <div
-        className="absolute inset-0 bg-brand-black/20 flex items-center justify-center pointer-events-none z-30"
-        aria-hidden="true"
-      >
-        <h2
-          className={clsx(
-            "text-5xl md:text-6xl font-poppins font-black uppercase tracking-wider text-center px-4",
-            current.text,
-            current.shadow,
-            !flickering && "hidden",
-          )}
-        >
-          {name}
-        </h2>
       </div>
+
+      {showThumbs && (
+        <div className="flex flex-wrap items-center gap-2">
+          {videoSrc && (
+            <button
+              type="button"
+              onClick={() => setActiveMedia("video")}
+              aria-label={t("page.mediaVideoAria", { name })}
+              aria-pressed={isShowingVideo}
+              className={clsx(
+                "relative flex h-14 w-14 cursor-pointer items-center justify-center overflow-hidden rounded-md border-2 bg-brand-black text-brand-white transition-all",
+                isShowingVideo
+                  ? "border-brand-pink shadow-[2px_2px_0px] shadow-brand-purple dark:border-brand-pink-light dark:shadow-brand-pink/80"
+                  : "border-brand-black/60 opacity-75 hover:opacity-100",
+              )}
+            >
+              {fallbackImageUrl && (
+                <Image
+                  src={fallbackImageUrl}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className="object-cover opacity-55"
+                />
+              )}
+              <Play size={16} className="relative z-10 fill-current" aria-hidden="true" />
+            </button>
+          )}
+          {sortedImages.slice(0, 5).map((img, index) => {
+            const mediaKey = `img-${index}`;
+            const isActive = activeMedia === mediaKey;
+            return (
+              <button
+                key={`${img.url}-${index}`}
+                type="button"
+                onClick={() => setActiveMedia(mediaKey)}
+                aria-label={img.alt || `${name} ${index + 1}`}
+                aria-pressed={isActive}
+                className={clsx(
+                  "relative h-14 w-14 cursor-pointer overflow-hidden rounded-md border-2 bg-brand-light-surface-2 transition-all dark:bg-brand-dark-surface-1",
+                  isActive
+                    ? "border-brand-pink shadow-[2px_2px_0px] shadow-brand-purple dark:border-brand-pink-light dark:shadow-brand-pink/80"
+                    : "border-brand-black/50 opacity-75 hover:opacity-100 dark:border-brand-pink/40",
+                )}
+              >
+                <Image
+                  src={img.url}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

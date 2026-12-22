@@ -1,18 +1,23 @@
 "use client";
 /**
- * Cabeçalhos e barra de sugestões de busca desktop.
+ * Component: SearchDesktopParts — marquee, inputs e chips de categoria da busca desktop Y2K.
+ *
+ * Reutiliza SearchInput e PillY2K para manter coerência visual com ProductsPageContent.
+ *
+ * Usado em: SearchPageContent.
  */
-
 import { useTranslation } from "react-i18next";
 import { useSearchFacets } from "@features/search/hooks/useSearch";
 import { SearchInput } from "@shared/components/forms/inputs/SearchInput";
+import { PillY2K } from "@shared/components/ui/Pills";
+import { pickLocale } from "@shared/utils/pickLocale";
 
 export function SearchMarqueeBar() {
   const { t } = useTranslation("search");
   const text = Array(20).fill(`✦ ${t("title").toUpperCase()}`).join("  ");
   return (
-    <div className="overflow-hidden border-b-2 border-black/10 dark:border-brand-pink/10 py-2.5 bg-brand-pink-light/40 dark:bg-brand-pink-dark/30">
-      <p className="animate-marquee whitespace-nowrap font-poppins text-[10px] uppercase tracking-[0.4em] text-brand-pink/60 dark:text-brand-pink/40">
+    <div className="overflow-hidden border-b-2 border-brand-black/20 bg-brand-pink-light/60 py-2 dark:border-brand-pink/30 dark:bg-brand-dark-surface-1">
+      <p className="animate-marquee font-mono text-[11px] font-black tracking-[0.35em] whitespace-nowrap text-brand-pink uppercase dark:text-brand-pink-light">
         {text}
       </p>
     </div>
@@ -27,12 +32,16 @@ interface SearchBarProps {
   inputRef: React.RefObject<HTMLInputElement | null>;
 }
 
-export function HeroSearchInput({ value, onChange, onClear, loading, inputRef }: SearchBarProps) {
+export function HeroSearchInput({
+  value,
+  onChange,
+  onClear,
+  loading,
+  inputRef,
+}: SearchBarProps) {
   const { t } = useTranslation("search");
   return (
-    <div className="relative group w-full max-w-2xl mx-auto">
-      <div className="absolute inset-0 bg-brand-pink transform rotate-[2.5deg] border-4 border-black" />
-      <div className="absolute inset-0 bg-brand-pink-light transform rotate-[1.2deg] border-4 border-black" />
+    <div className="relative mx-auto w-full max-w-2xl">
       <SearchInput
         ref={inputRef}
         value={value}
@@ -42,17 +51,22 @@ export function HeroSearchInput({ value, onChange, onClear, loading, inputRef }:
         ariaLabel={t("placeholder")}
         loading={loading}
         size="lg"
-        className="relative z-10 border-4 border-black dark:border-brand-pink shadow-[8px_8px_0_#000] focus-within:shadow-[4px_4px_0_#000] focus-within:-translate-y-0.5 transition-all duration-200"
+        className="rounded-md border-3 border-brand-black/80 bg-brand-light-surface-0 shadow-[4px_4px_0px] shadow-brand-purple transition-all duration-150 focus-within:shadow-[2px_2px_0px] dark:border-brand-pink dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/90"
       />
     </div>
   );
 }
 
-export function CompactSearchBar({ value, onChange, onClear, loading, inputRef }: SearchBarProps) {
+export function CompactSearchBar({
+  value,
+  onChange,
+  onClear,
+  loading,
+  inputRef,
+}: SearchBarProps) {
   const { t } = useTranslation("search");
   return (
-    <div className="relative group max-w-xl">
-      <div className="absolute inset-0 bg-brand-pink transform rotate-[0.7deg] border-2 border-black" />
+    <div className="relative w-full">
       <SearchInput
         ref={inputRef}
         value={value}
@@ -61,14 +75,14 @@ export function CompactSearchBar({ value, onChange, onClear, loading, inputRef }
         placeholder={t("placeholder")}
         ariaLabel={t("placeholder")}
         loading={loading}
-        className="relative z-10 border-2 border-black dark:border-brand-pink shadow-[4px_4px_0_#000]"
+        className="rounded-md border-2 border-brand-black/80 bg-brand-light-surface-0 shadow-[3px_3px_0px] shadow-brand-purple/60 dark:border-brand-pink/80 dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/70"
       />
     </div>
   );
 }
 
 export function SearchCategoryChips({ onSelect }: { onSelect: (slug: string) => void }) {
-  const { t } = useTranslation("search");
+  const { t, i18n } = useTranslation("search");
   const { data: facets } = useSearchFacets();
   const chips = (facets?.subcategories ?? [])
     .filter((sub, index, self) => self.findIndex((item) => item.slug === sub.slug) === index)
@@ -77,25 +91,20 @@ export function SearchCategoryChips({ onSelect }: { onSelect: (slug: string) => 
   if (chips.length === 0) return null;
 
   return (
-    <div className="mt-8">
-      <div className="flex items-center gap-3 mb-5 justify-center">
-        <div className="w-8 h-px bg-brand-pink/30" />
-        <span className="font-poppins text-[10px] uppercase tracking-[0.35em] text-black/40 dark:text-white/40">
+    <div className="mt-8 w-full">
+      <div className="mb-4 flex items-center justify-center gap-3">
+        <div className="h-0.5 w-10 bg-brand-pink/40" />
+        <span className="font-mono text-[11px] font-black tracking-[0.25em] text-brand-black/60 uppercase dark:text-brand-pink-light/70">
           {t("suggestions")}
         </span>
-        <span className="text-brand-pink/40 text-sm">✦</span>
-        <div className="w-8 h-px bg-brand-pink/30" />
+        <span className="text-sm text-brand-pink" aria-hidden="true">✦</span>
+        <div className="h-0.5 w-10 bg-brand-pink/40" />
       </div>
-      <div className="flex flex-wrap gap-3 justify-center">
+      <div className="flex flex-wrap justify-center gap-2.5">
         {chips.map((sub) => (
-          <button
-            key={sub.slug}
-            type="button"
-            onClick={() => onSelect(sub.slug)}
-            className="px-4 py-2 font-poppins text-xs font-bold uppercase tracking-wider border-2 border-black dark:border-brand-pink bg-transparent text-black dark:text-white hover:bg-brand-pink hover:text-white hover:border-black shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#FF00B6] hover:shadow-[4px_4px_0_#000] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all duration-150 cursor-pointer"
-          >
-            {sub.label_pt}
-          </button>
+          <PillY2K key={sub.slug} active={false} onClick={() => onSelect(sub.slug)}>
+            {pickLocale(sub, i18n.language)}
+          </PillY2K>
         ))}
       </div>
     </div>

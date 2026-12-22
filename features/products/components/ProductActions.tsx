@@ -1,8 +1,17 @@
 "use client";
-import clsx from "clsx";
+/**
+ * Component: ProductActions — botões desktop de comprar agora e adicionar ao carrinho.
+ *
+ * Reutiliza Y2KButton glossy com variantes primary e secondary, feedback de item
+ * adicionado e bloqueio automático quando a variante está esgotada.
+ *
+ * Usado em: ProductPageContent (página independente e modal rápido).
+ */
+import { Check, ShoppingCart } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Product } from "@features/products/types/product.types";
 import { useAddToCart } from "@features/cart/hooks/useAddToCart";
+import type { Product } from "@features/products/types/product.types";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
 
 interface ProductActionsProps {
   product: Product;
@@ -19,34 +28,35 @@ export default function ProductActions({
     selectedColorIndex,
   );
 
-
-
   return (
-    <div className="flex flex-col gap-4 mt-4">
-      <button
-        type="button"
+    <div className="flex flex-col gap-3 sm:flex-row">
+      <Y2KButton
+        variant="secondary"
+        size="lg"
+        fullWidth
         onClick={addToCart}
         disabled={!inStock}
-        aria-label={t("page.addToCartAria", { name: product.name })}
-        aria-live="polite"
-        className={clsx(
-          "w-full py-5 text-sm font-black uppercase tracking-widest border-4 border-brand-black dark:border-brand-pink-light transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-brand-black",
-          added
-            ? "bg-brand-success dark:border-brand-success text-brand-black shadow-[4px_4px_0] translate-y-0.5"
-            : "bg-brand-pink dark:bg-brand-pink text-brand-white dark:text-brand-white dark:hover:text-brand-pink-light shadow-[6px_6px_0] dark:shadow-brand-blue hover:translate-y-0.5 hover:shadow-[4px_4px_0] active:translate-y-1",
-        )}
+        ariaLabel={t("page.addToCartAria", { name: product.name })}
+        className={added ? "bg-brand-success! text-brand-black! hover:bg-brand-success!" : undefined}
       >
-        {added ? t("page.added") : t("page.addToCart")}
-      </button>
-      <button
-        type="button"
+        {added ? (
+          <Check size={18} strokeWidth={3} aria-hidden="true" />
+        ) : (
+          <ShoppingCart size={18} strokeWidth={2.5} aria-hidden="true" />
+        )}
+        {added ? t("page.added").replace(/^✓\s*/, "") : t("page.addToCart")}
+      </Y2KButton>
+
+      <Y2KButton
+        variant="primary"
+        size="lg"
+        fullWidth
         onClick={buyNow}
         disabled={!inStock}
-        aria-label={t("page.buyNowAria", { name: product.name })}
-        className="w-full py-4 text-sm font-black uppercase tracking-widest border-4 border-brand-black dark:border-brand-pink-light bg-brand-black dark:bg-brand-dark-surface-2 text-brand-white shadow-[6px_6px_0] shadow-brand-pink hover:translate-y-0.5 hover:shadow-[4px_4px_0] transition-all active:translate-y-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-brand-black/30 disabled:dark:bg-brand-white/30 disabled:text-brand-white/50 disabled:shadow-[2px_2px_0px] disabled:hover:translate-y-0 disabled:hover:shadow-[2px_2px_0px]"
+        ariaLabel={t("page.buyNowAria", { name: product.name })}
       >
         {t("page.buyNow")}
-      </button>
+      </Y2KButton>
     </div>
   );
 }

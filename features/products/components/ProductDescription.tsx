@@ -1,11 +1,13 @@
+"use client";
 /**
  * Component: ProductDescription — seção completa de descrição editorial, specs, lookbook e reviews.
  *
- * Monta especificações técnicas traduzidas com `TFunction<"products">` e renderiza subseções.
+ * Monta especificações técnicas traduzidas com `TFunction<"products">` e renderiza subseções
+ * alinhadas aos painéis Y2K da vitrine.
  *
- * Usado em: ProductPageContent, ProductModalContent.
+ * Usado em: ProductPageContent e ProductMobileContent.
  */
-"use client";
+import clsx from "clsx";
 import type { TFunction } from "i18next";
 import { Eye, Ruler, Shield, Weight, Zap } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -15,12 +17,14 @@ import ProductLookbook, { type LookbookItem } from "./ProductLookbook";
 import ProductReviews, { type ReviewItem } from "./ProductReviews";
 import ProductSpecs, { type SpecItem } from "./ProductSpecs";
 
-const LOOKBOOK: LookbookItem[] = [
-  { id: 1, label: "Look 01 — Urbano" },
-  { id: 2, label: "Look 02 — Praia" },
-  { id: 3, label: "Look 03 — Night" },
-  { id: 4, label: "Look 04 — Studio" },
-];
+function buildLookbook(t: TFunction<"products">): LookbookItem[] {
+  return [
+    { id: 1, label: t("description.lookbook.items.urban") },
+    { id: 2, label: t("description.lookbook.items.beach") },
+    { id: 3, label: t("description.lookbook.items.night") },
+    { id: 4, label: t("description.lookbook.items.studio") },
+  ];
+}
 
 function buildSpecs(
   product: Product,
@@ -72,25 +76,36 @@ function buildSpecs(
 interface ProductDescriptionProps {
   product: Product;
   reviews?: ReviewItem[];
+  inModal?: boolean;
 }
 
-export default function ProductDescription({ product, reviews = [] }: ProductDescriptionProps) {
+export default function ProductDescription({
+  product,
+  reviews = [],
+  inModal = false,
+}: ProductDescriptionProps) {
   const { t } = useTranslation("products");
   const specs = buildSpecs(product, t);
+  const lookbook = buildLookbook(t);
 
   return (
-    <section className="w-full md:max-w-[96vw] mx-auto px-4 pb-12 md:px-20 md:pb-24 flex flex-col gap-10 md:gap-20 bg-transparent py-10 transition-colors">
+    <section
+      className={clsx(
+        "mx-auto flex w-full max-w-7xl flex-col gap-10 bg-transparent py-8 transition-colors md:gap-12",
+        inModal ? "px-6 pb-8 lg:px-10" : "px-4 pb-10 md:px-12 lg:px-20 lg:pb-12",
+      )}
+    >
       <div className="flex items-center gap-4">
-        <div className="flex-1 h-0.75 bg-brand-black dark:bg-brand-pink" />
-        <span className="text-xs font-black uppercase tracking-[0.3em] text-brand-pink px-2">
-          {product.name}
+        <div className="h-0.5 flex-1 bg-brand-pink/50 dark:bg-brand-pink-light/40" />
+        <span className="font-mono text-xs font-black tracking-[0.25em] text-brand-pink uppercase dark:text-brand-pink-light">
+          ✦ {product.name} ✦
         </span>
-        <div className="flex-1 h-0.75 bg-brand-black dark:bg-brand-pink" />
+        <div className="h-0.5 flex-1 bg-brand-pink/50 dark:bg-brand-pink-light/40" />
       </div>
 
       <ProductEditorial product={product} />
       <ProductSpecs specs={specs} />
-      <ProductLookbook items={LOOKBOOK} />
+      <ProductLookbook items={lookbook} />
       <ProductReviews reviews={reviews} />
     </section>
   );

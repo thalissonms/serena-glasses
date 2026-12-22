@@ -1,29 +1,16 @@
 "use client";
 /**
- * Lista renderizada e classificação por estrelas das avaliações públicas no overlay mobile.
+ * Component: ReviewsOverlayList — lista de avaliações públicas no drawer mobile Y2K.
+ *
+ * Exibe skeletons durante o carregamento, estado vazio e cartões chanfrados com estrelas
+ * amarelas e selo de verificação consistente com ProductReviews.
+ *
+ * Usado em: ReviewsOverlay.
  */
-
-import { Star } from "lucide-react";
 import type { TFunction } from "i18next";
+import { Y2KPanel } from "@shared/components/ui/Y2KPanel";
 import type { ReviewItem } from "./ProductReviews";
-
-function StarRow({ count }: { count: number }) {
-  return (
-    <div className="flex gap-0.5">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <Star
-          key={i}
-          size={14}
-          className={
-            i < count
-              ? "fill-brand-pink text-brand-pink"
-              : "fill-gray-200 text-gray-200 dark:fill-gray-700 dark:text-gray-700"
-          }
-        />
-      ))}
-    </div>
-  );
-}
+import { StarRow } from "./StarRow";
 
 export function ReviewsOverlayList({
   t,
@@ -38,7 +25,10 @@ export function ReviewsOverlayList({
     return (
       <div className="flex flex-col gap-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-24 bg-pink-50/40 dark:bg-brand-pink-bg-dark/40 animate-pulse" />
+          <div
+            key={i}
+            className="h-24 animate-pulse rounded-md border-2 border-brand-black/15 bg-brand-light-surface-0 dark:border-brand-pink/20 dark:bg-brand-dark-surface-0"
+          />
         ))}
       </div>
     );
@@ -46,38 +36,39 @@ export function ReviewsOverlayList({
 
   if (reviews.length === 0) {
     return (
-      <p className="text-sm text-center text-gray-500 dark:text-gray-400 py-8">
+      <p className="rounded-md border-2 border-dashed border-brand-pink/35 bg-brand-light-surface-0/60 p-6 text-center font-inter text-sm text-brand-black/65 dark:bg-brand-dark-surface-0/60 dark:text-brand-white/70">
         {t("description.reviews.empty")}
       </p>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {reviews.map((review, i) => (
-        <div
+        <Y2KPanel
           key={`${review.name}-${i}`}
-          className="bg-pink-50/40 dark:bg-brand-pink-bg-dark/40 p-4 border-b border-dashed border-brand-pink/20"
+          size="mobile"
+          className="gap-2 bg-brand-light-surface-0 p-3.5 dark:bg-brand-dark-surface-0"
         >
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-brand-pink/20 flex items-center justify-center shrink-0">
-                <span className="font-poppins font-bold text-xs text-brand-pink">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-brand-black/75 bg-brand-pink/20 dark:border-brand-pink/60">
+                <span className="font-mono text-xs font-black text-brand-pink dark:text-brand-pink-light">
                   {review.name[0]?.toUpperCase() ?? "★"}
                 </span>
               </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-poppins font-bold text-sm text-black dark:text-white">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="truncate font-mono text-xs font-black tracking-wide text-brand-black uppercase dark:text-brand-white">
                     {review.name}
                   </span>
                   {review.verified && (
-                    <span className="font-poppins text-[10px] uppercase bg-brand-blue text-black px-1.5 py-0.5">
+                    <span className="rounded-sm border border-brand-black/75 bg-brand-blue px-1.5 py-0.5 font-mono text-[10px] font-black text-brand-black uppercase">
                       {t("description.reviews.verified")}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-gray-400 font-inter">
+                <p className="font-inter text-[11px] text-brand-black/55 dark:text-brand-white/55">
                   {[review.city, review.date].filter(Boolean).join(" · ")}
                 </p>
               </div>
@@ -85,11 +76,11 @@ export function ReviewsOverlayList({
             <StarRow count={review.stars} />
           </div>
           {review.text && (
-            <p className="text-sm text-gray-700 dark:text-gray-300 font-inter leading-relaxed border-l-4 border-brand-pink/40 pl-3">
+            <p className="border-l-4 border-brand-pink pl-3 font-inter text-sm leading-relaxed text-brand-black/80 dark:text-brand-white/80">
               {review.text}
             </p>
           )}
-        </div>
+        </Y2KPanel>
       ))}
     </div>
   );

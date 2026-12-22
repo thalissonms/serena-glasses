@@ -51,6 +51,7 @@ export default function PageInterceptTransition({ children }: Props) {
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        if (e.defaultPrevented || document.querySelector('[data-nested-dialog="true"]')) return;
         router.back();
         return;
       }

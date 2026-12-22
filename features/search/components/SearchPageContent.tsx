@@ -1,12 +1,18 @@
 "use client";
 /**
- * Página de busca desktop: hero inicial, barra compacta com filtros/chips e grid SSR + client.
+ * Component: SearchPageContent — página desktop de busca no tema Y2K da vitrine.
+ *
+ * Exibe hero em Y2KPanel com PageTitle ou cabeçalho compacto com filtros ativos e grade
+ * de resultados SSR/client sobre o canvas em grade claro/escuro.
+ *
+ * Usado em: src/app/(app)/search/page.tsx.
  */
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useSearch } from "@features/search/hooks/useSearch";
+import PageTitle from "@shared/components/ui/PageTitle";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 import type { SearchFilters, SearchResult } from "../types/search.types";
 import {
   CompactSearchBar,
@@ -36,7 +42,11 @@ function buildSearchUrl(q: string, filters: SearchFilters): string {
   return qs ? `/search?${qs}` : "/search";
 }
 
-export function SearchPageContent({ query: initialQuery, initialResults, initialFilters = {} }: Props) {
+export function SearchPageContent({
+  query: initialQuery,
+  initialResults,
+  initialFilters = {},
+}: Props) {
   const { t } = useTranslation("search");
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -49,15 +59,23 @@ export function SearchPageContent({ query: initialQuery, initialResults, initial
 
   const { data: liveResults = [], isFetching } = useSearch(debouncedQ, filters);
 
-  useEffect(() => () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
   const hasFilters = Boolean(filters.subcategory || filters.shape || filters.color);
-  const results = hasInteracted ? liveResults : liveResults.length > 0 ? liveResults : initialResults;
+  const results = hasInteracted
+    ? liveResults
+    : liveResults.length > 0
+      ? liveResults
+      : initialResults;
   const activeQuery = hasInteracted ? debouncedQ : initialQuery;
   const hasQuery = activeQuery.trim().length >= 2 || hasFilters;
-  const effectiveLabel = activeQuery.trim() || filters.subcategory || filters.shape || filters.color || "";
+  const effectiveLabel =
+    activeQuery.trim() || filters.subcategory || filters.shape || filters.color || "";
   const isEmpty = hasQuery && !isFetching && results.length === 0;
 
   const handleChange = useCallback(
@@ -93,79 +111,79 @@ export function SearchPageContent({ query: initialQuery, initialResults, initial
     <>
       {!hasQuery && <SearchMarqueeBar />}
 
-      <div className="min-h-screen bg-[#FFF0FA] dark:bg-brand-pink-bg-dark text-black dark:text-white transition-colors">
-        {!hasQuery ? (
-          <section className="relative overflow-hidden border-b-4 border-black dark:border-brand-pink/30">
-            <div className="noise-overlay absolute inset-0 opacity-25 pointer-events-none z-0" />
-            <span
-              className="absolute right-8 top-1/2 -translate-y-1/2 font-jocham text-[160px] text-brand-pink/5 dark:text-brand-pink/8 leading-none select-none pointer-events-none z-0"
-              aria-hidden="true"
-            >
-              ✦
-            </span>
-            <div className="absolute top-10 left-10 w-20 h-20 border-4 border-brand-pink/10 rotate-12 pointer-events-none z-0" />
-            <div className="absolute bottom-8 right-1/4 w-10 h-10 border-4 border-brand-pink/10 -rotate-6 pointer-events-none z-0" />
+      <div className="bg-grid min-h-screen w-full bg-brand-light-surface-0 px-4 py-10 pb-20 text-brand-black transition-colors sm:px-8 lg:px-20 dark:bg-brand-dark-surface-0 dark:text-brand-white">
+        <div className="mx-auto max-w-7xl">
+          {!hasQuery ? (
+            <div className="flex flex-col items-center gap-8 py-6">
+              <PageTitle title={t("title")} />
 
-            <div className="relative z-10 py-20 px-4 sm:px-8 text-center">
-              <p className="font-poppins text-[10px] uppercase tracking-[0.45em] text-brand-pink/60 dark:text-brand-pink/50 mb-3">
-                ✦ Serena Glasses ✦
-              </p>
-              <h1 className="font-jocham text-6xl sm:text-8xl uppercase text-black dark:text-white leading-none mb-10">
-                {t("title")}
-              </h1>
-              <HeroSearchInput
-                value={query}
-                onChange={handleChange}
-                onClear={handleClearSearch}
-                loading={isFetching && debouncedQ.length >= 2}
-                inputRef={inputRef}
-              />
-              <p className="font-poppins text-[10px] uppercase tracking-widest text-black/30 dark:text-white/30 mt-4">
-                {t("promptShort")}
-              </p>
-              <SearchCategoryChips onSelect={handleCategorySelect} />
-            </div>
-          </section>
-        ) : (
-          <section className="border-b-4 border-black dark:border-brand-pink/30 bg-brand-pink-light/30 dark:bg-brand-pink-dark/30 py-6 px-4 sm:px-8 lg:px-20">
-            <div className="max-w-7xl mx-auto">
-              <div className="flex flex-col sm:flex-row sm:items-end gap-4 mb-5">
-                <h1 className="font-jocham text-4xl sm:text-5xl uppercase text-black dark:text-white leading-none">
-                  {t("results.title")}{" "}
-                  <span className="font-yellowtail text-brand-pink normal-case">
-                    &ldquo;{effectiveLabel}&rdquo;
-                  </span>
-                </h1>
-                {!isFetching && results.length > 0 && (
-                  <p className="text-gray-500 dark:text-gray-400 font-poppins text-sm sm:mb-1 shrink-0" aria-live="polite" aria-atomic="true">
-                    {t("results.count", { count: results.length })}
+              <Y2KPanel className="w-full max-w-3xl">
+                <Y2KPanelHeader
+                  left={
+                    <span className={Y2K_PANEL_TITLE_CLASS}>
+                      ✦ Serena Glasses ✦
+                    </span>
+                  }
+                />
+                <div className="flex flex-col items-center px-6 py-10 text-center sm:px-10 sm:py-12">
+                  <HeroSearchInput
+                    value={query}
+                    onChange={handleChange}
+                    onClear={handleClearSearch}
+                    loading={isFetching && debouncedQ.length >= 2}
+                    inputRef={inputRef}
+                  />
+                  <p className="mt-4 font-mono text-xs font-bold tracking-widest text-brand-black/55 uppercase dark:text-brand-pink-light/70">
+                    {t("promptShort")}
                   </p>
+                  <SearchCategoryChips onSelect={handleCategorySelect} />
+                </div>
+              </Y2KPanel>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-8">
+              <Y2KPanel>
+                <Y2KPanelHeader
+                  left={
+                    <h1 className={`truncate ${Y2K_PANEL_TITLE_CLASS}`}>
+                      {t("results.title")} “{effectiveLabel}”
+                    </h1>
+                  }
+                  right={
+                    !isFetching && results.length > 0 ? (
+                      <span
+                        className="rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 px-2.5 py-1 font-mono text-xs font-black text-brand-black uppercase dark:bg-brand-dark-surface-0 dark:text-brand-white"
+                        aria-live="polite"
+                        aria-atomic="true"
+                      >
+                        {t("results.count", { count: results.length })}
+                      </span>
+                    ) : undefined
+                  }
+                />
+                <div className="px-5 pt-2 pb-5">
+                  <CompactSearchBar
+                    value={query}
+                    onChange={handleChange}
+                    onClear={handleClearSearch}
+                    loading={isFetching}
+                    inputRef={inputRef}
+                  />
+                </div>
+              </Y2KPanel>
+
+              <div aria-live="polite" aria-busy={isFetching}>
+                {isEmpty ? (
+                  <SearchEmptyState query={effectiveLabel} onClear={handleClearSearch} />
+                ) : isFetching ? (
+                  <SearchResultSkeletons />
+                ) : (
+                  <SearchResultGrid results={results} />
                 )}
               </div>
-              <CompactSearchBar
-                value={query}
-                onChange={handleChange}
-                onClear={handleClearSearch}
-                loading={isFetching}
-                inputRef={inputRef}
-              />
             </div>
-          </section>
-        )}
-
-        {hasQuery && (
-          <div className="py-10 px-4 sm:px-8 lg:px-20" aria-live="polite" aria-busy={isFetching}>
-            <div className="max-w-7xl mx-auto">
-              {isEmpty ? (
-                <SearchEmptyState query={effectiveLabel} onClear={handleClearSearch} />
-              ) : isFetching ? (
-                <SearchResultSkeletons />
-              ) : (
-                <SearchResultGrid results={results} />
-              )}
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </>
   );
