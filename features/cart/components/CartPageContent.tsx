@@ -7,6 +7,7 @@
  *
  * Usado em: rota /cart (desktop).
  */
+import clsx from "clsx";
 import Image from "next/image";
 import { AnimatePresence, m } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
@@ -16,7 +17,7 @@ import OrderSummarySidebar from "@features/checkout/components/OrderSummarySideb
 import { SmartLink } from "@shared/components/SmartLink";
 import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
 import type { CartItem } from "../types/cart.types";
 
@@ -48,7 +49,7 @@ export default function CartPageContent({
             <Y2KPanel>
               <Y2KPanelHeader
                 left={
-                  <span className="font-mono text-xs font-extrabold tracking-widest text-brand-black uppercase">
+                  <span className={Y2K_PANEL_TITLE_CLASS}>
                     {t("cart.title")}
                   </span>
                 }
@@ -66,7 +67,7 @@ export default function CartPageContent({
                 <p className="mb-8 font-inter text-sm text-brand-black/65 dark:text-brand-white/70">
                   {t("cart.emptyDesc")}
                 </p>
-                <Y2KButton href="/" variant="primary" size="lg">
+                <Y2KButton href="/products" variant="primary" size="lg">
                   {t("cart.viewProducts")} →
                 </Y2KButton>
               </div>
@@ -87,7 +88,7 @@ export default function CartPageContent({
                         left={
                           <div className="min-w-0">
                             <SmartLink href={`/products/${item.slug}`}>
-                              <h3 className="truncate font-poppins text-sm font-extrabold text-brand-black transition-colors hover:text-brand-light-surface-0 sm:text-base">
+                              <h3 className={clsx("truncate transition-colors hover:text-brand-light-surface-0", Y2K_PANEL_TITLE_CLASS)}>
                                 {item.name}
                               </h3>
                             </SmartLink>
@@ -106,7 +107,7 @@ export default function CartPageContent({
                         right={
                           <ButtonIconY2K
                             icon={Trash2}
-                            label={t("cart.removeItem")}
+                            label={`${t("cart.removeItem")}: ${item.name}`}
                             variant="sm"
                             onClick={() => removeItem(item.variantId)}
                           />
@@ -136,12 +137,12 @@ export default function CartPageContent({
                               type="button"
                               onClick={() => changeQty(item.variantId, -1)}
                               aria-label={t("cart.decreaseQty")}
-                              className="cursor-pointer border-r-2 border-brand-black/75 px-3 py-2 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
+                              className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center border-r-2 border-brand-black/75 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
                             >
-                              <Minus size={12} strokeWidth={3} aria-hidden="true" />
+                              <Minus size={14} strokeWidth={3} aria-hidden="true" />
                             </button>
                             <span
-                              className="min-w-10 px-4 py-1.5 text-center font-mono text-sm font-black text-brand-black dark:text-brand-white"
+                              className="min-w-10 px-3 py-1.5 text-center font-mono text-sm font-black text-brand-black dark:text-brand-white"
                               aria-live="polite"
                             >
                               {item.quantity}
@@ -150,9 +151,9 @@ export default function CartPageContent({
                               type="button"
                               onClick={() => changeQty(item.variantId, 1)}
                               aria-label={t("cart.increaseQty")}
-                              className="cursor-pointer border-l-2 border-brand-black/75 px-3 py-2 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
+                              className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center border-l-2 border-brand-black/75 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
                             >
-                              <Plus size={12} strokeWidth={3} aria-hidden="true" />
+                              <Plus size={14} strokeWidth={3} aria-hidden="true" />
                             </button>
                           </div>
 

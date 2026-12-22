@@ -8,10 +8,10 @@ import { Check, InfoIcon, ShoppingCart } from "lucide-react";
 import { CreditCardIcon } from "@heroicons/react/24/solid";
 import { useTranslation } from "react-i18next";
 import { formatInstallment, formatPrice } from "@features/products/utils/formatPrice";
-import type { Product } from "@features/products/types/product.types";
-import { ProductBadgeY2K } from "./ProductBadge";
-import type { IndexedVariant } from "./ProductCardParts";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
+import { ProductBadgeY2K } from "./ProductBadge";
+import type { Product } from "@features/products/types/product.types";
+import type { IndexedVariant } from "./ProductCardParts";
 
 export function ProductCardPriceAndSwatches({
   product,
@@ -162,32 +162,22 @@ export function ProductCardActions({
         <div className="absolute top-0 left-0 -z-1 h-[75%] w-[96%] rounded-t-md rounded-br-xl bg-brand-white/30 transition-all duration-300" />
         <div className="absolute top-0 left-0 -z-1 h-full w-full rounded-md border-2 border-t-brand-black/20 border-r-brand-black/40 border-b-brand-black/20 border-l-brand-black/40" />
       </button>
-      {/* <div className="flex flex-col gap-4"> */}
       <Y2KButton
-        href={"/cart"}
-        onClick={onBuyNow}
+        href="/checkout"
+        onClick={(e) => {
+          if (!inStock) {
+            e.preventDefault();
+            return;
+          }
+          onBuyNow();
+        }}
         variant="primary"
         size="lg"
         fullWidth
         disabled={!inStock}
-        className={clsx(
-          "group relative isolate mt-2 w-full rounded-md border-3 border-brand-pink/90 bg-brand-black/90 py-2",
-          "dark:border-brand-black/50 dark:bg-brand-pink-light/90 dark:hover:border-brand-purple",
-          inStock ? "cursor-pointer transition-all duration-300 hover:bg-brand-black" : "cursor-not-allowed opacity-50",
-        )}
+        className="mt-2 py-2"
       >
-        <div className="relative flex h-full w-full items-center justify-center">
-          <p className="font-mono font-extrabold tracking-widest text-brand-white/90 uppercase transition-all duration-300 group-hover:text-brand-pink dark:text-brand-black/90 dark:group-hover:dark:text-brand-purple/90">
-            {t("page.buyNow")}
-          </p>
-          <span
-            aria-hidden="true"
-            className="absolute font-mono font-extrabold tracking-widest text-transparent uppercase blur-[2px] transition-all duration-300 group-hover:text-brand-pink/75 dark:group-hover:dark:text-brand-pink-light/50"
-          >
-            {t("page.buyNow")}
-          </span>
-        </div>
-
+        {t("page.buyNow")}
       </Y2KButton>
 
     </div>

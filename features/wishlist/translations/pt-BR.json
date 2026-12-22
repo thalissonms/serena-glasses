@@ -15,7 +15,8 @@
     "itemCount_other": "{{count}} itens",
     "emptyTitle": "Nenhum favorito ainda",
     "emptyHint": "Clique no ♡ nos produtos",
-    "viewAllProducts": "Ver todos os produtos"
+    "viewAllFavorites": "Ver todos favoritados",
+    "moreCount": "+{{count}} favoritados"
   },
   "listAriaLabel": "Produtos favoritos",
   "removeAriaLabel": "Remover {{name}} dos favoritos"

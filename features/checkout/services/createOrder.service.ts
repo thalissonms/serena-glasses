@@ -3,7 +3,7 @@
  */
 import { NextResponse } from "next/server";
 import { getSetting } from "@features/admin/services/siteSettings.service";
-import { PaymentMethod } from "@features/checkout/consts/checkout.const";
+import { calculatePixDiscount, PaymentMethod } from "@features/checkout/consts/checkout.const";
 import type { CheckoutCreateInput } from "@features/checkout/schemas/checkoutCreate.schema";
 import { dispatchOrderPayment } from "@features/checkout/services/createOrderPayment";
 import {
@@ -133,7 +133,12 @@ export async function handleCreateOrder(payload: CheckoutCreateInput): Promise<N
     }
   }
 
-  const serverTotal = serverSubtotal - serverDiscount + serverShipping;
+  const pixDiscount =
+    payment.method === PaymentMethod.PIX
+      ? calculatePixDiscount(serverSubtotal - serverDiscount)
+      : 0;
+  const totalDiscount = serverDiscount + pixDiscount;
+  const serverTotal = Math.max(0, serverSubtotal - totalDiscount + serverShipping);
   if (serverTotal <= 0) {
     return NextResponse.json({ error: "Total do pedido inválido." }, { status: 400 });
   }
@@ -156,7 +161,7 @@ export async function handleCreateOrder(payload: CheckoutCreateInput): Promise<N
       cep: address.cep, street: address.street, street_number: address.number,
       complement: address.complement || null, neighborhood: address.neighborhood, city: address.city, state: address.state,
       payment_method: payment.method, installments: installmentsValue, subtotal: serverSubtotal,
-      discount: serverDiscount, shipping: serverShipping, total: serverTotal,
+      discount: totalDiscount, shipping: serverShipping, total: serverTotal,
       shipping_service_id: shippingServiceId, shipping_service_name: shippingServiceName,
       coupon_code: couponCode ?? null, anonymous_id: anonymousId || null, expires_at: expiresAt, payment_attempts: 0,
     })

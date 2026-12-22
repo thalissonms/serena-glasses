@@ -50,6 +50,7 @@
     "calculateAtAddress": "Calculado en la dirección",
     "optionsTitle": "Opciones de envío",
     "quoteError": "Error al calcular el envío. Inténtalo de nuevo.",
+    "retry": "Intentar de nuevo",
     "deliveryDays_one": "1 día hábil",
     "deliveryDays_other": "{{count}} días hábiles"
   },

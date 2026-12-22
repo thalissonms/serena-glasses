@@ -81,7 +81,14 @@ export function Y2KButton({
   const inner = (
     <>
       <span className="relative z-10 flex items-center justify-center gap-2 whitespace-nowrap">
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : children}
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <span className="sr-only">{children}</span>
+          </>
+        ) : (
+          children
+        )}
       </span>
       <span
         aria-hidden="true"

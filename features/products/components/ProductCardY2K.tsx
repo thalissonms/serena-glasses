@@ -41,7 +41,7 @@ export default function ProductCardY2K({ product, index }: ProductCardProps) {
   }, [indexedColors]);
 
   const [selectedColorIndex, setSelectedColorIndex] = useState(initialColor);
-  const { inStock, added, addToCart, buyNow } = useAddToCart(product, selectedColorIndex);
+  const { inStock, added, addToCart, addToCartSilent } = useAddToCart(product, selectedColorIndex);
   const openModal = useProductModal((state) => state.openModal);
 
   return (
@@ -123,7 +123,7 @@ export default function ProductCardY2K({ product, index }: ProductCardProps) {
           added={added}
           onOpenModal={() => openModal(product)}
           onAddToCart={addToCart}
-          onBuyNow={buyNow}
+          onBuyNow={addToCartSilent}
         />
       </div>
     </m.div>

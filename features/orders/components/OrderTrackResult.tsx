@@ -12,7 +12,7 @@ import { CreditCard, MapPin, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { isOrderStatus, type OrderStatus } from "@features/orders/consts/orders.const";
 import { formatPrice } from "@features/products/utils/formatPrice";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
 import { OrderTrackTimeline } from "./OrderTrackTimeline";
 import type { OrderTrackingEvent, TrackOrderData } from "@features/orders/types/order.types";
@@ -67,7 +67,7 @@ export default function OrderTrackResult({
       <Y2KPanel>
         <Y2KPanelHeader
           left={
-            <span className="font-mono text-xs font-extrabold tracking-widest text-brand-black uppercase">
+            <span className={Y2K_PANEL_TITLE_CLASS}>
               {t("orderTrack.orderNumberLabel")}
             </span>
           }
@@ -102,8 +102,8 @@ export default function OrderTrackResult({
         <Y2KPanelHeader
           left={
             <div className="flex items-center gap-2">
-              <Package size={15} className="text-brand-black" aria-hidden="true" />
-              <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+              <Package size={18} className="shrink-0 text-brand-black" aria-hidden="true" />
+              <h2 className={Y2K_PANEL_TITLE_CLASS}>
                 {t("orderTrack.itemsTitle")}
               </h2>
             </div>
@@ -138,8 +138,8 @@ export default function OrderTrackResult({
         <Y2KPanelHeader
           left={
             <div className="flex items-center gap-2">
-              <MapPin size={15} className="text-brand-black" aria-hidden="true" />
-              <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+              <MapPin size={18} className="shrink-0 text-brand-black" aria-hidden="true" />
+              <h2 className={Y2K_PANEL_TITLE_CLASS}>
                 {t("orderTrack.addressTitle")}
               </h2>
             </div>
@@ -166,8 +166,8 @@ export default function OrderTrackResult({
         <Y2KPanelHeader
           left={
             <div className="flex items-center gap-2">
-              <CreditCard size={15} className="text-brand-black" aria-hidden="true" />
-              <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+              <CreditCard size={18} className="shrink-0 text-brand-black" aria-hidden="true" />
+              <h2 className={Y2K_PANEL_TITLE_CLASS}>
                 {t("orderTrack.paymentTitle")}
               </h2>
             </div>

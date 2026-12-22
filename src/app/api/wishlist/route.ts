@@ -1,7 +1,12 @@
 ﻿/**
- * Endpoints `GET`/`POST`/`DELETE /api/wishlist` — gerencia lista de desejos por `anonymous_id`.
+ * API: /api/wishlist — gerencia a lista de desejos por anonymous_id (GET/POST/DELETE).
+ *
+ * Retorna resumo leve por padrão ou produtos completos de domínio quando full=1.
+ *
+ * Usado em: useWishlist, WishlistDropdown, WishlistPageContent e WishlistMobileContent.
  */
 import { NextRequest, NextResponse } from "next/server";
+import { getProductsByIds } from "@features/products/services/productService";
 import {
   wishlistAnonymousIdSchema,
   wishlistMutationSchema,
@@ -15,6 +20,32 @@ export async function GET(req: NextRequest) {
   const parsedId = wishlistAnonymousIdSchema.safeParse(anonymousId);
   if (!parsedId.success) {
     return NextResponse.json({ error: "Identificador inválido" }, { status: 400 });
+  }
+
+  const includeFull = req.nextUrl.searchParams.get("full") === "1";
+
+  if (includeFull) {
+    const { data: rows, error: wishlistError } = await getSupabaseServer()
+      .from("wishlist_items")
+      .select("id, product_id")
+      .eq("anonymous_id", parsedId.data);
+
+    if (wishlistError) {
+      console.error("[wishlist/GET] db error:", wishlistError.message);
+      return NextResponse.json({ error: "Erro ao carregar wishlist" }, { status: 500 });
+    }
+
+    const items = rows ?? [];
+    const products = await getProductsByIds(items.map((r) => r.product_id));
+    const productMap = new Map(products.map((p) => [p.id, p]));
+
+    return NextResponse.json(
+      items.map((r) => ({
+        id: r.id,
+        product_id: r.product_id,
+        product: productMap.get(r.product_id) ?? null,
+      })),
+    );
   }
 
   const { data, error } = await getSupabaseServer()

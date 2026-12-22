@@ -43,7 +43,7 @@ export function InstallmentsModuleMobile({
     value: String(n),
     label: t("payment.installmentOption", {
       count: n,
-      price: formatPrice(subtotal / n),
+      price: formatPrice(Math.ceil(subtotal / n)),
     }),
   }));
 

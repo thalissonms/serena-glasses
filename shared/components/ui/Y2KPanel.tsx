@@ -35,6 +35,12 @@ export function Y2KPanel({ children, size = "default", className }: Y2KPanelProp
   );
 }
 
+export const Y2K_PANEL_TITLE_CLASS =
+  "font-mono text-base font-black tracking-wider text-brand-black uppercase sm:text-lg";
+
+export const Y2K_PANEL_TITLE_MOBILE_CLASS =
+  "font-mono text-sm font-black tracking-wider text-brand-black uppercase sm:text-base";
+
 interface Y2KPanelHeaderProps {
   left?: ReactNode;
   right?: ReactNode;
@@ -62,8 +68,8 @@ export function Y2KPanelHeader({
           className={clsx(
             "relative isolate bg-brand-pink/75 dark:bg-brand-pink/80",
             isMobile
-              ? "rounded-e-md rounded-tl-md rounded-bl-sm px-2.5 py-2"
-              : "rounded-e-lg rounded-tl-lg rounded-bl-sm px-3.5 py-2.5",
+              ? "rounded-e-md rounded-tl-md rounded-bl-sm pt-1.5 pr-2.5 pb-2.5 pl-3"
+              : "rounded-e-lg rounded-tl-lg rounded-bl-sm pt-2 pr-3.5 pb-3 pl-4",
           )}
         >
           <div className="relative z-10 flex items-center justify-between gap-2">
@@ -73,8 +79,8 @@ export function Y2KPanelHeader({
           <div
             aria-hidden="true"
             className={clsx(
-              "pointer-events-none absolute top-0 right-0 z-0 h-[85%] w-[97%] bg-brand-white/30",
-              isMobile ? "rounded-bl-md" : "rounded-bl-lg",
+              "pointer-events-none absolute top-0 right-0 z-0 bg-brand-white/30",
+              isMobile ? "bottom-1 left-1.5 rounded-bl-md" : "bottom-1.5 left-2 rounded-bl-lg",
             )}
           />
         </div>

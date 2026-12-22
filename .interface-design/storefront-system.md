@@ -28,3 +28,7 @@ Interface Design guidelines for Serena Glasses Public Storefront.
   - Headlines/Logos: `font-family-shrikhand` (Bubble/Retro)
   - Text/Descriptions: `font-family-poppins`
   - Labels/Tags/Metadata: `font-mono`
+- **Reusable Panel, Button & Price Primitives (`shared/components/ui/`):**
+  - `Y2KPanel` + `Y2KPanelHeader` replicate `ProductCardHeader`'s double-offset pink glossy strip (`pt-1 pr-[2.5%]` preserved intentionally) with fixed-pixel specular bevel insets (`left-1.5 bottom-1` mobile / `left-2 bottom-1.5` desktop) keeping all header content strictly inside the lighter-pink area, and standardized square headings via `Y2K_PANEL_TITLE_CLASS` (`font-mono text-base font-black tracking-wider text-brand-black uppercase sm:text-lg`) and `Y2K_PANEL_TITLE_MOBILE_CLASS` (`sm:text-base`).
+  - `Y2KButton` provides beveled glossy `primary`/`secondary`/`ghost` CTAs (delegating internal `href` to `SmartLink` for `@modal` compatibility); `Y2KPrice` renders the stacked Jocham yellow/pink price with optional struck-through `compareAtCents` and `sr-only` accessibility text.
+  - `StorefrontLoader` (`shared/components/ui/StorefrontLoader.tsx`) provides a full-screen (`fixed inset-0 z-[100]`) SSR/hydration splash combining light/dark Serena logo (`public/logos/`) and `/loaders/sparkles-loader.gif`, covering navbar and footer until content mounts.

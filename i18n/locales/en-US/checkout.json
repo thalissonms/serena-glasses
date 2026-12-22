@@ -50,6 +50,7 @@
     "calculateAtAddress": "Calculated at address step",
     "optionsTitle": "Shipping options",
     "quoteError": "Error calculating shipping. Please try again.",
+    "retry": "Try again",
     "deliveryDays_one": "1 business day",
     "deliveryDays_other": "{{count}} business days"
   },

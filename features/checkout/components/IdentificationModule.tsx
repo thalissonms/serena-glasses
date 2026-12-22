@@ -34,7 +34,12 @@ export function IdentificationModule({ nextStep }: { nextStep?: () => void }) {
           placeholder={t("identification.emailPlaceholder")}
           required
         />
-        <RHFPhoneInput name="identification.phone" label={t("identification.phone")} required />
+        <RHFPhoneInput
+          name="identification.phone"
+          label={t("identification.phone")}
+          required
+          className="sm:col-span-2"
+        />
       </div>
     </Y2KPanel>
   );

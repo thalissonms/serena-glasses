@@ -10,7 +10,7 @@
 import clsx from "clsx";
 import { Radio, Truck } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 import type { OrderTrackingEvent } from "@features/orders/types/order.types";
 
 export function OrderTrackTimeline({
@@ -32,8 +32,8 @@ export function OrderTrackTimeline({
           <Y2KPanelHeader
             left={
               <div className="flex items-center gap-2">
-                <Truck size={15} className="text-brand-black" aria-hidden="true" />
-                <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+                <Truck size={18} className="shrink-0 text-brand-black" aria-hidden="true" />
+                <h2 className={Y2K_PANEL_TITLE_CLASS}>
                   {t("orderTrack.trackingTitle")}
                 </h2>
               </div>
@@ -59,8 +59,8 @@ export function OrderTrackTimeline({
           <Y2KPanelHeader
             left={
               <div className="flex items-center gap-2">
-                <Radio size={15} className="text-brand-black" aria-hidden="true" />
-                <h2 className="font-poppins text-xs font-black tracking-wider text-brand-black uppercase">
+                <Radio size={18} className="shrink-0 text-brand-black" aria-hidden="true" />
+                <h2 className={Y2K_PANEL_TITLE_CLASS}>
                   {t("orderTrack.historyTitle")}
                 </h2>
               </div>

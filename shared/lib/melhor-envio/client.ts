@@ -51,6 +51,11 @@ async function refreshAccessToken(): Promise<string> {
 
   if (!res.ok) {
     const text = await res.text();
+    if (res.status === 400 || res.status === 401) {
+      throw new Error(
+        `Melhor Envio OAuth refresh_token expired or invalid — reconnect via /admin (${res.status}): ${text}`,
+      );
+    }
     throw new Error(`ME token refresh failed (${res.status}): ${text}`);
   }
 
@@ -74,6 +79,9 @@ async function refreshAccessToken(): Promise<string> {
 }
 
 async function getAccessToken(): Promise<string> {
+  if (process.env.MELHOR_ENVIO_ENV !== "production" && process.env.MELHOR_ENVIO_ACCESS_TOKEN) {
+    return process.env.MELHOR_ENVIO_ACCESS_TOKEN;
+  }
   if (cachedToken && Date.now() < cachedToken.expires_at) {
     return cachedToken.access_token;
   }

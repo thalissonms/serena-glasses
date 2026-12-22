@@ -57,7 +57,7 @@ export const NavActions = () => {
 
   return (
     <>
-      <div className="gap-3 hidden md:flex items-center ml-4">
+      <div className="gap-3 hidden md:flex items-center ml-0 2xl:ml-4">
 
         {/* Wishlist — caso especial: tem dropdown + ref */}
         <div ref={wishlistRef} className="relative flex items-center">
