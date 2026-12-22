@@ -19,7 +19,7 @@ export function StorefrontLoader() {
       <div className="relative isolate flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/20 blur-[110px] sm:h-108 sm:w-108 md:h-120 md:w-120 dark:bg-brand-purple/35"
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/20 blur-[110px] sm:h-108 sm:w-108 md:h-120 md:w-120 dark:bg-brand-purple/15"
         />
         <Image
           src="/loaders/sparkles-logo-loader.svg"
