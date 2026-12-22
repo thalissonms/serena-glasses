@@ -14,30 +14,30 @@ export function StorefrontLoader() {
       role="status"
       aria-live="polite"
       aria-label="Carregando"
-      className="bg-grid fixed inset-0 z-100 flex items-center justify-center bg-brand-light-surface-0 px-6 dark:bg-brand-dark-surface-0"
+      className="bg-grid fixed inset-0 z-100 flex items-center justify-center overflow-hidden bg-brand-light-surface-0 px-6 dark:bg-brand-dark-surface-0"
     >
       <div className="relative isolate flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/20 blur-[80px] sm:h-72 sm:w-72 md:h-80 md:w-80 dark:bg-brand-purple/35"
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/20 blur-[110px] sm:h-108 sm:w-108 md:h-120 md:w-120 dark:bg-brand-purple/35"
         />
         <Image
           src="/loaders/sparkles-logo-loader.svg"
           alt="Serena Glasses"
-          width={576}
-          height={576}
+          width={864}
+          height={864}
           priority
           unoptimized
-          className="relative z-10 h-auto w-96 max-w-[90vw] translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-128 md:w-144 dark:hidden"
+          className="relative z-10 h-auto w-144 shrink-0 translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-192 md:w-216 dark:hidden"
         />
         <Image
           src="/loaders/sparkles-logo-loader-dark.svg"
           alt="Serena Glasses"
-          width={576}
-          height={576}
+          width={864}
+          height={864}
           priority
           unoptimized
-          className="relative z-10 hidden h-auto w-96 max-w-[90vw] translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-128 md:w-144 dark:block"
+          className="relative z-10 hidden h-auto w-144 shrink-0 translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-192 md:w-216 dark:block"
         />
       </div>
     </div>
