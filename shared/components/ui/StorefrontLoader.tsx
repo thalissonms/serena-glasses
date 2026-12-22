@@ -19,7 +19,7 @@ export function StorefrontLoader() {
       <div className="relative isolate flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -z-10 h-64 w-64 rounded-full bg-brand-pink/40 blur-[80px] sm:h-72 sm:w-72 md:h-80 md:w-80 dark:bg-brand-purple/60"
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/20 blur-[80px] sm:h-72 sm:w-72 md:h-80 md:w-80 dark:bg-brand-purple/35"
         />
         <Image
           src="/loaders/sparkles-logo-loader.svg"
@@ -28,7 +28,7 @@ export function StorefrontLoader() {
           height={576}
           priority
           unoptimized
-          className="relative z-10 h-auto w-96 max-w-[90vw] object-contain sm:w-128 md:w-144 dark:hidden"
+          className="relative z-10 h-auto w-96 max-w-[90vw] translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-128 md:w-144 dark:hidden"
         />
         <Image
           src="/loaders/sparkles-logo-loader-dark.svg"
@@ -37,7 +37,7 @@ export function StorefrontLoader() {
           height={576}
           priority
           unoptimized
-          className="relative z-10 hidden h-auto w-96 max-w-[90vw] object-contain sm:w-128 md:w-144 dark:block"
+          className="relative z-10 hidden h-auto w-96 max-w-[90vw] translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-128 md:w-144 dark:block"
         />
       </div>
     </div>
