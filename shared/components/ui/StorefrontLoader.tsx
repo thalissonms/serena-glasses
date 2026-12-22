@@ -19,25 +19,25 @@ export function StorefrontLoader() {
       <div className="relative isolate flex items-center justify-center">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -z-10 h-56 w-56 rounded-full bg-brand-pink/40 blur-[72px] sm:h-64 sm:w-64 dark:bg-brand-purple/60"
+          className="pointer-events-none absolute -z-10 h-64 w-64 rounded-full bg-brand-pink/40 blur-[80px] sm:h-72 sm:w-72 md:h-80 md:w-80 dark:bg-brand-purple/60"
         />
         <Image
           src="/loaders/sparkles-logo-loader.svg"
           alt="Serena Glasses"
-          width={240}
-          height={240}
+          width={576}
+          height={576}
           priority
           unoptimized
-          className="relative z-10 h-auto w-44 object-contain sm:w-52 dark:hidden"
+          className="relative z-10 h-auto w-96 max-w-[90vw] object-contain sm:w-128 md:w-144 dark:hidden"
         />
         <Image
           src="/loaders/sparkles-logo-loader-dark.svg"
           alt="Serena Glasses"
-          width={240}
-          height={240}
+          width={576}
+          height={576}
           priority
           unoptimized
-          className="relative z-10 hidden h-auto w-44 object-contain sm:w-52 dark:block"
+          className="relative z-10 hidden h-auto w-96 max-w-[90vw] object-contain sm:w-128 md:w-144 dark:block"
         />
       </div>
     </div>
