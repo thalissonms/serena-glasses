@@ -1,11 +1,14 @@
+"use client";
 /**
  * Component: StoriesListClient — grid de home_stories com reordenação DnD e ações CRUD.
+ *
+ * Persiste ordem via POST /api/admin/home-stories/reorder e confirma exclusões
+ * utilizando o Modal Cyber Terminal.
+ *
+ * Usado em: src/app/admin/(app)/stories/page.tsx.
  */
-"use client";
-
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import {
   closestCenter,
   DndContext,
@@ -15,7 +18,10 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { arrayMove, rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@features/admin/components/primitives/Button";
+import { Modal } from "@features/admin/components/primitives/Modal";
 import { StoryCard } from "@features/admin/components/stories/StoryCard";
 import type { HomeStoryRow } from "@features/home/types/homeStory.types";
 
@@ -27,6 +33,7 @@ export default function StoriesListClient({ stories: initial }: Props) {
   const router = useRouter();
   const [stories, setStories] = useState(initial);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<HomeStoryRow | null>(null);
   const [reordering, setReordering] = useState(false);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -60,14 +67,17 @@ export default function StoriesListClient({ stories: initial }: Props) {
     [stories, initial],
   );
 
-  async function handleDelete(id: string) {
-    if (!confirm("Deletar este story permanentemente?")) return;
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    const id = deleteTarget.id;
     setDeleting(id);
     try {
       const res = await fetch(`/api/admin/home-stories/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error();
       setStories((prev) => prev.filter((s) => s.id !== id));
+      setDeleteTarget(null);
       toast.success("Story removido");
+      router.refresh();
     } catch {
       toast.error("Falha ao remover story");
     } finally {
@@ -77,6 +87,40 @@ export default function StoriesListClient({ stories: initial }: Props) {
 
   return (
     <div className="space-y-6">
+      <Modal
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Deletar Story"
+        description="Esta ação remove o story permanentemente."
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              loading={Boolean(deleteTarget && deleting === deleteTarget.id)}
+              onClick={confirmDelete}
+            >
+              <Trash2 size={14} />
+              Deletar
+            </Button>
+          </>
+        }
+      >
+        <p className="font-mono text-[13px] text-white/60">
+          Deletar o story{" "}
+          <span className="text-white font-bold">
+            {deleteTarget?.title_pt || deleteTarget?.id.slice(0, 8)}
+          </span>
+          ?
+        </p>
+      </Modal>
+
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-0">
         <div>
           <h1 className="font-shrikhand text-3xl text-white tracking-wider">STORIES</h1>
@@ -110,7 +154,7 @@ export default function StoriesListClient({ stories: initial }: Props) {
                   key={s.id}
                   story={s}
                   onEdit={(id) => router.push(`/admin/stories/${id}`)}
-                  onDelete={handleDelete}
+                  onDelete={(id) => setDeleteTarget(stories.find((item) => item.id === id) ?? null)}
                   isDeleting={deleting === s.id}
                 />
               ))}

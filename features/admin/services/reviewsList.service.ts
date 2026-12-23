@@ -1,5 +1,9 @@
 /**
- * Service: getAdminReviewsList — carrega avaliações para moderação no painel admin.
+ * Service: reviewsList — carrega avaliações e convites pendentes para moderação no admin.
+ *
+ * Inclui review_submitted_at para distinguir convites não respondidos de avaliações enviadas.
+ *
+ * Usado em: src/app/admin/(app)/reviews/page.tsx.
  */
 import type { ReviewRow } from "@features/admin/components/reviews/ReviewsListClient";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
@@ -8,7 +12,7 @@ export async function getAdminReviewsList(): Promise<ReviewRow[]> {
   const { data: rawReviews } = await getSupabaseServer()
     .from("product_reviews")
     .select(
-      "id, product_id, author_name, rating, comment, status, verified, created_at, city, purchased_at, products(name, product_images(url, position))",
+      "id, product_id, author_name, rating, comment, status, verified, created_at, city, purchased_at, review_submitted_at, products(name, product_images(url, position))",
     )
     .order("created_at", { ascending: false })
     .limit(200);
@@ -34,8 +38,9 @@ export async function getAdminReviewsList(): Promise<ReviewRow[]> {
       status: r.status ?? "pending",
       verified: r.verified ?? null,
       created_at: r.created_at ?? null,
-      city: (r as { city?: string | null }).city ?? null,
-      purchased_at: (r as { purchased_at?: string | null }).purchased_at ?? null,
+      city: r.city ?? null,
+      purchased_at: r.purchased_at ?? null,
+      review_submitted_at: r.review_submitted_at ?? null,
     };
   });
 }

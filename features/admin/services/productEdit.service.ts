@@ -36,6 +36,7 @@ export interface ProductEditData {
   seo_description: string | null;
   seo_keywords: string[] | null;
   max_installments: number;
+  active: boolean;
   featured: boolean;
   is_new: boolean;
   is_sale: boolean;
@@ -51,7 +52,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     .select(
       `
       id, name, slug, code, description, short_description,
-      price, compare_at_price, max_installments, featured, is_new, is_sale, is_outlet, category_id,
+      price, compare_at_price, max_installments, active, featured, is_new, is_sale, is_outlet, category_id,
       categories ( id, slug, name_pt, name_en, name_es ),
       product_subcategories ( subcategory_id ),
       frame_shape, frame_material, lens_type,
@@ -145,6 +146,7 @@ export async function getProductForEdit(id: string): Promise<ProductEditData | n
     seo_description: product.seo_description,
     seo_keywords: product.seo_keywords,
     max_installments: product.max_installments,
+    active: Boolean(product.active),
     featured: Boolean(product.featured),
     is_new: Boolean(product.is_new),
     is_sale: Boolean(product.is_sale),

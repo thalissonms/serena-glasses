@@ -1,6 +1,10 @@
 /**
- * Endpoints `PATCH`/`DELETE /api/admin/reviews/[id]` — modera ou exclui avaliações no admin.
- * Exige que a avaliação tenha sido enviada pelo cliente antes de aprovar e recalcula média em approve/reject/delete.
+ * Route: PATCH/DELETE /api/admin/reviews/[id] — modera ou exclui avaliações no admin.
+ *
+ * Valida UUID em ambos os verbos, exige review_submitted_at antes de aprovar
+ * e recalcula média/contagem do produto afetado.
+ *
+ * Usado em: ReviewsListClient.
  */
 import { NextResponse } from "next/server";
 import { adminReviewPatchSchema } from "@features/reviews/schemas/review.schema";
@@ -82,6 +86,9 @@ export const PATCH = withAdmin<{ id: string }>(async (req, { params }) => {
 
 export const DELETE = withAdmin<{ id: string }>(async (_req, { params }) => {
   const { id } = await params;
+  if (!dbIdSchema.safeParse(id).success) {
+    return NextResponse.json({ error: "ID de avaliação inválido" }, { status: 400 });
+  }
   const supabase = getSupabaseServer();
 
   const { data: review } = await supabase

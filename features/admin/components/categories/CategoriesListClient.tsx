@@ -1,11 +1,22 @@
-/**
- * Component: CategoriesListClient — árvore reordenável de categorias e subcategorias no painel admin.
- */
 "use client";
-
+/**
+ * Component: CategoriesListClient — árvore reordenável de categorias e subcategorias no admin.
+ *
+ * Exibe contagem de produtos vinculados por categoria, suporta drag-and-drop e confirma
+ * desativação com o Modal Cyber Terminal.
+ *
+ * Usado em: src/app/admin/(app)/categories/page.tsx.
+ */
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { closestCenter, DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import {
+  closestCenter,
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,11 +24,16 @@ import { CategoryCreateForm } from "@features/admin/components/categories/Catego
 import { SortableCategoryRow } from "@features/admin/components/categories/SortableCategoryRow";
 import { Button } from "@features/admin/components/primitives/Button";
 import { Modal } from "@features/admin/components/primitives/Modal";
-import type { CategoryWithSubs, SubcategoryRow } from "@features/categories/types/category.types";
+import type { CategoryWithSubsAndCount } from "@features/admin/services/categoriesList.service";
+import type { SubcategoryRow } from "@features/categories/types/category.types";
 
-export default function CategoriesListClient({ initialCategories }: { initialCategories: CategoryWithSubs[] }) {
+export default function CategoriesListClient({
+  initialCategories,
+}: {
+  initialCategories: CategoryWithSubsAndCount[];
+}) {
   const router = useRouter();
-  const [categories, setCategories] = useState<CategoryWithSubs[]>(initialCategories);
+  const [categories, setCategories] = useState<CategoryWithSubsAndCount[]>(initialCategories);
   const [showCreate, setShowCreate] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -60,7 +76,9 @@ export default function CategoriesListClient({ initialCategories }: { initialCat
     const res = await fetch(`/api/admin/categories/${deleteTarget.id}`, { method: "DELETE" });
     setDeleting(false);
     if (res.ok) {
-      setCategories((prev) => prev.map((c) => (c.id === deleteTarget.id ? { ...c, active: false } : c)));
+      setCategories((prev) =>
+        prev.map((c) => (c.id === deleteTarget.id ? { ...c, active: false } : c)),
+      );
       setDeleteTarget(null);
       toast.success("Categoria desativada");
       router.refresh();
@@ -71,20 +89,24 @@ export default function CategoriesListClient({ initialCategories }: { initialCat
   }
 
   function handleSubsChanged(categoryId: string, subs: SubcategoryRow[]) {
-    setCategories((prev) => prev.map((c) => (c.id === categoryId ? { ...c, subcategories: subs } : c)));
+    setCategories((prev) =>
+      prev.map((c) => (c.id === categoryId ? { ...c, subcategories: subs } : c)),
+    );
   }
 
   return (
     <div className="max-w-4xl mx-auto">
       <Modal
-        open={!!deleteTarget}
+        open={Boolean(deleteTarget)}
         onOpenChange={(o) => !o && setDeleteTarget(null)}
         title="Desativar Categoria"
         description="A categoria será ocultada da loja. Pode ser reativada no edit."
         size="sm"
         footer={
           <>
-            <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+            <Button variant="secondary" size="sm" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
             <Button variant="danger" size="sm" loading={deleting} onClick={confirmDelete}>
               <Trash2 size={14} /> Desativar
             </Button>
@@ -123,13 +145,24 @@ export default function CategoriesListClient({ initialCategories }: { initialCat
       ) : (
         <div className="border border-white/8 bg-[#0a0a0a]">
           <div className="flex items-center gap-3 px-3 py-2 border-b border-white/8 bg-[#050505]">
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/20 ml-11">{"// Nome"}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/20 ml-11">
+              {"// Nome"}
+            </span>
             <span className="flex-1" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/20 pr-14">{"// Tipo · Ativo"}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/20 pr-14">
+              {"// Produtos · Tipo · Ativo"}
+            </span>
           </div>
 
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleCategoryDragEnd}>
-            <SortableContext items={categories.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleCategoryDragEnd}
+          >
+            <SortableContext
+              items={categories.map((c) => c.id)}
+              strategy={verticalListSortingStrategy}
+            >
               {categories.map((cat) => (
                 <SortableCategoryRow
                   key={cat.id}

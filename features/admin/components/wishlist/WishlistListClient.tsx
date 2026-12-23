@@ -1,13 +1,19 @@
 "use client";
 /**
- * Viewer read-only de favoritos agregados por produto no Admin.
+ * Component: WishlistListClient — ranking read-only de produtos mais favoritados no admin.
+ *
+ * Permite buscar e ordenar por quantidade de favoritos ou última adição com links
+ * diretos para /admin/products/[product_id].
+ *
+ * Usado em: src/app/admin/(app)/wishlist/page.tsx.
  */
+import { useMemo, useState } from "react";
 import Image from "next/image";
-import { useState, useMemo } from "react";
-import { fmtDate } from "../../utils/formatDate";
-import { Search, Heart, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowUp, ArrowUpDown, Heart, Search } from "lucide-react";
 import { AsciiEmpty } from "@features/admin/components/motifs/AsciiEmpty";
-import { DevBadge } from "@features/admin/components/motifs/DevBadge";
+import { PageHeader } from "@features/admin/components/primitives/PageHeader";
+import { fmtDate } from "@features/admin/utils/formatDate";
 
 export interface WishlistRow {
   product_id: string;
@@ -29,8 +35,8 @@ export function WishlistListClient({ items }: Props) {
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
   const filtered = useMemo(() => {
-    const lower = q.toLowerCase();
-    const src = q
+    const lower = q.trim().toLowerCase();
+    const src = lower
       ? items.filter((i) => i.product_name.toLowerCase().includes(lower))
       : items;
 
@@ -66,37 +72,40 @@ export function WishlistListClient({ items }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2">
-        <DevBadge />
-        <div className="flex items-center gap-3">
-          <Heart size={18} className="text-brand-pink" />
-          <h1 className="font-poppins font-black text-2xl text-white tracking-wide">
-            Wishlists
-          </h1>
-        </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/25">
-          {items.length} produtos favoritados — somente leitura
-        </p>
-      </div>
+      <PageHeader
+        icon={Heart}
+        title="Wishlists"
+        subtitle={`${items.length} produto${items.length !== 1 ? "s" : ""} favoritado${items.length !== 1 ? "s" : ""} · somente leitura`}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {[
-          { label: "Produtos Favoritados", value: items.length.toString() },
-          { label: "Total Favoritamentos", value: totalFavs.toString() },
-          {
-            label: "Mais Favoritado",
-            value: mostFaved?.product_name ?? "—",
-          },
-        ].map((kpi) => (
-          <div
-            key={kpi.label}
-            className="border border-white/5 bg-[#0a0a0a] px-5 py-4 shadow-[inset_1px_1px_0_rgba(255,255,255,0.03)]"
-          >
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/25 mb-1">{"// "}{kpi.label}
-            </p>
-            <p className="font-mono text-base text-white/80 truncate">{kpi.value}</p>
-          </div>
-        ))}
+        <div className="border border-white/5 bg-[#0a0a0a] px-5 py-4 shadow-[inset_1px_1px_0_rgba(255,255,255,0.03)]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/25 mb-1">
+            {"// Produtos Favoritados"}
+          </p>
+          <p className="font-mono text-base text-white/80 truncate">{items.length}</p>
+        </div>
+        <div className="border border-white/5 bg-[#0a0a0a] px-5 py-4 shadow-[inset_1px_1px_0_rgba(255,255,255,0.03)]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/25 mb-1">
+            {"// Total Favoritamentos"}
+          </p>
+          <p className="font-mono text-base text-white/80 truncate">{totalFavs}</p>
+        </div>
+        <div className="border border-white/5 bg-[#0a0a0a] px-5 py-4 shadow-[inset_1px_1px_0_rgba(255,255,255,0.03)]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/25 mb-1">
+            {"// Mais Favoritado"}
+          </p>
+          {mostFaved ? (
+            <Link
+              href={`/admin/products/${mostFaved.product_id}`}
+              className="font-mono text-base text-white/80 hover:text-brand-pink transition-colors truncate block underline-offset-4 hover:underline"
+            >
+              {mostFaved.product_name}
+            </Link>
+          ) : (
+            <p className="font-mono text-base text-white/80 truncate">—</p>
+          )}
+        </div>
       </div>
 
       <div className="relative max-w-sm">
@@ -125,7 +134,9 @@ export function WishlistListClient({ items }: Props) {
                 <th
                   key={col.label}
                   onClick={col.sortKey ? () => handleSort(col.sortKey!) : undefined}
-                  className={`px-4 py-3 font-mono text-[10px] uppercase tracking-[0.25em] text-white/25 font-normal border-b border-white/5 text-left ${col.sortKey ? "cursor-pointer hover:text-white/50 select-none" : ""}`}
+                  className={`px-4 py-3 font-mono text-[10px] uppercase tracking-[0.25em] text-white/25 font-normal border-b border-white/5 text-left ${
+                    col.sortKey ? "cursor-pointer hover:text-white/50 select-none" : ""
+                  }`}
                 >
                   <span className="inline-flex items-center gap-1">
                     {col.label}
@@ -143,15 +154,16 @@ export function WishlistListClient({ items }: Props) {
                 </td>
               </tr>
             ) : (
-              filtered.map((row, i) => (
+              filtered.map((row) => (
                 <tr
                   key={row.product_id}
-                  className={`border-b border-white/3 transition-colors hover:bg-brand-pink/4 ${
-                    i % 2 === 0 ? "bg-[#0a0a0a]" : "bg-[#0a0a0a]"
-                  }`}
+                  className="border-b border-white/3 bg-[#0a0a0a] transition-colors hover:bg-brand-pink/4"
                 >
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
+                    <Link
+                      href={`/admin/products/${row.product_id}`}
+                      className="flex items-center gap-3 group w-fit"
+                    >
                       <div className="relative w-9 h-9 shrink-0 border border-white/5 bg-[#050505] overflow-hidden">
                         {row.product_thumb ? (
                           <Image
@@ -167,10 +179,10 @@ export function WishlistListClient({ items }: Props) {
                           </div>
                         )}
                       </div>
-                      <span className="font-mono text-[13px] text-white/65">
+                      <span className="font-mono text-[13px] text-white/70 group-hover:text-brand-pink transition-colors underline-offset-4 group-hover:underline">
                         {row.product_name}
                       </span>
-                    </div>
+                    </Link>
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
@@ -180,7 +192,8 @@ export function WishlistListClient({ items }: Props) {
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-[12px] text-white/30">{"// "}{fmtDate(row.last_added)}
+                  <td className="px-4 py-3 font-mono text-[12px] text-white/30">
+                    {`// ${fmtDate(row.last_added)}`}
                   </td>
                 </tr>
               ))
@@ -189,7 +202,8 @@ export function WishlistListClient({ items }: Props) {
         </table>
       </div>
 
-      <p className="font-mono text-[10px] text-white/12 text-center uppercase tracking-[0.3em]">{"// "}{filtered.length} / {items.length} produtos — somente leitura
+      <p className="font-mono text-[10px] text-white/15 text-center uppercase tracking-[0.3em]">
+        {`// ${filtered.length} / ${items.length} produtos — somente leitura`}
       </p>
     </div>
   );

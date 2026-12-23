@@ -1,11 +1,14 @@
 "use client";
 /**
- * Gerenciamento de imagens claro/escuro e posição do site highlight no Admin.
+ * Component: SiteHighlightClient — gerenciamento de imagens claro/escuro e posição do highlight.
+ *
+ * Confirma remoção via Modal Cyber Terminal e envia uploads direto ao backend administrativo.
+ *
+ * Usado em: src/app/admin/(app)/banners/page.tsx.
  */
-
 import { useEffect, useState } from "react";
+import { ArrowLeftRight, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { ArrowLeftRight, Plus, Save, X } from "lucide-react";
 import { SiteHighlightEditView } from "@features/admin/components/banners/SiteHighlightEditView";
 import { SiteHighlightPreview } from "@features/admin/components/banners/SiteHighlightPreview";
 import { Button } from "@features/admin/components/primitives/Button";
@@ -31,6 +34,7 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
   const [progressDark, setProgressDark] = useState<number | null>(null);
   const [selectedPosition, setSelectedPosition] = useState(0);
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [previewTheme, setPreviewTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -79,10 +83,10 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
     }
   }
 
-  async function handleDelete() {
-    if (!confirm("Remover o highlight do site permanentemente?")) return;
+  async function confirmDelete() {
     try {
       await deleteMutation.mutateAsync();
+      setIsDeleteModalOpen(false);
       toast.success("Highlight removido");
     } catch (err: unknown) {
       toast.error(isApiError(err) ? err.message : "Falha ao remover highlight");
@@ -116,7 +120,15 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
             onClick={() => setIsWarningModalOpen(true)}
             className="flex items-center gap-2 border border-brand-pink bg-linear-to-r from-[var(--brand-pink)] to-brand-pink px-4 py-2 font-mono text-base font-bold tracking-widest text-black uppercase transition-opacity hover:opacity-90 rounded-none"
           >
-            {hasHighlight ? <><ArrowLeftRight size={17} />[ Trocar Highlight ]</> : <><Plus size={17} />[ Adicionar Highlight ]</>}
+            {hasHighlight ? (
+              <>
+                <ArrowLeftRight size={17} />[ Trocar Highlight ]
+              </>
+            ) : (
+              <>
+                <Plus size={17} />[ Adicionar Highlight ]
+              </>
+            )}
           </button>
         ) : (
           <div className="flex gap-3">
@@ -125,7 +137,8 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
               onClick={() => setIsEditing(false)}
               className="flex items-center gap-2 border border-white/20 px-4 py-2 font-mono text-base tracking-widest text-white/50 uppercase transition-all hover:text-white"
             >
-              <X size={17} />Cancelar
+              <X size={17} />
+              Cancelar
             </button>
             <button
               type="button"
@@ -141,7 +154,9 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
 
       {isLoading ? (
         <div className="border-2 border-dashed border-white/10 bg-[#050505] p-20 text-center animate-pulse">
-          <div className="font-mono text-base tracking-[0.4em] text-white/15 uppercase">CARREGANDO...</div>
+          <div className="font-mono text-base tracking-[0.4em] text-white/15 uppercase">
+            CARREGANDO...
+          </div>
         </div>
       ) : isEditing ? (
         <SiteHighlightEditView
@@ -157,7 +172,9 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
         />
       ) : !highlight || !hasHighlight ? (
         <div className="border-2 border-dashed border-white/10 bg-[#050505] p-20 text-center">
-          <div className="font-mono text-base tracking-[0.4em] text-white/15 uppercase">NENHUM HIGHLIGHT ATIVO</div>
+          <div className="font-mono text-base tracking-[0.4em] text-white/15 uppercase">
+            NENHUM HIGHLIGHT ATIVO
+          </div>
         </div>
       ) : (
         <SiteHighlightPreview
@@ -168,21 +185,61 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
           isPending={updateMutation.isPending || deleteMutation.isPending}
           onToggleTheme={() => setPreviewTheme((p) => (p === "light" ? "dark" : "light"))}
           onPositionChange={handlePositionChange}
-          onDelete={handleDelete}
+          onDelete={() => setIsDeleteModalOpen(true)}
         />
       )}
 
-      <Modal open={isWarningModalOpen} onOpenChange={setIsWarningModalOpen} title="Atenção às Dimensões" size="md">
+      <Modal
+        open={isDeleteModalOpen}
+        onOpenChange={setIsDeleteModalOpen}
+        title="Remover Highlight"
+        description="Esta ação remove o highlight da vitrine permanentemente."
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setIsDeleteModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              loading={deleteMutation.isPending}
+              onClick={confirmDelete}
+            >
+              <Trash2 size={14} />
+              Remover
+            </Button>
+          </>
+        }
+      >
+        <p className="font-mono text-[13px] text-white/60">
+          Confirmar remoção permanente do highlight do site?
+        </p>
+      </Modal>
+
+      <Modal
+        open={isWarningModalOpen}
+        onOpenChange={setIsWarningModalOpen}
+        title="Atenção às Dimensões"
+        size="md"
+      >
         <div className="space-y-6">
           <p className="font-poppins text-base text-white/70">
-            Para garantir a melhor qualidade visual na vitrine da loja, recomendamos fortemente que as imagens de Highlight tenham exatamente as dimensões de:
+            Para garantir a melhor qualidade visual na vitrine da loja, recomendamos fortemente que
+            as imagens de Highlight tenham exatamente as dimensões de:
           </p>
           <div className="bg-[#111] border border-white/10 p-4 text-center">
-            <span className="font-shrikhand text-2xl text-brand-pink tracking-wider">1920 x 520</span>
-            <span className="block font-mono text-[12px] text-white/40 uppercase mt-2">Pixels (Largura x Altura)</span>
+            <span className="font-shrikhand text-2xl text-brand-pink tracking-wider">
+              1920 x 520
+            </span>
+            <span className="block font-mono text-[12px] text-white/40 uppercase mt-2">
+              Pixels (Largura x Altura)
+            </span>
           </div>
           <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
-            <Button variant="secondary" onClick={() => setIsWarningModalOpen(false)}>Cancelar</Button>
+            <Button variant="secondary" onClick={() => setIsWarningModalOpen(false)}>
+              Cancelar
+            </Button>
             <Button
               variant="primary"
               onClick={() => {
@@ -191,7 +248,9 @@ export default function SiteHighlightClient({ sectionTitles }: { sectionTitles: 
                 setPreviewDark(highlight?.image_url_dark || null);
                 setIsEditing(true);
               }}
-            >Estou ciente, continuar</Button>
+            >
+              Estou ciente, continuar
+            </Button>
           </div>
         </div>
       </Modal>
