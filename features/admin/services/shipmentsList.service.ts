@@ -1,71 +1,94 @@
 /**
- * Service: getShipmentTimelines — agrupa eventos reais de rastreamento por pedido no admin.
+ * Service: getShipmentTimelines — lista todos os pedidos com etiqueta ME ou código de rastreio.
+ *
+ * Inclui pedidos ainda sem eventos em order_tracking_events para permitir sincronização manual.
+ *
+ * Usado em: src/app/admin/(app)/shipments/page.tsx.
  */
-import type {
-  AdminShipmentEvent,
-  OrderTimeline,
-} from "@features/admin/types/order/shipments.types";
+import type { AdminShipmentEvent } from "@features/admin/types/order/shipments.types";
+import type { ShipmentRow } from "@features/admin/types/sales.types";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 
-export async function getShipmentTimelines(): Promise<OrderTimeline[]> {
-  const { data: events } = await getSupabaseServer()
-    .from("order_tracking_events")
-    .select("id, order_id, occurred_at, description, location, raw, created_at, orders(order_number, email, me_status)")
-    .order("occurred_at", { ascending: false })
-    .limit(500);
+const SHIPMENTS_LIMIT = 200;
+const CHUNK_SIZE = 100;
 
-  const ordersMap = new Map<string, OrderTimeline>();
+export async function getShipmentTimelines(): Promise<ShipmentRow[]> {
+  const supabase = getSupabaseServer();
 
-  for (const rawRow of events ?? []) {
-    const orderRaw = rawRow.orders as
-      | { order_number: string; email: string | null; me_status: string | null }
-      | { order_number: string; email: string | null; me_status: string | null }[]
-      | null;
-    const order = Array.isArray(orderRaw) ? orderRaw[0] : orderRaw;
-    const rawJson = rawRow.raw as { status?: string } | null;
-    const status = rawJson?.status ?? order?.me_status ?? "waiting";
-    const occurredAt = (rawRow.occurred_at as string | null) ?? (rawRow.created_at as string | null) ?? "";
-    const message = rawRow.location
-      ? `${rawRow.description} (${rawRow.location})`
-      : (rawRow.description as string | null);
+  const { data: orders } = await supabase
+    .from("orders")
+    .select(
+      "id, order_number, full_name, email, status, me_order_id, me_status, tracking_code, tracking_carrier, shipping_service_name, created_at, updated_at",
+    )
+    .or("me_order_id.not.is.null,tracking_code.not.is.null")
+    .order("updated_at", { ascending: false })
+    .limit(SHIPMENTS_LIMIT);
 
-    const evt: AdminShipmentEvent = {
-      id: rawRow.id,
-      order_id: rawRow.order_id,
-      me_status: status,
-      message,
-      created_at: occurredAt,
-      order_number: order?.order_number ?? rawRow.order_id,
-      user_email: order?.email ?? null,
-    };
+  if (!orders || orders.length === 0) return [];
 
-    if (!ordersMap.has(rawRow.order_id)) {
-      ordersMap.set(rawRow.order_id, {
-        order_id: rawRow.order_id,
-        order_number: evt.order_number,
-        user_email: evt.user_email,
-        events: [],
-        last_status: evt.me_status,
-        last_updated: evt.created_at,
+  const orderMap = new Map(orders.map((o) => [o.id, o]));
+  const eventsByOrder = new Map<string, AdminShipmentEvent[]>();
+
+  for (let i = 0; i < orders.length; i += CHUNK_SIZE) {
+    const chunkIds = orders.slice(i, i + CHUNK_SIZE).map((o) => o.id);
+    const { data: eventRows } = await supabase
+      .from("order_tracking_events")
+      .select("id, order_id, occurred_at, description, location, raw, created_at")
+      .in("order_id", chunkIds)
+      .order("occurred_at", { ascending: true })
+      .limit(1000);
+
+    for (const row of eventRows ?? []) {
+      const order = orderMap.get(row.order_id);
+      if (!order) continue;
+      const rawJson = row.raw as { status?: string } | null;
+      const status = rawJson?.status ?? order.me_status ?? "waiting";
+      const occurredAt = row.occurred_at ?? row.created_at ?? "";
+      const message = row.location ? `${row.description} (${row.location})` : row.description;
+
+      const list = eventsByOrder.get(row.order_id) ?? [];
+      list.push({
+        id: row.id,
+        order_id: row.order_id,
+        me_status: status,
+        message,
+        created_at: occurredAt,
+        order_number: order.order_number,
+        user_email: order.email ?? null,
       });
+      eventsByOrder.set(row.order_id, list);
     }
-
-    ordersMap.get(rawRow.order_id)!.events.push(evt);
   }
 
-  const timelines: OrderTimeline[] = Array.from(ordersMap.values()).map((t) => {
-    const sorted = [...t.events].sort(
-      (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-    );
-    const latest = sorted[sorted.length - 1];
+  const rows: ShipmentRow[] = orders.map((order) => {
+    const events = eventsByOrder.get(order.id) ?? [];
+    const latest = events[events.length - 1];
+    const fallbackStatus = order.status === "delivered" ? "delivered" : (order.me_status ?? "waiting");
+    const lastUpdated = latest?.created_at || order.updated_at || order.created_at || "";
+
     return {
-      ...t,
-      events: sorted,
-      last_status: latest?.me_status ?? "waiting",
-      last_updated: latest?.created_at ?? "",
+      order_id: order.id,
+      order_number: order.order_number,
+      full_name: order.full_name,
+      user_email: order.email ?? null,
+      order_status: order.status,
+      me_order_id: order.me_order_id ?? null,
+      me_status: order.me_status ?? null,
+      tracking_code: order.tracking_code ?? null,
+      tracking_carrier: order.tracking_carrier ?? null,
+      shipping_service_name: order.shipping_service_name ?? null,
+      events,
+      events_count: events.length,
+      last_status: latest?.me_status ?? fallbackStatus,
+      last_updated: lastUpdated,
     };
   });
 
-  timelines.sort((a, b) => new Date(b.last_updated).getTime() - new Date(a.last_updated).getTime());
-  return timelines;
+  rows.sort((a, b) => {
+    const ta = a.last_updated ? new Date(a.last_updated).getTime() : 0;
+    const tb = b.last_updated ? new Date(b.last_updated).getTime() : 0;
+    return tb - ta;
+  });
+
+  return rows;
 }

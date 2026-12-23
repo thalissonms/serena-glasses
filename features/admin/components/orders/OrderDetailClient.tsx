@@ -1,8 +1,11 @@
-/**
- * Component: OrderDetailClient — coordena detalhes, eventos de entrega e painel de ações do pedido.
- */
 "use client";
-
+/**
+ * Component: OrderDetailClient — coordena detalhes, erro de pagamento, telefone editável e ações do pedido.
+ *
+ * Conecta OrderItemsCard, OrderCustomerShippingCards e OrderActionsSidebar com dados server-side.
+ *
+ * Usado em: src/app/admin/(app)/orders/[id]/page.tsx.
+ */
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { OrderActionsSidebar } from "@features/admin/components/orders/OrderActionsSidebar";
@@ -15,13 +18,13 @@ import { OrderItemsCard } from "@features/admin/components/orders/OrderItemsCard
 import { useOrderDetailActions } from "@features/admin/hooks/useOrderDetailActions";
 import type {
   OrderDetailItem,
-  OrderDetailOrder,
   TrackingEvent,
 } from "@features/admin/types/order/orderDetail.types";
+import type { OrderDetailOrderWithError } from "@features/admin/types/sales.types";
 import { fmtDateTime } from "@features/admin/utils/formatDate";
 
 interface Props {
-  order: OrderDetailOrder;
+  order: OrderDetailOrderWithError;
   items: OrderDetailItem[];
   events: TrackingEvent[];
 }
@@ -35,7 +38,7 @@ export function OrderDetailClient({ order, items, events }: Props) {
         <div className="flex flex-col gap-0.5">
           <Link
             href="/admin/orders"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-white/20 hover:text-brand-pink transition-colors mb-2"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-white/30 hover:text-brand-pink transition-colors mb-2"
           >
             <ArrowLeft size={13} />
             Pedidos
@@ -45,7 +48,7 @@ export function OrderDetailClient({ order, items, events }: Props) {
               #{order.order_number}
             </h1>
             <OrderStatusBadge status={order.status} />
-            <span className="font-mono text-[12px] text-white/20">
+            <span className="font-mono text-[12px] text-white/25">
               {`// ${fmtDateTime(order.created_at)}`}
             </span>
           </div>
@@ -55,7 +58,7 @@ export function OrderDetailClient({ order, items, events }: Props) {
           <div className="font-mono text-3xl text-white font-bold tabular-nums">
             {fmtOrderPrice(order.total)}
           </div>
-          <div className="font-mono text-[11px] uppercase tracking-widest text-white/20 mt-0.5">
+          <div className="font-mono text-[11px] uppercase tracking-widest text-white/25 mt-0.5">
             {`// ${order.payment_method}`}
           </div>
         </div>

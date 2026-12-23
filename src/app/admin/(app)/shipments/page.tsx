@@ -1,5 +1,9 @@
 /**
- * Page: /admin/shipments — timeline de eventos de rastreamento Melhor Envio por pedido.
+ * Page: /admin/shipments — painel de envios Melhor Envio e códigos de rastreio.
+ *
+ * Carrega todos os pedidos com etiqueta ME ou rastreio manual, incluindo aqueles sem eventos ainda.
+ *
+ * Usado em: Sidebar → Vendas → Envios & Rastreio.
  */
 import { ShipmentsClient } from "@features/admin/components/shipments/ShipmentsClient";
 import { getShipmentTimelines } from "@features/admin/services/shipmentsList.service";
@@ -9,6 +13,6 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminV2ShipmentsPage() {
   await requireAdmin("/admin/login");
-  const timelines = await getShipmentTimelines();
-  return <ShipmentsClient timelines={timelines} />;
+  const shipments = await getShipmentTimelines();
+  return <ShipmentsClient timelines={shipments} />;
 }
