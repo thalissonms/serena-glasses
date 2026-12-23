@@ -135,7 +135,12 @@ export async function proxy(request: NextRequest) {
     return withCsp(response);
   }
 
-  const isPublicPage = !pathname.startsWith("/api/") && pathname !== "/manutencao" && !STATIC_EXT.test(pathname);
+  const isPublicPage =
+    !pathname.startsWith("/api/") &&
+    pathname !== "/manutencao" &&
+    pathname !== "/robots.txt" &&
+    pathname !== "/sitemap.xml" &&
+    !STATIC_EXT.test(pathname);
   if (isPublicPage && (await isMaintenanceEnabled()) && !(await hasAdminSession(request))) {
     return withCsp(
       NextResponse.rewrite(new URL("/manutencao", request.url), { request: { headers: requestHeaders } }),

@@ -109,8 +109,12 @@ export default async function RootLayout({
           <QueryProvider>
             <I18nProvider>
               <AnimationProvider>
-                <SpeedInsights />
-                <Analytics />
+                {process.env.NODE_ENV === "production" && (
+                  <>
+                    <SpeedInsights />
+                    <Analytics />
+                  </>
+                )}
                 <main className="min-h-screen bg-brand-light-surface-0 dark:bg-brand-dark-surface-0 pb-(--nav-bottom-height) transition-[padding] duration-300 ease-in-out">{children}</main>
                 <ModalPresence modal={modal} />
                 <Y2KToaster />

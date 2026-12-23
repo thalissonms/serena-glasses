@@ -1,5 +1,10 @@
 /**
- * Serviço de integração com Melhor Envio para geração, impressão e cancelamento de etiquetas.
+ * Service: orderShipment — integração com Melhor Envio para geração, impressão e cancelamento.
+ *
+ * Orquestra carrinho, checkout, geração/polling de etiqueta e persistência no pedido,
+ * registrando falhas externas e de banco em `public.error_logs`.
+ *
+ * Usado em: src/app/api/admin/orders/[id]/shipment/route.ts.
  */
 import { NextResponse } from "next/server";
 import {
@@ -9,6 +14,7 @@ import {
   REQUIRED_STORE_VARS,
 } from "@features/admin/services/orderShipmentPrint";
 import type { OrderShipmentOrderRow } from "@features/admin/types/order/orderShipment.types";
+import { logSystemError } from "@shared/lib/errorLog";
 import { meRequest } from "@shared/lib/melhor-envio/client";
 import type { MeCartCreateResponse } from "@shared/lib/melhor-envio/types";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
@@ -79,17 +85,29 @@ export async function createOrderShipment(orderId: string): Promise<NextResponse
 
   const cartBody = buildMeCartRequest(o, items, itemWeightG);
 
-  let meOrderId: string;
-  let labelUrl: string | null;
+  let meOrderId = "";
+  let labelUrl: string | null = null;
+  let stage: "cart" | "checkout" | "generate" | "poll" = "cart";
   try {
     const cartRes = await meRequest<MeCartCreateResponse>("POST", "/api/v2/me/cart", cartBody);
     meOrderId = cartRes.id;
+    stage = "checkout";
     await meRequest("POST", "/api/v2/me/shipment/checkout", { orders: [meOrderId] });
+    stage = "generate";
     await meRequest("POST", "/api/v2/me/shipment/generate", { orders: [meOrderId] });
+    stage = "poll";
     labelUrl = await pollShipmentLabelUrl(meOrderId);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[admin/shipment] ME error:", msg);
+    await logSystemError({
+      source: "admin/order-shipment",
+      eventType: "shipping_error",
+      severity: /saldo|balance|insufficient/i.test(msg) ? "critical" : "error",
+      message: `Falha no Melhor Envio durante ${stage}`,
+      error: err,
+      context: { orderId, meOrderId: meOrderId || null, stage },
+    });
     if (/saldo|balance|insufficient/i.test(msg)) {
       return NextResponse.json({ error: "Saldo insuficiente no Melhor Envio. Recarregue sua conta." }, { status: 402 });
     }
@@ -102,6 +120,14 @@ export async function createOrderShipment(orderId: string): Promise<NextResponse
     .eq("id", orderId);
 
   if (updateErr) {
+    await logSystemError({
+      source: "admin/order-shipment",
+      eventType: "shipping_error",
+      severity: "critical",
+      message: "Etiqueta gerada no Melhor Envio mas falhou ao persistir no pedido",
+      error: updateErr,
+      context: { orderId, meOrderId, stage: "persist" },
+    });
     return NextResponse.json(
       { error: "Etiqueta gerada mas falha ao salvar. Contate suporte.", me_label_url: labelUrl },
       { status: 500 },
@@ -144,6 +170,14 @@ export async function getOrderShipmentLabel(orderId: string): Promise<NextRespon
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[admin/shipment/GET] ME error:", msg);
+    await logSystemError({
+      source: "admin/order-shipment",
+      eventType: "shipping_error",
+      severity: "error",
+      message: "Falha ao obter URL de impressão da etiqueta no Melhor Envio",
+      error: err,
+      context: { orderId, meOrderId: typed.me_order_id, stage: "print" },
+    });
     return NextResponse.json({ error: `Erro ao obter etiqueta: ${msg}` }, { status: 502 });
   }
 }
@@ -167,13 +201,32 @@ export async function cancelOrderShipment(orderId: string): Promise<NextResponse
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[admin/shipment/cancel] ME error:", msg);
+    await logSystemError({
+      source: "admin/order-shipment",
+      eventType: "shipping_error",
+      severity: "error",
+      message: "Falha ao cancelar etiqueta no Melhor Envio",
+      error: err,
+      context: { orderId, meOrderId: typed.me_order_id, stage: "cancel" },
+    });
     return NextResponse.json({ error: `Erro ao cancelar etiqueta: ${msg}` }, { status: 502 });
   }
 
-  await getSupabaseServer()
+  const { error: updateErr } = await getSupabaseServer()
     .from("orders")
     .update({ me_order_id: null, me_label_url: null, me_status: "canceled", updated_at: new Date().toISOString() })
     .eq("id", orderId);
+
+  if (updateErr) {
+    await logSystemError({
+      source: "admin/order-shipment",
+      eventType: "shipping_error",
+      severity: "critical",
+      message: "Etiqueta cancelada no Melhor Envio mas falhou ao atualizar pedido",
+      error: updateErr,
+      context: { orderId, meOrderId: typed.me_order_id, stage: "cancel_persist" },
+    });
+  }
 
   return NextResponse.json({ ok: true });
 }
