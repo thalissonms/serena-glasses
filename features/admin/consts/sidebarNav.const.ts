@@ -1,16 +1,21 @@
 /**
- * Const: sidebarNav — grupos, itens de navegação da sidebar admin e helper de estado ativo.
+ * Const: sidebarNav — árvore final de navegação do admin (6 grupos, 24 itens reais).
  *
- * Lista apenas rotas existentes enquanto a Wave 2 finaliza a árvore de integrações e marketing.
+ * Centraliza rotas ativas sem placeholders nem `scaffold`, além do helper de estado ativo
+ * para destacar o link corrente na barra lateral.
  *
- * Usado em: Sidebar.
+ * Usado em: features/admin/components/layout/Sidebar.tsx.
  */
 import {
+  CreditCard,
   FileText,
   FolderTree,
   Heart,
   LayoutDashboard,
+  Mail,
   Megaphone,
+  MessageCircle,
+  MousePointerClick,
   Package,
   Percent,
   PlaySquare,
@@ -23,6 +28,7 @@ import {
   Truck,
   Users,
   Warehouse,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 
@@ -44,15 +50,24 @@ export interface NavGroup {
 export const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     id: "overview",
-    label: "Overview",
+    label: "Visão Geral",
     items: [
       { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
       { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
     ],
   },
   {
+    id: "sales",
+    label: "Vendas",
+    items: [
+      { href: "/admin/orders", label: "Pedidos", icon: ShoppingBag },
+      { href: "/admin/shipments", label: "Envios & Rastreio", icon: Truck },
+      { href: "/admin/customers", label: "Clientes", icon: Users },
+    ],
+  },
+  {
     id: "catalog",
-    label: "Catalog",
+    label: "Catálogo",
     items: [
       { href: "/admin/products", label: "Produtos", icon: Package },
       { href: "/admin/categories", label: "Categorias", icon: FolderTree },
@@ -61,17 +76,13 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "sales",
-    label: "Sales",
-    items: [
-      { href: "/admin/orders", label: "Pedidos", icon: ShoppingBag },
-      { href: "/admin/shipments", label: "Rastreamento", icon: Truck },
-    ],
-  },
-  {
     id: "marketing",
-    label: "Marketing",
+    label: "Marketing & Loja",
     items: [
+      { href: "/admin/pages/home", label: "Seções da Home", icon: FileText },
+      { href: "/admin/banners", label: "Banners & Destaque", icon: Megaphone },
+      { href: "/admin/stories", label: "Stories", icon: PlaySquare },
+      { href: "/admin/popups", label: "Pop-up de Captura", icon: MousePointerClick },
       {
         href: "/admin/coupons",
         label: "Cupons",
@@ -79,31 +90,26 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         excludePrefixes: ["/admin/coupons/usage"],
       },
       { href: "/admin/coupons/usage", label: "Uso de Cupons", icon: Percent, exact: true },
-      { href: "/admin/banners", label: "Banners", icon: Megaphone },
-      { href: "/admin/stories", label: "Stories", icon: PlaySquare },
-    ],
-  },
-  {
-    id: "content",
-    label: "Content",
-    items: [
-      { href: "/admin/pages/home", label: "Páginas", icon: FileText },
-    ],
-  },
-  {
-    id: "customers",
-    label: "Customers",
-    items: [
-      { href: "/admin/customers", label: "Clientes", icon: Users },
       { href: "/admin/wishlist", label: "Wishlists", icon: Heart },
     ],
   },
   {
-    id: "operations",
-    label: "Operations",
+    id: "integrations",
+    label: "Integrações",
+    items: [
+      { href: "/admin/integrations/melhor-envio", label: "Melhor Envio", icon: Truck },
+      { href: "/admin/integrations/mercadopago", label: "Mercado Pago", icon: CreditCard },
+      { href: "/admin/integrations/pixels", label: "Pixels & Analytics", icon: Zap },
+      { href: "/admin/integrations/email", label: "E-mail (Resend)", icon: Mail },
+      { href: "/admin/integrations/whatsapp", label: "WhatsApp", icon: MessageCircle },
+    ],
+  },
+  {
+    id: "system",
+    label: "Sistema",
     items: [
       { href: "/admin/settings", label: "Configurações", icon: Settings },
-      { href: "/admin/team", label: "Equipe Admin", icon: ShieldCheck },
+      { href: "/admin/team", label: "Equipe & Acesso", icon: ShieldCheck },
       { href: "/admin/logs", label: "Logs de Erro", icon: FileText },
     ],
   },

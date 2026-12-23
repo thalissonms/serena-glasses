@@ -1,9 +1,14 @@
+"use client";
 /**
  * Component: WhatsappSection — configuração do botão flutuante do WhatsApp na loja.
+ *
+ * Persiste `site_settings.whatsapp` via PATCH validado e opcionalmente emite alterações
+ * de telefone e mensagem para sincronizar o preview `wa.me` em tempo real.
+ *
+ * Usado em: features/admin/components/integrations/WhatsappIntegrationClient.tsx.
  */
-"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -22,7 +27,12 @@ import {
 } from "@features/admin/schemas/siteSettingsForm.schema";
 import type { SettingValue } from "@shared/schemas/siteSettings.schema";
 
-export function WhatsappSection({ raw }: { raw?: SettingValue<"whatsapp"> | null }) {
+interface WhatsappSectionProps {
+  raw?: SettingValue<"whatsapp"> | null;
+  onPreviewChange?: (values: { phone: string; message_pt: string }) => void;
+}
+
+export function WhatsappSection({ raw, onPreviewChange }: WhatsappSectionProps) {
   const defaults = parseSettings(raw, {
     enabled: false,
     phone: "",
@@ -48,6 +58,12 @@ export function WhatsappSection({ raw }: { raw?: SettingValue<"whatsapp"> | null
 
   const [saving, setSaving] = useState(false);
   const enabled = watch("enabled");
+  const phone = watch("phone");
+  const messagePt = watch("message_pt");
+
+  useEffect(() => {
+    onPreviewChange?.({ phone, message_pt: messagePt });
+  }, [phone, messagePt, onPreviewChange]);
 
   async function onSubmit(data: WhatsappFormValues) {
     setSaving(true);

@@ -3,7 +3,7 @@
  *
  * Protegida por `withAdmin`, valida `key` com `isSettingKey`, valida payload via Zod e limpa cache de manutenção.
  *
- * Usado em: painel /admin/settings.
+ * Usado em: /admin/settings, /admin/popups, /admin/integrations/pixels e /admin/integrations/whatsapp.
  */
 import { NextResponse } from "next/server";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
@@ -33,8 +33,10 @@ export const PATCH = withAdmin<{ key: string }>(async (req, { params }) => {
 
   const { error } = await getSupabaseServer()
     .from("site_settings")
-    .update({ value: parsed.data as Json, updated_at: new Date().toISOString() })
-    .eq("key", key);
+    .upsert(
+      { key, value: parsed.data as NonNullable<Json>, updated_at: new Date().toISOString() },
+      { onConflict: "key" },
+    );
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   if (key === "maintenance") {

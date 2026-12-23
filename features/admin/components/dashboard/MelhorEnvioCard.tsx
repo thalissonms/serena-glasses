@@ -1,5 +1,10 @@
 /**
  * Component: MelhorEnvioCard — status da integração Melhor Envio exibido no dashboard admin.
+ *
+ * Mostra o indicador de conexão, e-mail da conta vinculada e atalho direto para a página
+ * dedicada da integração.
+ *
+ * Usado em: features/admin/components/dashboard/DashboardClient.tsx.
  */
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
@@ -40,7 +45,7 @@ export function MelhorEnvioCard({ connected, accountEmail }: Props) {
       </div>
 
       <Link
-        href="/admin/settings"
+        href="/admin/integrations/melhor-envio"
         className="flex items-center gap-1.5 font-mono text-[14px] uppercase tracking-wider text-white/80 hover:text-brand-pink transition-colors"
       >
         <ExternalLink size={20} />

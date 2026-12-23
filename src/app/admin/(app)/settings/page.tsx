@@ -1,23 +1,19 @@
 /**
- * Page: /admin/settings — 6 painéis de configuração do site + Melhor Envio health.
+ * Page: /admin/settings — configurações comerciais e operação da loja.
  *
- * Carrega todos os settings via getAllSettings() e passa ao SettingsClient.
- * O SettingsClient exibe accordion com os painéis: free_shipping, maintenance,
- * pixels, whatsapp, popup_capture, installments_bulk.
+ * Exige autenticação admin, carrega os registros de `site_settings` via serviço server-only
+ * e renderiza SettingsClient com frete grátis, parcelamento em massa e modo manutenção.
  *
- * Usado em: Sidebar → Operations → Configurações.
+ * Usado em: Sidebar → Sistema → Configurações.
  */
-import { requireAdmin } from "@shared/lib/auth/admin";
-import { getAllSettings } from "@features/admin/services/siteSettings.service";
 import SettingsClient from "@features/admin/components/settings/SettingsClient";
+import { getAllSettings } from "@features/admin/services/siteSettings.service";
+import { requireAdmin } from "@shared/lib/auth/admin";
+
+export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   await requireAdmin("/admin/login");
   const settings = await getAllSettings();
-
-  return (
-    <div className="p-8">
-      <SettingsClient settings={settings} />
-    </div>
-  );
+  return <SettingsClient settings={settings} />;
 }
