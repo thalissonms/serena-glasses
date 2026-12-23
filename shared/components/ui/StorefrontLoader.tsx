@@ -28,7 +28,7 @@ export function StorefrontLoader() {
           height={864}
           priority
           unoptimized
-          className="relative z-10 h-auto w-144 shrink-0 translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-192 md:w-216 dark:hidden"
+          className="relative z-10 h-auto w-144 shrink-0 translate-x-[6.7%] translate-y-[8.1%] object-contain drop-shadow-[4px_4px_0px_var(--brand-black)] sm:w-192 md:w-216 dark:hidden"
         />
         <Image
           src="/loaders/sparkles-logo-loader-dark.svg"
@@ -37,7 +37,7 @@ export function StorefrontLoader() {
           height={864}
           priority
           unoptimized
-          className="relative z-10 hidden h-auto w-144 shrink-0 translate-x-[6.7%] translate-y-[8.1%] object-contain sm:w-192 md:w-216 dark:block"
+          className="relative z-10 hidden h-auto w-144 shrink-0 translate-x-[6.7%] translate-y-[8.1%] object-contain drop-shadow-[4px_4px_0px_var(--brand-purple)] sm:w-192 md:w-216 dark:block"
         />
       </div>
     </div>
