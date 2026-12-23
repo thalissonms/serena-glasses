@@ -15,39 +15,47 @@ export function NotFoundContent() {
   const { t } = useTranslation("general");
 
   return (
-    <div className="bg-grid relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-brand-light-surface-0 px-6 py-16 text-center text-brand-black transition-colors dark:bg-brand-dark-surface-0 dark:text-brand-white">
-      <div className="relative isolate flex max-w-2xl flex-col items-center">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/20 blur-[110px] sm:h-108 sm:w-108 md:h-120 md:w-120 dark:bg-brand-purple/15"
-        />
-
-        <EyeglassesBroken className="relative z-10 h-auto w-56 text-brand-pink [filter:drop-shadow(2px_2px_0px_var(--brand-blue))_drop-shadow(2px_2px_0px_var(--brand-black))] sm:w-72 md:w-88 dark:text-brand-purple dark:[filter:drop-shadow(2px_2px_0px_var(--brand-dark-surface-0))_drop-shadow(2px_2px_0px_var(--brand-purple))]" />
-
-        <div className="relative z-10 -mt-2 grid *:[grid-area:1/1]">
-          <span className="font-jocham text-7xl leading-none text-brand-yellow text-shadow-[3px_3px_0px] text-shadow-brand-pink sm:text-8xl md:text-9xl">
-            {t("notFound.code")}
-          </span>
-          <span
+    <div className="bg-grid relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-brand-light-surface-0 px-6 py-16 text-brand-black transition-colors dark:bg-brand-dark-surface-0 dark:text-brand-white">
+      <div className="relative isolate flex w-full max-w-5xl flex-col items-center justify-center gap-8 md:flex-row md:gap-14 lg:gap-20">
+        <div className="relative flex shrink-0 items-center justify-center">
+          <div
             aria-hidden="true"
-            className="pointer-events-none font-jocham text-7xl leading-none text-transparent [-webkit-text-stroke:2px_rgba(0,0,0,0.45)] [text-stroke:2px_rgba(0,0,0,0.45)] sm:text-8xl md:text-9xl"
-          >
-            {t("notFound.code")}
-          </span>
+            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/25 blur-[100px] sm:h-96 sm:w-96 md:h-112 md:w-112 dark:bg-brand-purple/20"
+          />
+          <EyeglassesBroken className="relative z-10 h-auto w-56 text-brand-pink [filter:drop-shadow(2px_2px_0px_var(--brand-blue))_drop-shadow(2px_2px_0px_var(--brand-black))] sm:w-72 md:w-88 lg:w-104 dark:text-brand-purple dark:[filter:drop-shadow(2px_2px_0px_var(--brand-dark-surface-0))_drop-shadow(2px_2px_0px_var(--brand-purple))]" />
         </div>
 
-        <h1 className="relative z-10 mt-3 font-family-shrikhand text-4xl leading-tight tracking-wide text-brand-pink text-shadow-[2.5px_2.5px_0px] text-shadow-brand-dark-surface-1 sm:text-5xl md:text-6xl dark:text-brand-white dark:text-shadow-brand-pink">
-          {t("notFound.headline")}
-        </h1>
+        <div className="relative z-10 flex flex-col items-center text-center md:items-start md:text-left">
+          <div className="grid *:[grid-area:1/1]">
+            <span className="font-jocham text-7xl leading-none text-brand-yellow text-shadow-[3px_3px_0px] text-shadow-brand-pink sm:text-8xl md:text-9xl">
+              {t("notFound.code")}
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none font-jocham text-7xl leading-none text-transparent [-webkit-text-stroke:2px_rgba(0,0,0,0.45)] [text-stroke:2px_rgba(0,0,0,0.45)] sm:text-8xl md:text-9xl"
+            >
+              {t("notFound.code")}
+            </span>
+          </div>
 
-        <p className="relative z-10 mt-4 max-w-md font-poppins text-base font-semibold text-brand-black/75 sm:text-lg dark:text-brand-white/80">
-          {t("notFound.subtext")}
-        </p>
+          <h1 className="mt-3 font-family-shrikhand text-4xl leading-tight tracking-wide text-brand-pink text-shadow-[2.5px_2.5px_0px] text-shadow-brand-dark-surface-1 sm:text-5xl md:text-6xl dark:text-brand-white dark:text-shadow-brand-pink">
+            {t("notFound.headline")}
+          </h1>
 
-        <div className="relative z-10 mt-8">
-          <Y2KButton href="/" variant="primary" size="lg">
-            {t("notFound.backHome")}
-          </Y2KButton>
+          <p className="mt-4 max-w-lg font-poppins text-base font-semibold text-brand-black/75 sm:text-lg dark:text-brand-white/80">
+            {t("notFound.subtext")}
+          </p>
+
+          <div className="mt-8 w-full sm:w-auto">
+            <Y2KButton
+              href="/"
+              variant="primary"
+              size="lg"
+              className="w-full px-10 py-4 text-base sm:w-auto sm:min-w-72"
+            >
+              {t("notFound.backHome")}
+            </Y2KButton>
+          </div>
         </div>
       </div>
     </div>
