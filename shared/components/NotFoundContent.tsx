@@ -8,6 +8,7 @@
  * Usado em: src/app/not-found.tsx.
  */
 import { useTranslation } from "react-i18next";
+import { Sublogo } from "@shared/components/layout/Logos/Sublogo";
 import { EyeglassesBroken } from "@shared/components/layout/svg/EyeglassesBroken.svg";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
 
@@ -15,14 +16,21 @@ export function NotFoundContent() {
   const { t } = useTranslation("general");
 
   return (
-    <div className="bg-grid relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-brand-light-surface-0 px-6 py-16 text-brand-black transition-colors dark:bg-brand-dark-surface-0 dark:text-brand-white">
-      <div className="relative isolate flex w-full max-w-5xl flex-col items-center justify-center gap-8 md:flex-row md:gap-14 lg:gap-20">
+    <div className="bg-grid relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-brand-light-surface-0 px-6 py-20 text-brand-black transition-colors dark:bg-brand-dark-surface-0 dark:text-brand-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-7 left-1/2 z-10 -translate-x-1/2"
+      >
+        <Sublogo className="h-auto w-14 text-brand-pink opacity-30 sm:w-16 dark:text-brand-pink-light dark:opacity-25" />
+      </div>
+
+      <div className="relative isolate flex w-full max-w-7xl flex-col items-center justify-center gap-8 md:flex-row md:justify-between md:gap-16 md:px-6 lg:gap-24 lg:px-12 xl:gap-32">
         <div className="relative flex shrink-0 items-center justify-center">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/25 blur-[100px] sm:h-96 sm:w-96 md:h-112 md:w-112 dark:bg-brand-purple/20"
+            className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-88 w-88 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-pink/25 blur-[100px] sm:h-104 sm:w-104 md:h-128 md:w-128 dark:bg-brand-purple/20"
           />
-          <EyeglassesBroken className="relative z-10 h-auto w-56 text-brand-pink [filter:drop-shadow(2px_2px_0px_var(--brand-blue))_drop-shadow(2px_2px_0px_var(--brand-black))] sm:w-72 md:w-88 lg:w-104 dark:text-brand-purple dark:[filter:drop-shadow(2px_2px_0px_var(--brand-dark-surface-0))_drop-shadow(2px_2px_0px_var(--brand-purple))]" />
+          <EyeglassesBroken className="relative z-10 h-auto w-64 text-brand-pink [filter:drop-shadow(2px_2px_0px_var(--brand-blue))_drop-shadow(2px_2px_0px_var(--brand-black))] sm:w-80 md:w-104 lg:w-120 xl:w-132 dark:text-brand-purple dark:[filter:drop-shadow(2px_2px_0px_var(--brand-dark-surface-0))_drop-shadow(2px_2px_0px_var(--brand-purple))]" />
         </div>
 
         <div className="relative z-10 flex flex-col items-center text-center md:items-start md:text-left">
