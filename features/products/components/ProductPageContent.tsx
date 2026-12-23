@@ -22,6 +22,8 @@ interface ProductPageContentProps {
   videoSrc?: string;
   reviews?: ReviewItem[];
   inModal?: boolean;
+  selectedColor?: number;
+  onColorChange?: (index: number) => void;
 }
 
 export default function ProductPageContent({
@@ -29,6 +31,8 @@ export default function ProductPageContent({
   videoSrc,
   reviews,
   inModal = false,
+  selectedColor: controlledColor,
+  onColorChange,
 }: ProductPageContentProps) {
   const initialColor = useMemo(() => {
     const unique = product.variants.filter(
@@ -38,8 +42,11 @@ export default function ProductPageContent({
     return idx >= 0 ? idx : 0;
   }, [product.variants]);
 
-  const [selectedColor, setSelectedColor] = useState(initialColor);
+  const [internalColor, setInternalColor] = useState(initialColor);
   const [showDescription, setShowDescription] = useState(!inModal);
+
+  const selectedColor = controlledColor ?? internalColor;
+  const handleColorChange = onColorChange ?? setInternalColor;
 
   useEffect(() => {
     if (!inModal) return;
@@ -68,10 +75,10 @@ export default function ProductPageContent({
     >
       <section
         className={clsx(
-          "mx-auto grid w-full grid-cols-1 items-stretch gap-8 md:grid-cols-[23.5rem_1fr] lg:grid-cols-[25.5rem_1fr] lg:gap-10 xl:grid-cols-[27rem_1fr]",
+          "mx-auto grid w-full grid-cols-1 items-stretch gap-8 lg:gap-10",
           inModal
-            ? "px-5 py-6 lg:px-8"
-            : "max-w-[96vw] px-4 py-8 md:px-10 lg:px-14",
+            ? "px-5 py-6 md:grid-cols-[20rem_1fr] lg:grid-cols-[22rem_1fr] lg:px-8 xl:grid-cols-[23.5rem_1fr]"
+            : "max-w-[96vw] px-4 py-8 md:grid-cols-[23.5rem_1fr] md:px-10 lg:grid-cols-[25.5rem_1fr] lg:px-14 xl:grid-cols-[27rem_1fr]",
         )}
       >
         <ProductMediaViewer
@@ -85,12 +92,15 @@ export default function ProductPageContent({
           <ProductInfo
             product={product}
             selectedColor={selectedColor}
-            onColorChange={setSelectedColor}
+            onColorChange={handleColorChange}
+            className={inModal ? "flex-1" : undefined}
           />
-          <ProductActions
-            product={product}
-            selectedColorIndex={selectedColor}
-          />
+          {!inModal && (
+            <ProductActions
+              product={product}
+              selectedColorIndex={selectedColor}
+            />
+          )}
           <ProductDelivery />
         </div>
       </section>

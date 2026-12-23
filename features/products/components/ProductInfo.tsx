@@ -23,15 +23,16 @@ export default function ProductInfo({
   product,
   selectedColor,
   onColorChange,
-}: ProductInfoProps) {
+  className,
+}: ProductInfoProps & { className?: string }) {
   const { i18n } = useTranslation("products");
   const primaryTag = getPrimaryTag(product, i18n.language);
   const installment = formatInstallment(product.price, product.maxInstallments);
   const hasBadges = hasProductStatusBadges(product);
 
   return (
-    <Y2KPanel>
-      <div className="flex flex-col gap-4 px-6 pt-5 pb-6 lg:px-7">
+    <Y2KPanel className={className}>
+      <div className="flex flex-1 flex-col justify-between gap-4 px-6 pt-5 pb-6 lg:px-7">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {hasBadges ? (
