@@ -91,8 +91,8 @@ export default function ProductDescription({
   return (
     <section
       className={clsx(
-        "mx-auto flex w-full max-w-7xl flex-col gap-10 bg-transparent py-8 transition-colors md:gap-12",
-        inModal ? "px-6 pb-8 lg:px-10" : "px-4 pb-10 md:px-12 lg:px-20 lg:pb-12",
+        "mx-auto flex w-full flex-col gap-10 bg-transparent py-8 transition-colors md:gap-12",
+        inModal ? "px-5 pb-8 lg:px-8" : "max-w-[96vw] px-4 pb-10 md:px-10 lg:px-14 lg:pb-12",
       )}
     >
       <div className="flex items-center gap-4">

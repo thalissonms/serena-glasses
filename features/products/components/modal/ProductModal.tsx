@@ -88,7 +88,7 @@ export default function ProductModal() {
           onClick={(event) => {
             if (event.target === event.currentTarget) closeModal();
           }}
-          className="fixed inset-0 z-100 flex h-screen w-screen items-center justify-center bg-brand-black/65 p-4 md:p-8"
+          className="fixed inset-0 z-100 flex h-screen w-screen items-center justify-center bg-brand-black/65 p-2 md:p-4"
         >
           <m.div
             key={selectedProduct.id}
@@ -99,7 +99,7 @@ export default function ProductModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-grid flex h-[calc(100vh-32px)] w-full max-w-360 flex-col overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-0 shadow-[6px_6px_0px] shadow-brand-purple will-change-transform md:h-[calc(100vh-64px)] dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/90"
+            className="bg-grid flex h-[calc(100vh-16px)] w-full max-w-[96vw] flex-col overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-0 shadow-[6px_6px_0px] shadow-brand-purple will-change-transform md:h-[calc(100vh-32px)] dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/90"
           >
             <div className="shrink-0 border-b-4 border-brand-black/75 bg-brand-light-surface-2 dark:bg-brand-dark-surface-1">
               <Y2KPanelHeader

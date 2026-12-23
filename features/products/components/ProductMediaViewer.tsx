@@ -27,7 +27,7 @@ export default function ProductMediaViewer({
   videoSrc,
   fallbackImageUrl,
   images = [],
-  className = "mx-auto w-full max-w-96 md:mx-0 lg:max-w-106",
+  className = "mx-auto w-full max-w-96 md:mx-0 md:max-w-none",
 }: ProductMediaViewerProps) {
   const { t } = useTranslation("products");
   const [videoReady, setVideoReady] = useState(false);
