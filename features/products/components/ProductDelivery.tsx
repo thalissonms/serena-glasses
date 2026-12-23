@@ -40,9 +40,9 @@ export default function ProductDelivery({ size = "default" }: { size?: "default"
         }
       />
 
-      <div className={isMobile ? "divide-y divide-brand-black/15 px-4 pb-2 dark:divide-brand-pink/20" : "divide-y divide-brand-black/15 px-5 pb-3 dark:divide-brand-pink/20"}>
+      <div className={isMobile ? "divide-y divide-brand-black/15 px-4 pb-2 dark:divide-brand-pink/20" : "divide-y divide-brand-black/15 px-5 pb-2 dark:divide-brand-pink/20"}>
         {DELIVERY_ITEMS.map(({ icon: Icon, titleKey, descKey }) => (
-          <div key={titleKey} className={isMobile ? "flex items-start gap-3.5 py-3.5" : "flex items-start gap-3.5 py-4"}>
+          <div key={titleKey} className="flex items-start gap-3.5 py-3.5">
             <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:border-brand-pink/70 dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/40">
               <Icon size={16} className="text-brand-pink dark:text-brand-pink-light" strokeWidth={2.5} aria-hidden="true" />
             </div>

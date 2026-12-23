@@ -43,8 +43,8 @@ export default function ProductMediaViewer({
   const showThumbs = sortedImages.length > (videoSrc ? 0 : 1);
 
   return (
-    <div className={clsx("flex h-full flex-col gap-3", className)}>
-      <div className="relative aspect-9/16 w-full flex-1 overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-2 shadow-[6px_6px_0px] shadow-brand-purple dark:border-brand-pink/75 dark:bg-brand-dark-surface-1 dark:shadow-brand-pink/90">
+    <div className={clsx("flex flex-col gap-3", className)}>
+      <div className="relative aspect-9/16 w-full overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-2 shadow-[6px_6px_0px] shadow-brand-purple dark:border-brand-pink/75 dark:bg-brand-dark-surface-1 dark:shadow-brand-pink/90">
         {displayedImageUrl ? (
           <Image
             src={displayedImageUrl}
