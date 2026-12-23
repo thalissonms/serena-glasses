@@ -8,5 +8,7 @@
 import { StorefrontLoader } from "@shared/components/ui/StorefrontLoader";
 
 export default function StorefrontLoading() {
-  return <StorefrontLoader />;
+  return (
+    <StorefrontLoader />
+  );
 }

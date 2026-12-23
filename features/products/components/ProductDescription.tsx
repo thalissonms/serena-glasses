@@ -98,7 +98,7 @@ export default function ProductDescription({
       <div className="flex items-center gap-4">
         <div className="h-0.5 flex-1 bg-brand-pink/50 dark:bg-brand-pink-light/40" />
         <span className="font-mono text-xs font-black tracking-[0.25em] text-brand-pink uppercase dark:text-brand-pink-light">
-          ✦ {product.name} ✦
+          ✦ {t("page.about")} ✦
         </span>
         <div className="h-0.5 flex-1 bg-brand-pink/50 dark:bg-brand-pink-light/40" />
       </div>

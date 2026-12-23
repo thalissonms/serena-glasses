@@ -36,12 +36,12 @@ export default function ProductReviews({ reviews }: ProductReviewsProps) {
         }
         right={
           hasReviews ? (
-            <div className="flex items-center gap-2 rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 px-2.5 py-1 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:bg-brand-dark-surface-0">
-              <span className="font-mono text-sm font-black text-brand-pink dark:text-brand-yellow">
-                {avgStars}
-              </span>
+            <div className="flex flex-col justify-center items-center gap-1.5 rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 px-2.5 py-1 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:bg-brand-dark-surface-2">
               <span className="font-mono text-[10px] font-bold text-brand-black/70 uppercase dark:text-brand-white/75">
-                {t("description.reviews.count", { count: reviews.length })}
+                {t("description.reviews.count", { count: (reviews.length < 99 ? reviews.length : "99+") })}
+              </span>
+              <span className="font-mono text-sm font-black text-brand-pink dark:text-brand-yellow">
+                <StarRow count={parseInt(avgStars)} />
               </span>
             </div>
           ) : undefined
@@ -69,7 +69,7 @@ export default function ProductReviews({ reviews }: ProductReviewsProps) {
                 key={`${review.name}-${review.date}-${i}`}
                 size="mobile"
                 className={clsx(
-                  "gap-3 bg-brand-light-surface-0 p-4 dark:bg-brand-dark-surface-0",
+                  "gap-3 border-2 border-brand-black bg-brand-light-surface-1 p-4 dark:border-brand-purple",
                   i === 0 && "md:col-span-2 lg:col-span-1",
                 )}
               >

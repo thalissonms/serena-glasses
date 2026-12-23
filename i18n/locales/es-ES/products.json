@@ -4,6 +4,7 @@
   },
   "page": {
     "colorLabel": "Color:",
+    "about": "Acerca de",
     "addToCart": "Añadir al Carrito",
     "addToCartAria": "Añadir {{name}} al carrito",
     "added": "✓ ¡Añadido!",

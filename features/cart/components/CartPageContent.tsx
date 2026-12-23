@@ -86,7 +86,7 @@ export default function CartPageContent({
                       <Y2KPanelHeader
                         left={
                           <SmartLink href={`/products/${item.slug}`} className="block min-w-0">
-                            <h3 className="truncate font-mono text-xl font-black tracking-wider text-brand-black uppercase transition-colors hover:text-brand-light-surface-0 sm:text-2xl">
+                            <h3 className="truncate font-mono text-lg font-black tracking-wider text-shadow-sm text-shadow-brand-light-surface-1/20 dark:text-shadow-brand-purple/50 text-brand-black uppercase transition-colors hover:text-brand-light-surface-0 sm:text-xl">
                               {item.name}
                             </h3>
                           </SmartLink>

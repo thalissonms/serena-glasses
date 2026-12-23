@@ -73,14 +73,16 @@ function ProductModalDialog({
         <Y2KPanelHeader
           size="mobile"
           left={
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Sublogo className="h-7 w-7 shrink-0 text-brand-black/80" />
-              <span
-                id="product-modal-title"
-                className={`truncate ${Y2K_PANEL_TITLE_CLASS}`}
-              >
-                {product.name} · {getPrimaryTag(product, i18n.language)}
-              </span>
+            <div className="flex min-w-0 items-center gap-2.5 pl-2">
+              <Sublogo className="h-8 w-8 shrink-0 text-brand-black/80" />
+              <div className="w-full flex items-center justify-center text-center">
+                <span
+                  id="product-modal-title"
+                  className={`truncate text-shadow-md text-shadow-brand-light-surface-1/20 dark:text-shadow-brand-purple/50 ${Y2K_PANEL_TITLE_CLASS}`}
+                >
+                  {product.name} · {getPrimaryTag(product, i18n.language)}
+                </span>
+              </div>
             </div>
           }
           right={

@@ -36,7 +36,7 @@ export function Y2KPanel({ children, size = "default", className }: Y2KPanelProp
 }
 
 export const Y2K_PANEL_TITLE_CLASS =
-  "font-mono text-base font-black tracking-wider text-brand-black uppercase sm:text-lg";
+  "font-mono text-base font-black tracking-wider text-brand-black uppercase sm:text-xl";
 
 export const Y2K_PANEL_TITLE_MOBILE_CLASS =
   "font-mono text-sm font-black tracking-wider text-brand-black uppercase sm:text-base";
@@ -60,7 +60,7 @@ export function Y2KPanelHeader({
     <div className={clsx("relative z-10 w-full", isMobile ? "p-1.5" : "p-2", className)}>
       <div
         className={clsx(
-          "relative isolate w-full border-brand-black/75 bg-brand-pink-light/60 pt-1 pr-[2.5%] dark:bg-brand-pink-light/90",
+          "relative isolate w-full border-brand-black/75 bg-brand-pink-light/60 pt-1 pr-[1.5%] dark:bg-brand-pink-light/90",
           isMobile ? "rounded-md border-2" : "rounded-lg border-4",
         )}
       >
@@ -69,7 +69,7 @@ export function Y2KPanelHeader({
             "relative isolate bg-brand-pink/75 dark:bg-brand-pink/80",
             isMobile
               ? "rounded-e-md rounded-tl-md rounded-bl-sm pt-1.5 pr-2.5 pb-2.5 pl-3"
-              : "rounded-e-lg rounded-tl-lg rounded-bl-sm pt-2 pr-3.5 pb-3 pl-4",
+              : "rounded-e-lg rounded-tl-lg rounded-bl-sm pt-1 pr-3.5 pb-1 pl-4",
           )}
         >
           <div className="relative z-10 flex items-center justify-between gap-2">
