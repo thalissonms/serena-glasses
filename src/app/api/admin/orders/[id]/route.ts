@@ -14,6 +14,7 @@ import {
 } from "@features/emails/services/sendOrderEmail.service";
 import { generateAndSendReviewRequests } from "@features/emails/services/sendReviewRequestEmail.service";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
+import { logSystemError } from "@shared/lib/errorLog";
 import type { TablesUpdate } from "@shared/lib/supabase/database.types";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 import { dbIdSchema } from "@shared/schemas/primitives.schema";
@@ -48,7 +49,17 @@ export const PATCH = withAdmin<{ id: string }>(async (req, { params }) => {
     .eq("id", id)
     .maybeSingle();
 
-  if (currentErr) return NextResponse.json({ error: currentErr.message }, { status: 500 });
+  if (currentErr) {
+    console.error("[admin/orders] fetch error:", currentErr.message);
+    await logSystemError({
+      source: "admin/orders/patch",
+      message: currentErr.message,
+      error: currentErr,
+      context: { orderId: id, stage: "fetch" },
+      eventType: "system",
+    });
+    return NextResponse.json({ error: "Erro ao atualizar pedido" }, { status: 500 });
+  }
   if (!currentOrder) return NextResponse.json({ error: "Order not found" }, { status: 404 });
 
   const now = new Date().toISOString();
@@ -73,7 +84,17 @@ export const PATCH = withAdmin<{ id: string }>(async (req, { params }) => {
   if (phone !== undefined) updateFields.phone = phone;
 
   const { error } = await supabase.from("orders").update(updateFields).eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    console.error("[admin/orders] update error:", error.message);
+    await logSystemError({
+      source: "admin/orders/patch",
+      message: error.message,
+      error,
+      context: { orderId: id, stage: "update" },
+      eventType: "system",
+    });
+    return NextResponse.json({ error: "Erro ao atualizar pedido" }, { status: 500 });
+  }
 
   if (statusChanged) {
     const firstName = currentOrder.full_name.split(" ")[0];

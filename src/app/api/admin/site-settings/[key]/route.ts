@@ -7,6 +7,7 @@
  */
 import { NextResponse } from "next/server";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
+import { logSystemError } from "@shared/lib/errorLog";
 import { invalidateMaintenanceCache } from "@shared/lib/maintenance";
 import type { Json } from "@shared/lib/supabase/database.types";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
@@ -38,7 +39,15 @@ export const PATCH = withAdmin<{ key: string }>(async (req, { params }) => {
       { onConflict: "key" },
     );
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    void logSystemError({
+      source: "api/admin/site-settings/[key]",
+      eventType: "admin.site_settings.upsert_failed",
+      error,
+      context: { key },
+    });
+    return NextResponse.json({ error: "Erro ao salvar configuração" }, { status: 500 });
+  }
   if (key === "maintenance") {
     invalidateMaintenanceCache();
   }

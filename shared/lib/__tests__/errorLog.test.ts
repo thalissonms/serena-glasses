@@ -71,6 +71,53 @@ describe("errorLog sanitization", () => {
     expect(scrubbed).toContain("[REDACTED]");
   });
 
+  it("redacts security_code, x-signature, and cnpj object keys", () => {
+    const result = sanitizeErrorValue({
+      security_code: "999",
+      "x-signature": "ts=123,v1=deadbeef",
+      cnpj: "12.345.678/0001-99",
+      orderNumber: "SRN-1001",
+    }) as Record<string, unknown>;
+
+    expect(result.security_code).toBe("[REDACTED]");
+    expect(result["x-signature"]).toBe("[REDACTED]");
+    expect(result.cnpj).toBe("[REDACTED]");
+    expect(result.orderNumber).toBe("SRN-1001");
+  });
+
+  it("scrubs formatted BR phones, query tokens, sb_secret keys, and stringified ME JSON", () => {
+    const phones = [
+      "(11) 98765-4321",
+      "+55 11 98765-4321",
+      "(11) 3456-7890",
+      "(11)987654321",
+      "11 987654321",
+    ];
+    for (const phone of phones) {
+      const cleaned = sanitizeErrorText(`contato ${phone} falhou`);
+      expect(cleaned).not.toContain(phone);
+      expect(cleaned).toBe("contato [REDACTED] falhou");
+    }
+
+    const queryAndKey = sanitizeErrorText(
+      "POST https://api.exemplo.com/hook?token=rawsecret err=sb_secret_test1234",
+    );
+    expect(queryAndKey).not.toContain("rawsecret");
+    expect(queryAndKey).not.toContain("sb_secret_test1234");
+    expect(queryAndKey).toContain("?token=[REDACTED]");
+    expect(queryAndKey).toContain("[REDACTED]");
+
+    const mePayload = JSON.stringify({
+      to: { phone: "(11) 98765-4321", cpf: "123.456.789-00", cvv: "456" },
+      service: 1,
+    });
+    const cleanedJson = sanitizeErrorText(mePayload);
+    expect(cleanedJson).not.toContain("98765-4321");
+    expect(cleanedJson).not.toContain("123.456.789-00");
+    expect(cleanedJson).not.toContain("456");
+    expect(cleanedJson).toContain('"service":1');
+  });
+
   it("handles circular references and truncates oversized strings", () => {
     const obj: Record<string, unknown> = { ok: true, huge: "x".repeat(600) };
     obj.self = obj;

@@ -39,15 +39,18 @@ const MAX_STACK_LEN = 1000;
 const MAX_PAYLOAD_BYTES = 8192;
 
 const SENSITIVE_KEY_RE =
-  /cpf|card|cvv|pan|token|secret|password|authorization|cookie|api[_-]?key|email|phone|celular|telefone|documento|document/i;
+  /cpf|cnpj|card|cvv|security[_-]?code|pan|token|secret|password|authorization|x-signature|cookie|api[_-]?key|email|phone|celular|telefone|documento|document/i;
 
 const AUTH_SCHEME_RE = /\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi;
 const API_KEY_PREFIX_RE =
-  /\b(?:re_[A-Za-z0-9_]{8,}|sk_[A-Za-z0-9_]{8,}|pk_[A-Za-z0-9_]{8,}|APP_USR-[A-Za-z0-9_-]{8,}|TEST-[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,})/g;
+  /\b(?:re_[A-Za-z0-9_]{8,}|sk_[A-Za-z0-9_]{8,}|pk_[A-Za-z0-9_]{8,}|sb_secret_[A-Za-z0-9_-]{8,}|APP_USR-[A-Za-z0-9_-]{8,}|TEST-[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,})/g;
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const BR_PHONE_RE = /(?:\+55\s?)?(?:\(\d{2}\)\s?|\b\d{2}\s)(?:9?\d{4}[-.\s]?\d{4})\b/g;
 const CARD_SEQ_RE = /\b(?:\d[ -]*?){13,19}\b/g;
 const CPF_FORMATTED_RE = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g;
 const CPF_RAW_RE = /(?<![A-Za-z0-9-])\d{11}(?![A-Za-z0-9-])/g;
+const KV_SECRET_RE =
+  /(^|[?&"'\s,{])((?:token|access_token|refresh_token|secret|client_secret|api[_-]?key|apikey|cvv|security[_-]?code|password|code|phone|celular|telefone|cpf|cnpj|x-signature|documento|document)["']?\s*[=:]\s*["']?)([^&\s"',}\]]+)/gi;
 
 function inferEventType(source: string): ErrorLogEventType {
   const normalized = source.toLowerCase();
@@ -75,9 +78,11 @@ export function sanitizeErrorText(input: string, maxLen = MAX_STRING_LEN): strin
     .replace(AUTH_SCHEME_RE, "$1 [REDACTED]")
     .replace(API_KEY_PREFIX_RE, REDACTED)
     .replace(EMAIL_RE, REDACTED)
+    .replace(BR_PHONE_RE, REDACTED)
     .replace(CARD_SEQ_RE, REDACTED)
     .replace(CPF_FORMATTED_RE, REDACTED)
-    .replace(CPF_RAW_RE, REDACTED);
+    .replace(CPF_RAW_RE, REDACTED)
+    .replace(KV_SECRET_RE, `$1$2${REDACTED}`);
   return truncateText(scrubbed, maxLen);
 }
 

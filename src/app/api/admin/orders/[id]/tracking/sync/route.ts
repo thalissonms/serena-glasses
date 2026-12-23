@@ -11,6 +11,7 @@ import {
   upsertOrderTrackingEvents,
 } from "@features/orders/services/orderLifecycle.service";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
+import { logSystemError } from "@shared/lib/errorLog";
 import { meRequest } from "@shared/lib/melhor-envio/client";
 import type { MeTrackingResponse } from "@shared/lib/melhor-envio/types";
 import type { TablesUpdate } from "@shared/lib/supabase/database.types";
@@ -33,7 +34,15 @@ export const POST = withAdmin<{ id: string }>(async (_req, { params }) => {
     .maybeSingle();
 
   if (fetchErr) {
-    return NextResponse.json({ error: fetchErr.message }, { status: 500 });
+    console.error("[admin/orders/tracking/sync] fetch error:", fetchErr.message);
+    await logSystemError({
+      source: "admin/orders/tracking/sync",
+      message: fetchErr.message,
+      error: fetchErr,
+      context: { orderId: id, stage: "fetch" },
+      eventType: "system",
+    });
+    return NextResponse.json({ error: "Erro ao consultar pedido" }, { status: 500 });
   }
   if (!order) {
     return NextResponse.json({ error: "Pedido não encontrado" }, { status: 404 });

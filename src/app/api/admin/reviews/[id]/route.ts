@@ -9,6 +9,7 @@
 import { NextResponse } from "next/server";
 import { adminReviewPatchSchema } from "@features/reviews/schemas/review.schema";
 import { withAdmin } from "@shared/lib/auth/withAdmin";
+import { logSystemError } from "@shared/lib/errorLog";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 import { dbIdSchema } from "@shared/schemas/primitives.schema";
 
@@ -57,7 +58,15 @@ export const PATCH = withAdmin<{ id: string }>(async (req, { params }) => {
     .eq("id", id)
     .maybeSingle();
 
-  if (fetchErr) return NextResponse.json({ error: fetchErr.message }, { status: 500 });
+  if (fetchErr) {
+    await logSystemError({
+      source: "PATCH /api/admin/reviews/[id] fetch",
+      error: fetchErr,
+      context: { reviewId: id },
+      eventType: "system",
+    });
+    return NextResponse.json({ error: "Erro ao atualizar avaliação" }, { status: 500 });
+  }
   if (!review) return NextResponse.json({ error: "Avaliação não encontrada" }, { status: 404 });
 
   if (status === "approved" && !review.review_submitted_at) {
@@ -75,7 +84,15 @@ export const PATCH = withAdmin<{ id: string }>(async (req, { params }) => {
     })
     .eq("id", id);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    await logSystemError({
+      source: "PATCH /api/admin/reviews/[id] update",
+      error,
+      context: { reviewId: id, status },
+      eventType: "system",
+    });
+    return NextResponse.json({ error: "Erro ao atualizar avaliação" }, { status: 500 });
+  }
 
   if (review.product_id) {
     await recalcProductRating(review.product_id);
@@ -102,7 +119,15 @@ export const DELETE = withAdmin<{ id: string }>(async (_req, { params }) => {
   }
 
   const { error } = await supabase.from("product_reviews").delete().eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) {
+    await logSystemError({
+      source: "DELETE /api/admin/reviews/[id]",
+      error,
+      context: { reviewId: id },
+      eventType: "system",
+    });
+    return NextResponse.json({ error: "Erro ao excluir avaliação" }, { status: 500 });
+  }
 
   if (review.product_id && review.status === "approved") {
     await recalcProductRating(review.product_id);

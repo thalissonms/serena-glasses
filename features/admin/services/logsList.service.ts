@@ -37,17 +37,20 @@ export interface LogsListResult {
 
 const DEFAULT_PAGE_SIZE = 30;
 const MAX_PAGE_SIZE = 100;
+const MAX_PAGE = 1000;
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function sanitizeSearch(raw: string | undefined): string {
   if (!raw) return "";
-  return raw.replace(/[,%()*\\]/g, " ").trim().slice(0, 120);
+  return raw.replace(/[,%()*\\"'_]/g, " ").trim().slice(0, 120);
 }
 
 export async function getAdminErrorLogs(query: LogsListQuery = {}): Promise<LogsListResult> {
   const supabase = getSupabaseServer();
-  const pageSize = Math.min(Math.max(Math.trunc(query.pageSize ?? DEFAULT_PAGE_SIZE), 1), MAX_PAGE_SIZE);
-  const requestedPage = Math.max(Math.trunc(query.page ?? 1), 1);
+  const rawPageSize = Number.isFinite(query.pageSize) ? Math.trunc(query.pageSize!) : DEFAULT_PAGE_SIZE;
+  const pageSize = Math.min(Math.max(rawPageSize, 1), MAX_PAGE_SIZE);
+  const rawPage = Number.isFinite(query.page) ? Math.trunc(query.page!) : 1;
+  const requestedPage = Math.min(Math.max(rawPage, 1), MAX_PAGE);
   const eventType = query.eventType && query.eventType !== "all" ? query.eventType.trim() : "";
   const search = sanitizeSearch(query.search);
   const dateFrom = query.dateFrom && DATE_ONLY_RE.test(query.dateFrom) ? query.dateFrom : "";

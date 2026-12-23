@@ -23,6 +23,7 @@ import {
   buildOrderShippedEmail,
   buildReviewRequestEmail,
 } from "@features/emails/templates/orderTemplates";
+import { sanitizeErrorText } from "@shared/lib/errorLog";
 import { getMeBaseUrl } from "@shared/lib/melhor-envio/client";
 import { getStorePackage } from "@shared/lib/melhor-envio/env";
 import type { Json } from "@shared/lib/supabase/database.types";
@@ -40,15 +41,15 @@ function resolveBaseUrl(): string {
 
 function formatPaymentError(error: Json | null): string | null {
   if (error === null || error === undefined) return null;
-  if (typeof error === "string") return error.slice(0, 140);
+  if (typeof error === "string") return sanitizeErrorText(error, 140);
   if (typeof error === "object" && !Array.isArray(error)) {
     const statusDetail = typeof error.status_detail === "string" ? error.status_detail : null;
     const message = typeof error.message === "string" ? error.message : null;
-    if (statusDetail && message) return `${statusDetail}: ${message}`.slice(0, 140);
-    if (statusDetail) return statusDetail;
-    if (message) return message.slice(0, 140);
+    if (statusDetail && message) return sanitizeErrorText(`${statusDetail}: ${message}`, 140);
+    if (statusDetail) return sanitizeErrorText(statusDetail, 140);
+    if (message) return sanitizeErrorText(message, 140);
   }
-  return JSON.stringify(error).slice(0, 140);
+  return sanitizeErrorText(JSON.stringify(error), 140);
 }
 
 export async function getMelhorEnvioIntegrationInfo(): Promise<MelhorEnvioIntegrationInfo> {
