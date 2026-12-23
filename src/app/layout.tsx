@@ -1,12 +1,16 @@
 /**
- * RootLayout da aplicação: configura fontes, provedores globais, tema inicial e pixels dinâmicos com nonce CSP.
+ * Layout: RootLayout — configura fontes, provedores globais, tema inicial e pixels dinâmicos.
+ *
+ * Lê nonce CSP e configuração de pixels via Supabase no servidor e preserva o scroll suave.
+ *
+ * Usado em: Next.js App Router (raiz global).
  */
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { pixelsSchema } from "@features/admin/schemas/siteSettings.schema";
+import { pixelsSchema } from "@shared/schemas/siteSettings.schema";
 import { getSetting } from "@features/admin/services/siteSettings.service";
 import { Y2KToaster } from "@shared/components/Y2KToaster";
 import { siteConfig } from "@shared/config";

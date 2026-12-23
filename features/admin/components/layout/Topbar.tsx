@@ -1,11 +1,15 @@
-/**
- * Component: Topbar — barra superior do painel admin com breadcrumbs, busca e menu de usuário.
- */
 "use client";
+/**
+ * Component: Topbar — barra superior do painel admin com breadcrumbs e menu de usuário.
+ *
+ * Exibe gatilho do menu mobile, trilha de navegação atual e ação de logout.
+ *
+ * Usado em: AdminV2Shell.
+ */
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Menu, Search, User } from "lucide-react";
+import { LogOut, Menu, User } from "lucide-react";
 import { supabase } from "@shared/lib/supabase/client";
 import { Breadcrumbs } from "./Breadcrumbs";
 
@@ -37,18 +41,6 @@ export default function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
       </div>
 
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          className="flex items-center gap-2 px-3 py-1.5 bg-[#050505] border border-white/6 font-mono text-[11px] uppercase tracking-widest text-white/20 hover:border-brand-pink/20 hover:text-white/35 transition-all duration-150"
-          aria-label="Busca global"
-        >
-          <Search size={13} />
-          <span>Buscar</span>
-          <kbd className="ml-1.5 px-1 border border-white/8 text-[9px] text-white/15 font-mono">
-            ⌘K
-          </kbd>
-        </button>
-
         <div className="relative">
           <button
             type="button"

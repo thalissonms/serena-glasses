@@ -1,5 +1,9 @@
 /**
- * Testes unitários dos schemas Zod de `site_settings` (frete grátis, manutenção, parcelamento e pixels).
+ * Test: siteSettings.schema — validação Zod dos schemas globais de `site_settings`.
+ *
+ * Cobre parcelamento em lote, frete grátis, modo manutenção e pixels de rastreamento.
+ *
+ * Usado em: suíte Vitest unitária.
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -7,7 +11,7 @@ import {
   maintenanceSchema,
   installmentsBulkSchema,
   pixelsSchema,
-} from "../schemas/siteSettings.schema";
+} from "@shared/schemas/siteSettings.schema";
 
 describe("installmentsBulkSchema", () => {
   const valid = { enabled: true, threshold_cents: 10000, installments: 3 };
