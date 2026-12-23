@@ -20,10 +20,11 @@ async function fetchFacets(): Promise<SearchFacets> {
 }
 
 export function useSearch(q: string, filters: SearchFilters = {}) {
+  const hasFilters = Boolean(filters.subcategory || filters.shape || filters.color);
   return useQuery({
     queryKey: ["search", q, filters],
     queryFn: () => fetchSearch(q, filters),
-    enabled: q.length >= 2,
+    enabled: q.trim().length >= 2 || hasFilters,
     staleTime: 30_000,
     placeholderData: [],
   });

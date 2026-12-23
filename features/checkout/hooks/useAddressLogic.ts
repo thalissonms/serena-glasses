@@ -27,6 +27,9 @@ export function useAddressLogic() {
   const [quoteOptions, setQuoteOptions] = useState<ShippingQuoteOption[]>([]);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+
+  const retryQuote = () => setRetryKey((k) => k + 1);
 
   const cleanCep = useMemo(() => (cep ?? "").replace(/\D/g, ""), [cep]);
   const itemsKey = useMemo(
@@ -121,6 +124,7 @@ export function useAddressLogic() {
     cleanCep,
     items,
     itemsKey,
+    retryKey,
     setSelectedShipping,
   ]);
 
@@ -135,6 +139,7 @@ export function useAddressLogic() {
     cepError,
     resolved,
     handleFetch,
+    retryQuote,
     lockedFields,
     quoteOptions,
     quoteLoading,

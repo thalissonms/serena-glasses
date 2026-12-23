@@ -23,6 +23,8 @@ import type { ParseKeys } from "i18next";
 interface OrderReviewModuleMobileProps {
   subtotal: number;
   discount: number;
+  pixDiscount?: number;
+  totalBeforePix?: number;
   shippingPrice: number;
   total: number;
   onSubmit: () => void;
@@ -38,6 +40,8 @@ const METHOD_LABEL_KEY = {
 export function OrderReviewModuleMobile({
   subtotal,
   discount,
+  pixDiscount = 0,
+  totalBeforePix,
   shippingPrice,
   total,
   onSubmit,
@@ -160,6 +164,12 @@ export function OrderReviewModuleMobile({
               <span className="font-mono font-bold">-{formatPrice(discount)}</span>
             </div>
           )}
+          {pixDiscount > 0 && (
+            <div className="flex justify-between text-brand-success dark:text-green-400">
+              <span>{t("payment.pixDiscount")}</span>
+              <span className="font-mono font-bold">-{formatPrice(pixDiscount)}</span>
+            </div>
+          )}
           <div className="flex justify-between">
             <span className="text-brand-black/75 dark:text-brand-white/75">
               {t("sidebar.shipping")}
@@ -172,7 +182,11 @@ export function OrderReviewModuleMobile({
             <span className="font-poppins text-sm font-black tracking-wide text-brand-black uppercase dark:text-brand-white">
               {t("sidebar.total")}
             </span>
-            <Y2KPrice cents={total} size="md" />
+            <Y2KPrice
+              cents={total}
+              compareAtCents={pixDiscount > 0 ? totalBeforePix : null}
+              size="md"
+            />
           </div>
         </section>
 

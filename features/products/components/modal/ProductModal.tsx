@@ -1,147 +1,193 @@
-"use client"
-
+"use client";
+/**
+ * Component: ProductModal — modal desktop de visualização rápida de produto no tema Y2K.
+ *
+ * Renderiza via portal em document.body com animação GPU leve, cabeçalho glossy, barra
+ * fixa inferior de ações (ProductActions) e busca lazy de avaliações via React Query.
+ *
+ * Usado em: StorefrontOverlays (montagem única global na vitrine).
+ */
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m } from "framer-motion";
-import { useProductModal } from '@features/products/store/productModal.store';
-import { Expand, Share2, X } from 'lucide-react';
-import ProductPageContent from '../ProductPageContent';
-import { useEffect } from 'react';
-import clsx from 'clsx';
-import ButtonIconY2K from '@shared/components/ui/ButtonIconY2K';
-import { Sublogo } from '@shared/components/layout/Logos/Sublogo';
-import { getPrimaryTag } from '../../utils/getPrimaryTag';
-import { useTranslation } from 'react-i18next';
-import { ProductBadgeY2K } from '../ProductBadge';
-import { discountPercentage } from '../../utils/formatPrice';
+import { Expand, Share2, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useProductModal } from "@features/products/store/productModal.store";
+import type { Product } from "@features/products/types/product.types";
+import { Sublogo } from "@shared/components/layout/Logos/Sublogo";
+import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { useMounted } from "@shared/hooks/useMounted";
+import { getPrimaryTag } from "../../utils/getPrimaryTag";
+import ProductActions from "../ProductActions";
+import ProductPageContent from "../ProductPageContent";
+import type { ReviewItem } from "../ProductReviews";
+
+const PRODUCT_REVIEWS_KEY = "product-reviews";
+
+function ProductModalDialog({
+  product,
+  reviews,
+  onClose,
+}: {
+  product: Product;
+  reviews: ReviewItem[];
+  onClose: () => void;
+}) {
+  const { i18n, t } = useTranslation(["products", "general"]);
+
+  const initialColor = useMemo(() => {
+    const unique = product.variants.filter(
+      (v, i, arr) => arr.findIndex((x) => x.color.slug === v.color.slug) === i,
+    );
+    const idx = unique.findIndex((v) => v.inStock);
+    return idx >= 0 ? idx : 0;
+  }, [product.variants]);
+
+  const [selectedColor, setSelectedColor] = useState(initialColor);
+
+  function expandModal() {
+    window.location.assign(`/products/${product.slug}`);
+  }
+
+  async function share() {
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? window.location.origin;
+    const url = `${baseUrl}/products/${product.slug}`;
+    const { smartShare } = await import("@shared/utils/smartShare");
+    await smartShare(url, product.name);
+  }
+
+  return (
+    <m.div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-modal-title"
+      initial={{ opacity: 0, scale: 0.96, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97, y: 8 }}
+      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+      className="bg-grid flex h-[calc(100vh-16px)] w-full max-w-[96vw] flex-col overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-0 shadow-[6px_6px_0px] shadow-brand-purple will-change-transform md:h-[calc(100vh-32px)] dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/90"
+    >
+      <div className="shrink-0 border-b-4 border-brand-black/75 bg-brand-light-surface-2 dark:bg-brand-dark-surface-1">
+        <Y2KPanelHeader
+          size="mobile"
+          left={
+            <div className="flex min-w-0 items-center gap-2.5 pl-2">
+              <Sublogo className="h-8 w-8 shrink-0 text-brand-black/80" />
+              <div className="w-full flex items-center justify-center text-center">
+                <span
+                  id="product-modal-title"
+                  className={`truncate text-shadow-md text-shadow-brand-light-surface-1/20 dark:text-shadow-brand-purple/50 ${Y2K_PANEL_TITLE_CLASS}`}
+                >
+                  {product.name} · {getPrimaryTag(product, i18n.language)}
+                </span>
+              </div>
+            </div>
+          }
+          right={
+            <div className="flex items-center gap-1.5">
+              <ButtonIconY2K
+                variant="sm"
+                icon={Share2}
+                onClick={share}
+                label={`${t("feed.actionShare")} ${product.name}`}
+              />
+              <ButtonIconY2K
+                variant="sm"
+                icon={Expand}
+                onClick={expandModal}
+                label={t("feed.actionExpand")}
+              />
+              <ButtonIconY2K
+                variant="sm"
+                icon={X}
+                onClick={onClose}
+                label={t("general:actions.close")}
+              />
+            </div>
+          }
+        />
+      </div>
+
+      <div className="flex-1 overflow-y-auto">
+        <ProductPageContent
+          product={product}
+          videoSrc={product.videoUrl}
+          reviews={reviews}
+          selectedColor={selectedColor}
+          onColorChange={setSelectedColor}
+          inModal
+        />
+      </div>
+
+      <div className="shrink-0 border-t-4 border-brand-black/75 bg-brand-light-surface-2 px-5 py-3.5 lg:px-8 dark:border-brand-pink/75 dark:bg-brand-dark-surface-1">
+        <ProductActions product={product} selectedColorIndex={selectedColor} />
+      </div>
+    </m.div>
+  );
+}
 
 export default function ProductModal() {
-    const { selectedProduct, closeModal } = useProductModal();
-    const { i18n, t } = useTranslation("products");
-    const expandModal = () => {
-        if (selectedProduct) {
-            window.location.href = `/products/${selectedProduct.slug}`;
-        }
+  const mounted = useMounted();
+  const { selectedProduct, closeModal } = useProductModal();
+
+  const { data: reviews = [] } = useQuery<ReviewItem[]>({
+    queryKey: [PRODUCT_REVIEWS_KEY, selectedProduct?.id],
+    queryFn: async () => {
+      if (!selectedProduct) return [];
+      const res = await fetch(`/api/products/${encodeURIComponent(selectedProduct.id)}/reviews`);
+      if (!res.ok) return [];
+      const data = (await res.json()) as { reviews?: ReviewItem[] };
+      return data.reviews ?? [];
+    },
+    enabled: Boolean(selectedProduct),
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (!selectedProduct) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedProduct]);
+
+  useEffect(() => {
+    if (!selectedProduct) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") closeModal();
     }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedProduct, closeModal]);
 
-    const share = async () => {
-        if (selectedProduct) {
-            const url = `${process.env.NEXT_PUBLIC_BASE_URL}/products/${selectedProduct.slug}`;
-            const { smartShare } = await import('@shared/utils/smartShare');
-            await smartShare(url, selectedProduct.name);
-        }
-    }
+  if (!mounted) return null;
 
-    useEffect(() => {
-        if (selectedProduct) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-        return () => {
-            document.body.style.overflow = 'unset';
-        };
-    }, [selectedProduct]);
-
-    return (
-        <AnimatePresence>
-            {selectedProduct && (
-                <section className="fixed inset-0 z-100 flex h-screen w-screen items-center justify-center bg-brand-black/30 backdrop-blur-sm">
-                    <m.div
-                        initial={{ opacity: 0, scale: 0 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0 }}
-                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                        className={clsx("m-auto flex h-[calc(100vh-32px)] w-[calc(100%-32px)] flex-col overflow-hidden bg-brand-light-surface-0 shadow-2xl md:h-[calc(100vh-64px)] md:w-[calc(100%-64px)] dark:bg-brand-dark-surface-0",
-                            "rounded-md border-6 border-brand-black shadow-[10px_6px_0] shadow-brand-black dark:shadow-brand-dark-surface-2"
-                        )}
-                        style={{
-                            backgroundImage: "url('/backgrounds/bg-grid.svg')",
-                            backgroundPosition: "center",
-                            backgroundSize: "cover",
-                        }}
-                    >
-                        <div className={clsx("isoled mx-auto mt-1 flex h-15 w-[99%] shrink-0 items-center justify-between rounded-md border-4 border-brand-black bg-brand-light-surface-2 p-2",
-                            "z-999 shadow-[4px_4px_0px] shadow-brand-black dark:border-brand-black dark:bg-brand-dark-surface-1 dark:shadow-brand-purple"
-                        )}>
-                            <div className={clsx(
-                                "absolute top-0 left-0 -z-1 flex h-12 w-[98%] justify-end bg-linear-0 from-transparent via-brand-black/10 to-brand-black/5",
-                                "rounded-tr-md rounded-br-3xl rounded-bl-sm"
-                            )} />
-                            <div className="flex items-center px-3">
-                                {(selectedProduct.isNew ||
-                                    selectedProduct.isOutlet ||
-                                    (selectedProduct.isOnSale && selectedProduct.compareAtPrice)) || !selectedProduct.inStock ? (
-
-                                    <div className="ml-1 flex gap-1">
-                                        {selectedProduct.isNew && (
-                                            <ProductBadgeY2K variant="new">
-                                                {t("card.newBadge")}
-                                            </ProductBadgeY2K>
-                                        )}
-                                        {selectedProduct.isOutlet && (
-                                            <ProductBadgeY2K variant="outlet">
-                                                {t("card.outletBadge")}
-                                            </ProductBadgeY2K>
-                                        )}
-                                        {selectedProduct.isOnSale && selectedProduct.compareAtPrice && (
-                                            <ProductBadgeY2K variant="sale">
-                                                -
-                                                {discountPercentage(
-                                                    selectedProduct.price,
-                                                    selectedProduct.compareAtPrice,
-                                                )}
-                                                %
-                                            </ProductBadgeY2K>
-                                        )}
-                                        {!selectedProduct.inStock && (
-                                            <ProductBadgeY2K variant="soldOut">
-                                                {t("card.soldOut")}
-                                            </ProductBadgeY2K>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <div className="items center ml-2 flex">
-                                        <Sublogo className="h-8 w-8 text-brand-black/80 dark:text-brand-white/80" />
-                                    </div>
-                                )}
-                            </div>
-                            <div className="flex items-center justify-center">
-                                <span className="font-family-mono text-xl font-bold tracking-tighter text-brand-black/75 uppercase dark:text-brand-white/80">{`${selectedProduct.name} - ${getPrimaryTag(selectedProduct, i18n.language)}`}</span>
-                            </div>
-                            <div className="flex gap-2">
-                                <ButtonIconY2K
-                                    variant="sm"
-                                    icon={Share2}
-                                    onClick={share}
-                                    label={'Share'}
-                                />
-                                <ButtonIconY2K
-                                    variant="sm"
-                                    icon={Expand}
-                                    onClick={() => expandModal()}
-                                    label={'Expand Modal'}
-                                />
-                                <ButtonIconY2K
-                                    variant="sm"
-                                    icon={X}
-                                    onClick={closeModal}
-                                    label={'Close Modal'}
-                                />
-                            </div>
-
-                        </div>
-
-                        <div className={clsx(
-                            "mt-0.5 hidden flex-1 overflow-y-auto md:block"
-                        )}>
-                            <ProductPageContent
-                                product={selectedProduct}
-                                videoSrc={selectedProduct.videoUrl}
-                                reviews={[]}
-                            />
-                        </div>
-                    </m.div>
-                </section>
-            )}
-        </AnimatePresence>
-    );
+  return createPortal(
+    <AnimatePresence>
+      {selectedProduct && (
+        <m.div
+          key="product-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeModal();
+          }}
+          className="fixed inset-0 z-100 flex h-screen w-screen items-center justify-center bg-brand-black/65 p-2 md:p-4"
+        >
+          <ProductModalDialog
+            key={selectedProduct.id}
+            product={selectedProduct}
+            reviews={reviews}
+            onClose={closeModal}
+          />
+        </m.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
 }

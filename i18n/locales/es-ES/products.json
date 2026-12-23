@@ -4,11 +4,13 @@
   },
   "page": {
     "colorLabel": "Color:",
+    "about": "Acerca de",
     "addToCart": "Añadir al Carrito",
     "addToCartAria": "Añadir {{name}} al carrito",
     "added": "✓ ¡Añadido!",
     "buyNow": "Comprar Ahora",
     "buyNowAria": "Comprar {{name}} ahora",
+    "mediaVideoAria": "Video de {{name}}",
     "installments": "Hasta 6 cuotas sin intereses",
     "delivery": {
       "sectionTitle": "Envío & Garantías",
@@ -55,6 +57,7 @@
     "actionLike": "Favoritar",
     "actionComment": "Ver reseñas de",
     "actionShare": "Compartir",
+    "actionExpand": "Abrir página del producto",
     "reviewsTitle": "Reseñas",
     "reviewsClose": "Cerrar reseñas"
   },
@@ -103,7 +106,13 @@
       "totalWidth": "Ancho total"
     },
     "lookbook": {
-      "title": "Lookbook"
+      "title": "Lookbook",
+      "items": {
+        "urban": "Look 01 — Urbano",
+        "beach": "Look 02 — Playa",
+        "night": "Look 03 — Night",
+        "studio": "Look 04 — Studio"
+      }
     },
     "reviews": {
       "title": "Reseñas",

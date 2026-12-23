@@ -45,15 +45,17 @@ export function Y2KPrice({
   className,
 }: Y2KPriceProps) {
   const formatted = formatPrice(Math.abs(cents)).replace("R$\u00a0", "");
+  const fullLabel = `${prefix ?? ""}${formatPrice(Math.abs(cents))}`;
 
   return (
     <div className={clsx("inline-flex flex-col items-end font-family-jocham leading-none", className)}>
-      {compareAtCents && compareAtCents > 0 && (
+      {compareAtCents != null && compareAtCents > 0 && (
         <span className="mb-0.5 text-xs text-brand-black/80 line-through decoration-brand-danger/90 dark:text-brand-white/75">
           {formatPrice(compareAtCents)}
         </span>
       )}
-      <div className="flex items-start gap-0.5">
+      <span className="sr-only">{fullLabel}</span>
+      <div className="flex items-start gap-0.5" aria-hidden="true">
         <span className={clsx("text-brand-pink dark:text-brand-pink-light", PREFIX_SIZE[size])}>
           {prefix ? `${prefix}R$` : "R$"}
         </span>
@@ -67,7 +69,6 @@ export function Y2KPrice({
             {formatted}
           </span>
           <span
-            aria-hidden="true"
             className={clsx(
               "pointer-events-none absolute inset-0 text-transparent",
               VALUE_SIZE[size],

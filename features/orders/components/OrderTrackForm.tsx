@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { InputLabel, inputCls } from "@shared/components/forms/inputs/_shared";
 import PageTitle from "@shared/components/ui/PageTitle";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 
 interface OrderTrackFormProps {
   defaultOrder?: string;
@@ -40,8 +40,8 @@ export default function OrderTrackForm({
         <Y2KPanelHeader
           left={
             <div className="flex items-center gap-2">
-              <PackageSearch size={18} className="text-brand-black" aria-hidden="true" />
-              <span className="font-poppins text-sm font-black tracking-wider text-brand-black uppercase">
+              <PackageSearch size={20} className="shrink-0 text-brand-black" aria-hidden="true" />
+              <span className={Y2K_PANEL_TITLE_CLASS}>
                 {t("orderTrack.trackingTitle")}
               </span>
             </div>
@@ -59,7 +59,7 @@ export default function OrderTrackForm({
               autoComplete="off"
               className={inputCls(
                 undefined,
-                "font-mono font-bold uppercase tracking-widest placeholder:font-inter placeholder:font-normal placeholder:normal-case placeholder:tracking-normal",
+                "font-mono font-bold uppercase tracking-widest focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 placeholder:font-inter placeholder:font-normal placeholder:normal-case placeholder:tracking-normal dark:focus-visible:ring-offset-brand-dark-surface-1",
               )}
             />
           </div>
@@ -72,7 +72,10 @@ export default function OrderTrackForm({
               type="email"
               defaultValue={defaultEmail}
               placeholder={t("orderTrack.emailPlaceholder")}
-              className={inputCls()}
+              className={inputCls(
+                undefined,
+                "focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:ring-offset-2 dark:focus-visible:ring-offset-brand-dark-surface-1",
+              )}
             />
           </div>
 

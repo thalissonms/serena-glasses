@@ -1,73 +1,113 @@
 "use client";
+/**
+ * Component: ProductInfo — painel desktop com título Y2K em camadas, preço e cores.
+ *
+ * Exibe badges de status ampliados e WishlistButtonY2K diretamente no topo de Y2KPanel,
+ * seguidos pelo título em Shrikhand, preço em Jocham e seletor de variantes de cor.
+ *
+ * Usado em: ProductPageContent (página independente e modal rápido).
+ */
+import { CreditCardIcon, SparklesIcon } from "@heroicons/react/24/solid";
 import { useTranslation } from "react-i18next";
+import { formatInstallment } from "@features/products/utils/formatPrice";
 import { getPrimaryTag } from "@features/products/utils/getPrimaryTag";
-import {
-  formatPrice,
-  discountPercentage,
-  formatInstallment,
-} from "@features/products/utils/formatPrice";
-import { WishlistButton } from "@features/wishlist/components/WishlistButton";
+import { WishlistButtonY2K } from "@features/wishlist/components/WishlistButtonY2K";
+import { Sublogo } from "@shared/components/layout/Logos/Sublogo";
+import { Y2KPanel } from "@shared/components/ui/Y2KPanel";
+import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
+import type { ProductInfoProps } from "../types/product.types";
 import ProductColorSelect from "./ProductColorSelect";
-import { ProductInfoProps } from "../types/product.types";
+import { ProductStatusBadges, hasProductStatusBadges } from "./ProductStatusBadges";
 
 export default function ProductInfo({
   product,
   selectedColor,
   onColorChange,
-}: ProductInfoProps) {
-  const { i18n } = useTranslation();
+  className,
+}: ProductInfoProps & { className?: string }) {
+  const { i18n } = useTranslation("products");
+  const primaryTag = getPrimaryTag(product, i18n.language);
+  const installment = formatInstallment(product.price, product.maxInstallments);
+  const hasBadges = hasProductStatusBadges(product);
 
   return (
-    <div className="bg-brand-light-surface-2 dark:bg-brand-dark-surface-1 border-4 border-brand-black dark:border-brand-pink-light shadow-[6px_6px_0] shadow-brand-black dark:shadow-brand-blue py-4 px-6 flex flex-col">
-      <div className="w-full flex flex-col md:flex-row-reverse md:justify-between md:items-start">
-        <div className="flex items-center gap-2 mb-3 md:mb-0 md:-mt-2 md:-mr-2">
-          <span className="w-fit h-fit inline-block text-xs font-bold tracking-[0.2em] uppercase text-brand-pink dark:text-brand-pink-light border-2 border-brand-pink dark:border-brand-pink-light rounded-full px-4 py-2 mt-2">
-            {getPrimaryTag(product, i18n.language)}
-          </span>
-          <div className="flex items-center justify-center w-14 h-14">
-            <WishlistButton
-              productId={product.id}
-              size={22}
-              className="flex h-fit items-center text-brand-black dark:text-brand-pink hover:text-brand-pink transition-colors font-poppins text-xs font-bold uppercase cursor-pointer"
+    <Y2KPanel className={className}>
+      <div className="flex flex-1 flex-col justify-between gap-4 px-6 pt-5 pb-6 lg:px-7">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            {hasBadges ? (
+              <ProductStatusBadges product={product} size="default" />
+            ) : (
+              <Sublogo className="h-8 w-8 shrink-0 text-brand-black/80 dark:text-brand-pink-light" />
+            )}
+          </div>
+          <WishlistButtonY2K productId={product.id} tooltip />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <div className="grid *:[grid-area:1/1]">
+            <h1 className="font-family-shrikhand text-4xl leading-none tracking-wider text-brand-pink text-shadow-[2.5px_2.5px_0px] text-shadow-brand-dark-surface-1 lg:text-5xl dark:text-brand-white">
+              {product.name}
+            </h1>
+            <span
+              aria-hidden="true"
+              className="font-family-shrikhand text-4xl leading-none tracking-wider text-brand-pink-light lg:text-5xl dark:text-brand-pink/25"
+            >
+              {product.name}
+            </span>
+            <span
+              aria-hidden="true"
+              className="font-family-shrikhand text-4xl leading-none tracking-wider text-transparent [-webkit-text-stroke:3px_rgba(45,45,45,0.25)] [text-stroke:3px_rgba(45,45,45,0.25)] lg:text-5xl"
+            >
+              {product.name}
+            </span>
+            <span
+              aria-hidden="true"
+              className="font-family-shrikhand text-4xl leading-none tracking-wider text-transparent [-webkit-text-stroke:1.5px_rgba(255,0,182,1)] [text-stroke:1.5px_rgba(255,0,182,1)] lg:text-5xl dark:[-webkit-text-stroke:1.5px_rgba(155,0,255,0.75)] dark:[text-stroke:1.5px_rgba(155,0,255,0.75)]"
+            >
+              {product.name}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <SparklesIcon className="h-4 w-4 text-brand-pink dark:text-brand-pink-light" aria-hidden="true" />
+            <span className="font-mono text-base font-black tracking-wider text-brand-purple uppercase text-shadow-[1px_1px_0px] text-shadow-black/50 dark:text-brand-blue/80">
+              {primaryTag}
+            </span>
+          </div>
+
+          {product.shortDescription && (
+            <p className="mt-1 font-family-poppins text-sm leading-relaxed font-semibold text-brand-black/65 italic dark:text-brand-white/75">
+              {product.shortDescription}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1 border-y-2 border-dashed border-brand-pink/30 py-4 dark:border-brand-pink/25">
+          <div className="flex flex-wrap items-end gap-3">
+            <Y2KPrice
+              cents={product.price}
+              compareAtCents={product.compareAtPrice}
+              size="lg"
+              className="items-start!"
             />
           </div>
+          {installment && (
+            <div className="mt-1 flex items-center gap-1.5">
+              <CreditCardIcon className="h-4 w-4 text-brand-pink dark:text-brand-pink-light" aria-hidden="true" />
+              <span className="font-poppins text-xs font-bold text-brand-dark-surface-2 dark:text-brand-white/85">
+                {installment}
+              </span>
+            </div>
+          )}
         </div>
-        <div>
-          <span className="text-3xl md:text-5xl font-poppins font-black uppercase leading-none text-brand-black dark:text-shadow-brand-pink text-shadow-[2px_4px_0] text-shadow-brand-pink dark:text-brand-white">
-            {product.name}
-          </span>
-          <p className="text-sm text-brand-black/60 dark:text-brand-blue mt-2">
-            {product.shortDescription}
-          </p>
-        </div>
-      </div>
 
-      <div className="flex items-baseline gap-3 mt-4">
-        <span className="text-4xl md:text-5xl font-black text-brand-black dark:text-brand-white">
-          {formatPrice(product.price)}
-        </span>
-        {product.compareAtPrice && (
-          <>
-            <span className="text-base text-brand-black/40 dark:text-brand-white/50 line-through">
-              {formatPrice(product.compareAtPrice)}
-            </span>
-            <span className="bg-brand-pink text-brand-white text-xs font-bold px-3 py-1 rounded-full border-2 border-brand-black">
-              -{discountPercentage(product.price, product.compareAtPrice)}%
-            </span>
-          </>
-        )}
+        <ProductColorSelect
+          product={product}
+          selectedColor={selectedColor}
+          onColorChange={onColorChange}
+        />
       </div>
-      {formatInstallment(product.price, product.maxInstallments) && (
-        <p className="font-inter text-sm text-brand-black/60 dark:text-brand-white/40 -mt-1">
-          {formatInstallment(product.price, product.maxInstallments)}
-        </p>
-      )}
-
-      <ProductColorSelect
-        product={product}
-        selectedColor={selectedColor}
-        onColorChange={onColorChange}
-      />
-    </div>
+    </Y2KPanel>
   );
 }

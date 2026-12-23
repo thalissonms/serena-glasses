@@ -1,9 +1,15 @@
 "use client";
-
-import { useTranslation } from "react-i18next";
-import { Product } from "../types";
+/**
+ * Component: ProductColorSelect — seletor de variantes de cor no estilo glossy Y2K.
+ *
+ * Agrupa cores únicas, indica variantes indisponíveis e destaca a cor selecionada com
+ * borda contrastada e sombra sólida em claro/escuro.
+ *
+ * Usado em: ProductInfo (desktop) e ProductMobileContent (mobile).
+ */
 import clsx from "clsx";
-import Y2KBadge from "@shared/components/ui/Y2KBadge";
+import { useTranslation } from "react-i18next";
+import type { Product } from "@features/products/types/product.types";
 
 export default function ProductColorSelect({
   product,
@@ -21,44 +27,56 @@ export default function ProductColorSelect({
   );
 
   const activeColor = uniqueColors[selectedColor] ?? uniqueColors[0];
-  return (
-    <div className="-mt-3 md:mt-3">
-      <p className="text-sm font-semibold text-brand-black/60 dark:text-brand-blue hidden md:block md:mb-3">
-        {t("page.colorLabel")}{" "}
-        <span className="text-brand-black dark:text-brand-white font-bold">
-          {activeColor?.color.name}{" "}
-        </span>
-      </p>
-      <div className="flex flex-col gap-1">
+  if (uniqueColors.length === 0) return null;
 
-        <Y2KBadge text={t("page.colorLabel").slice(0, -1)} size={"mobile"} />
-        <div className="flex relative gap-2 md:gap-3">
-          {uniqueColors.map((variant, i) => (
-            <div key={variant.color.slug} className="relative">
-              <button
-                type="button"
-                onClick={() => onColorChange(i)}
-                title={
-                  variant.inStock
-                    ? variant.color.name
-                    : `${variant.color.name} (${t("card.outOfStock")})`
-                }
-                aria-pressed={selectedColor === i}
-                style={{ backgroundColor: variant.color.hex }}
-                className={clsx(
-                  "w-7 h-7 md:w-6 md:h-6 md:rounded-full relative transition-all rounded-md cursor-pointer",
-                  variant.color.hex === "#FFFFFF" && "border border-brand-black/20",
-                  !variant.inStock && "opacity-45",
-                  selectedColor === i
-                    ? "border-2 border-brand-yellow shadow-[2px_2px_0] shadow-brand-black scale-110"
-                    : "border-2 border-brand-black hover:scale-110",
-                )}
-              >
-                <div className="w-6 h-6 md:w-5 md:h-5 absolute top-px left-px rounded-sm bg-linear-0 from-brand-white/20 via-white/5 to-transparent" />
-              </button>
-            </div>
-          ))}
-        </div>
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs tracking-wider uppercase">
+        <span className="font-bold text-brand-black/65 dark:text-brand-pink-light">
+          {t("page.colorLabel")}
+        </span>
+        <span className="font-black text-brand-black dark:text-brand-white">
+          {activeColor?.color.name}
+        </span>
+        {activeColor && !activeColor.inStock && (
+          <span className="rounded-sm border border-brand-danger/60 bg-brand-danger/10 px-1.5 py-0.5 text-[10px] font-black text-brand-danger">
+            {t("card.outOfStock")}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        {uniqueColors.map((variant, i) => {
+          const isSelected = selectedColor === i;
+          const label = variant.inStock
+            ? variant.color.name
+            : `${variant.color.name} (${t("card.outOfStock")})`;
+
+          return (
+            <button
+              key={variant.color.slug}
+              type="button"
+              onClick={() => onColorChange(i)}
+              title={label}
+              aria-label={label}
+              aria-pressed={isSelected}
+              style={{ backgroundColor: variant.color.hex }}
+              className={clsx(
+                "relative h-8 w-8 cursor-pointer rounded-md border-2 transition-all duration-150 md:h-7 md:w-7",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink focus-visible:ring-offset-2",
+                !variant.inStock && "opacity-40 grayscale-50",
+                isSelected
+                  ? "scale-110 border-brand-black/85 shadow-[2px_2px_0px] shadow-brand-purple ring-2 ring-brand-pink dark:border-brand-white dark:shadow-brand-pink/80 dark:ring-brand-pink-light"
+                  : "border-brand-black/50 hover:scale-105 dark:border-brand-white/40",
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0.5 left-0.5 h-3 w-3 rounded-xs bg-brand-white/35"
+              />
+            </button>
+          );
+        })}
       </div>
     </div>
   );

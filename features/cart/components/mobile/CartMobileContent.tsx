@@ -7,11 +7,11 @@
  *
  * Usado em: rota /cart (mobile).
  */
+import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { AnimatePresence } from "framer-motion";
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { ShoppingCartIcon } from "@heroicons/react/24/solid";
-import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useCartStore } from "@features/cart/store/cart.store";
 import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
@@ -56,6 +56,11 @@ export default function CartMobileContent() {
             mainText={t("cart.emptyTitle")}
             subText={t("cart.emptyDesc")}
             icon={<ShoppingBag className="w-16 h-16 text-brand-pink dark:text-brand-pink-light" />}
+            action={
+              <Y2KButton href="/products" variant="primary" size="lg">
+                {t("cart.viewProducts")} →
+              </Y2KButton>
+            }
           />
         ) : (
           <ul

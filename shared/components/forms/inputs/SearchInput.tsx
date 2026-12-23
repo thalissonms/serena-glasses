@@ -92,7 +92,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           className={clsx(
             "flex-1 min-w-0 bg-transparent outline-none font-poppins uppercase placeholder-brand-black/40 dark:placeholder:text-brand-white/40 focus:placeholder-brand-pink/40 dark:focus:placeholder-brand-purple/40 text-brand-black dark:text-brand-white",
             isLg
-              ? "py-2 text-sm tracking-[0.2em] placeholder:font-semibold"
+              ? "py-2 pl-3 text-sm tracking-[0.2em] placeholder:font-semibold"
               : "px-2 py-2 text-base",
           )}
         />

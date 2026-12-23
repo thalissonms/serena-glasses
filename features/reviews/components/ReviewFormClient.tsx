@@ -1,41 +1,17 @@
 "use client";
 /**
- * Formulário cliente de avaliação por token e estados de link enviado/expirado.
+ * Component: ReviewFormClient — formulário interativo de avaliação pós-entrega no tema Y2K.
+ *
+ * Oferece seleção acessível de estrelas, comentário com limite de caracteres e envio via
+ * API pública utilizando inputCls e Y2KButton.
+ *
+ * Usado em: src/app/avaliar/[token]/page.tsx.
  */
-
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
-
-export function ReviewSubmittedState({ name }: { name: string }) {
-  const { t } = useTranslation("general");
-  return (
-    <div className="text-center py-4">
-      <div className="text-5xl mb-4">★</div>
-      <h2 className="font-poppins font-black text-xl uppercase text-black mb-2">
-        {t("reviewPage.submitted.title", { name })}
-      </h2>
-      <p className="text-sm text-gray-600 leading-relaxed">{t("reviewPage.submitted.desc")}</p>
-      <p className="text-xs text-gray-400 mt-4">
-        {t("reviewPage.submitted.instagramHint")} <strong className="text-brand-pink">@serenaglasses</strong>
-      </p>
-    </div>
-  );
-}
-
-export function ReviewExpiredState() {
-  const { t } = useTranslation("general");
-  return (
-    <div className="text-center py-4">
-      <h2 className="font-poppins font-black text-xl uppercase text-black mb-2">
-        {t("reviewPage.expired.title")}
-      </h2>
-      <p className="text-sm text-gray-600 leading-relaxed">
-        {t("reviewPage.expired.desc")} <strong>@serenaglasses</strong>.
-      </p>
-    </div>
-  );
-}
+import { inputCls } from "@shared/components/forms/inputs/_shared";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
 
 type RatingLevel = 1 | 2 | 3 | 4 | 5;
 
@@ -101,63 +77,76 @@ export function ReviewFormClient({ reviewId, token, productName }: Props) {
 
   if (submitted) {
     return (
-      <div className="text-center py-4">
-        <div className="text-5xl mb-4">★</div>
-        <h2 className="font-poppins font-black text-xl uppercase text-black mb-2">
+      <div className="flex flex-col items-center py-4 text-center">
+        <div className="mb-3 font-jocham text-5xl text-brand-yellow text-shadow-[2px_2px_0px] text-shadow-brand-pink">
+          ★
+        </div>
+        <h2 className="mb-2 font-poppins text-xl font-black text-brand-black uppercase dark:text-brand-white">
           {t("reviewPage.form.submittedTitle")}
         </h2>
-        <p className="text-sm text-gray-600 leading-relaxed">
+        <p className="mb-6 font-inter text-sm leading-relaxed text-brand-black/70 dark:text-brand-white/75">
           {t("reviewPage.form.submittedDesc", { product: productName })}
         </p>
+        <Y2KButton href="/" variant="ghost" size="default">
+          {t("actions.continueShopping")}
+        </Y2KButton>
       </div>
     );
   }
 
   return (
     <>
-      <p className="font-poppins font-semibold text-sm text-gray-700 mb-6">
+      <p className="mb-5 font-poppins text-sm font-semibold text-brand-black/80 dark:text-brand-white/85">
         {t("reviewPage.promptExperience")}
       </p>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <fieldset>
+          <legend className="mb-2.5 block font-mono text-xs font-black tracking-widest text-brand-black/70 uppercase dark:text-brand-pink-light">
             {t("reviewPage.form.ratingLabel")}
-          </label>
-          <div className="flex items-center gap-2">
+          </legend>
+          <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("reviewPage.form.ratingLabel")}>
             {[1, 2, 3, 4, 5].map((s) => {
               const active = s <= (hovered || rating);
               return (
                 <button
                   key={s}
                   type="button"
+                  role="radio"
+                  aria-checked={rating === s}
                   onMouseEnter={() => setHovered(s)}
                   onMouseLeave={() => setHovered(0)}
                   onClick={() => setRating(s)}
-                  className="focus:outline-none transition-transform hover:scale-110"
+                  className="cursor-pointer transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-pink"
                   aria-label={t("reviewPage.form.starAria", { count: s })}
                 >
                   <Star
-                    size={36}
-                    className={active ? "text-brand-yellow fill-brand-yellow" : "text-gray-200 fill-gray-200"}
+                    size={34}
+                    className={
+                      active
+                        ? "fill-brand-yellow text-brand-yellow"
+                        : "fill-brand-black/15 text-brand-black/15 dark:fill-brand-white/15 dark:text-brand-white/15"
+                    }
                   />
                 </button>
               );
             })}
             {isRatingLevel(rating) && (
-              <span className="ml-2 text-sm font-bold text-brand-pink">
+              <span className="ml-1 font-mono text-xs font-black text-brand-pink uppercase dark:text-brand-pink-light">
                 {t(RATING_LEVEL_KEYS[rating])}
               </span>
             )}
           </div>
-        </div>
+        </fieldset>
 
         <div>
           <label
             htmlFor="review-comment"
-            className="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-2"
+            className="mb-2 block font-mono text-xs font-black tracking-widest text-brand-black/70 uppercase dark:text-brand-pink-light"
           >
             {t("reviewPage.form.commentLabel")}{" "}
-            <span className="text-gray-300 font-normal">{t("reviewPage.form.optional")}</span>
+            <span className="font-normal text-brand-black/45 dark:text-brand-white/45">
+              {t("reviewPage.form.optional")}
+            </span>
           </label>
           <textarea
             id="review-comment"
@@ -165,24 +154,35 @@ export function ReviewFormClient({ reviewId, token, productName }: Props) {
             onChange={(e) => setComment(e.target.value.slice(0, MAX_CHARS))}
             placeholder={t("reviewPage.form.commentPlaceholder")}
             rows={4}
-            className="w-full border-2 border-black p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:border-brand-pink resize-none transition-colors"
+            className={inputCls(error ?? undefined, "resize-none")}
           />
-          <p className={`text-right text-xs mt-1 ${remaining < 50 ? "text-brand-pink font-bold" : "text-gray-400"}`}>
+          <p
+            className={`mt-1 text-right font-mono text-xs ${
+              remaining < 50
+                ? "font-bold text-brand-pink dark:text-brand-pink-light"
+                : "text-brand-black/45 dark:text-brand-white/45"
+            }`}
+          >
             {t("reviewPage.form.charsRemaining", { count: remaining })}
           </p>
         </div>
 
         {error && (
-          <p className="text-sm text-red-500 font-semibold border border-red-200 bg-red-50 px-3 py-2">{error}</p>
+          <p className="rounded-md border-2 border-brand-danger bg-brand-danger/10 px-3 py-2 font-inter text-xs font-semibold text-brand-danger">
+            {error}
+          </p>
         )}
 
-        <button
+        <Y2KButton
           type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          loading={submitting}
           disabled={submitting || rating === 0}
-          className="w-full bg-brand-pink text-white font-poppins font-black text-sm uppercase tracking-widest py-4 border-2 border-black shadow-[4px_4px_0_#000] hover:shadow-[2px_2px_0_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-[4px_4px_0_#000] disabled:translate-x-0 disabled:translate-y-0 cursor-pointer"
         >
           {submitting ? t("status.sending") : t("reviewPage.form.submit")}
-        </button>
+        </Y2KButton>
       </form>
     </>
   );

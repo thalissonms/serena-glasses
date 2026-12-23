@@ -28,6 +28,12 @@
     "defaultMessage": "We are currently under maintenance. We will be back soon!",
     "expectedReturn": "Expected return:"
   },
+  "notFound": {
+    "code": "404",
+    "headline": "Oops, we cracked a lens!",
+    "subtext": "We checked with every pair in the shop, but this page is nowhere in sight.",
+    "backHome": "Back to the storefront"
+  },
   "orderTrack": {
     "heading": "Track Order",
     "subheading": "Enter your order number and email address",

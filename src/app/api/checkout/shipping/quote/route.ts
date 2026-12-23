@@ -115,7 +115,14 @@ export async function POST(request: NextRequest) {
     });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
+    const isAuthExpired = /refresh_token expired|refresh_token not found|token refresh failed/i.test(msg);
     console.error("[shipping/quote] ME error:", msg);
-    return NextResponse.json({ error: "Erro ao calcular frete. Tente novamente." }, { status: 502 });
+    return NextResponse.json(
+      {
+        error: "Erro ao calcular frete. Tente novamente.",
+        ...(isAuthExpired ? { code: "ME_AUTH_EXPIRED" } : {}),
+      },
+      { status: 502 },
+    );
   }
 }

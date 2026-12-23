@@ -49,7 +49,7 @@ export function PaymentModule({ subtotal, retryCount, onRetry, maxInstallments }
     (_, i) => i + 1,
   ).map((n) => ({
     value: String(n),
-    label: t("payment.installmentOption", { count: n, price: formatPrice(subtotal / n) }),
+    label: t("payment.installmentOption", { count: n, price: formatPrice(Math.ceil(subtotal / n)) }),
   }));
 
   const isRetryMode = retryCount !== null && paymentMethod === PaymentMethod.Card;

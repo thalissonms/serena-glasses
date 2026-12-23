@@ -50,6 +50,7 @@
     "calculateAtAddress": "Calcular no endereço",
     "optionsTitle": "Opções de envio",
     "quoteError": "Erro ao calcular frete. Tente novamente.",
+    "retry": "Tentar novamente",
     "deliveryDays_one": "1 dia útil",
     "deliveryDays_other": "{{count}} dias úteis"
   },

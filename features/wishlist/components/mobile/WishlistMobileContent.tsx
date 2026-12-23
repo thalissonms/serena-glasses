@@ -8,15 +8,16 @@
  */
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { HeartCrack, HeartMinus } from "lucide-react";
-import { useWishlist, useToggleWishlist } from "@features/wishlist/hooks/useWishlist";
-import { useTranslation } from "react-i18next";
-import { useSmartBack } from "@shared/navigation/hooks/useBackIntercept";
 import { HeartIcon } from "@heroicons/react/24/solid";
-import ModalNavHeader from "@shared/navigation/components/mobile/modals/ModalNavHeader";
+import { HeartCrack, HeartMinus } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useWishlist, useToggleWishlist } from "@features/wishlist/hooks/useWishlist";
+import { EmptyListMobile } from "@shared/components/ui/EmptyListMobile";
 import { ListItemMobile } from "@shared/components/ui/ListItemMobile";
 import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
-import { EmptyListMobile } from "@shared/components/ui/EmptyListMobile";
+import { Y2KButton } from "@shared/components/ui/Y2KButton";
+import ModalNavHeader from "@shared/navigation/components/mobile/modals/ModalNavHeader";
+import { useSmartBack } from "@shared/navigation/hooks/useBackIntercept";
 
 function SkeletonCard() {
   return (
@@ -32,7 +33,7 @@ function SkeletonCard() {
 }
 
 export default function WishlistMobileContent() {
-  const { t } = useTranslation(["wishlist", "general"]);
+  const { t } = useTranslation(["wishlist", "general", "checkout"]);
   const handleBack = useSmartBack("/");
   const { data: items = [], isLoading } = useWishlist();
   const { mutate: toggle } = useToggleWishlist();
@@ -72,6 +73,11 @@ export default function WishlistMobileContent() {
             mainText={t("empty.title")}
             icon={<HeartCrack className="w-16 h-16 text-brand-pink dark:text-brand-pink-light" />}
             subText={t("empty.description")}
+            action={
+              <Y2KButton href="/products" variant="primary" size="lg">
+                {t("checkout:cart.viewProducts")} →
+              </Y2KButton>
+            }
           />
         ) : (
           <ul className="flex flex-col gap-3 list-none p-0 m-0" aria-label={t("listAriaLabel")}>

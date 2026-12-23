@@ -19,6 +19,7 @@ export default function CouponInput() {
   const { t } = useTranslation("checkout");
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const items = useCartStore((s) => s.items);
   const appliedCoupon = useCartStore((s) => s.appliedCoupon);
@@ -30,6 +31,7 @@ export default function CouponInput() {
     if (!trimmed) return;
 
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch("/api/checkout/coupon/validate", {
         method: "POST",
@@ -47,7 +49,9 @@ export default function CouponInput() {
       const data = await res.json();
 
       if (!data.ok) {
-        y2kToast.error(data.error ?? t("coupon.invalidError"));
+        const message = data.error ?? t("coupon.invalidError");
+        setErrorMsg(message);
+        y2kToast.error(message);
         return;
       }
 
@@ -60,9 +64,12 @@ export default function CouponInput() {
         free_shipping: Boolean(data.free_shipping),
       });
       setCode("");
+      setErrorMsg(null);
       y2kToast.success(t("coupon.appliedToast", { code: data.code }));
     } catch {
-      y2kToast.error(t("coupon.validateError"));
+      const message = t("coupon.validateError");
+      setErrorMsg(message);
+      y2kToast.error(message);
     } finally {
       setLoading(false);
     }
@@ -97,28 +104,40 @@ export default function CouponInput() {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <input
-        type="text"
-        value={code}
-        onChange={(e) => setCode(e.target.value.toUpperCase())}
-        onKeyDown={(e) => e.key === "Enter" && handleApply()}
-        placeholder={t("coupon.placeholder")}
-        maxLength={40}
-        className="h-10 min-w-0 flex-1 rounded-md border-2 border-brand-black/80 bg-brand-light-surface-0 px-3 font-poppins text-xs font-semibold tracking-wider text-brand-black uppercase shadow-[2px_2px_0px] shadow-brand-purple/20 transition-all duration-200 outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-brand-black/40 placeholder:normal-case focus:border-brand-pink focus:shadow-[3px_3px_0px] focus:shadow-brand-purple dark:border-brand-pink/80 dark:bg-brand-dark-surface-0 dark:text-brand-white dark:placeholder:text-brand-white/35 dark:focus:shadow-brand-pink/70"
-      />
-      <Y2KButton
-        type="button"
-        variant="secondary"
-        size="sm"
-        loading={loading}
-        disabled={!code.trim()}
-        onClick={handleApply}
-        ariaLabel={t("coupon.title")}
-        className="h-10 shrink-0 px-3.5"
-      >
-        <Check size={16} strokeWidth={3} aria-hidden="true" />
-      </Y2KButton>
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-2">
+        <input
+          type="text"
+          value={code}
+          aria-label={t("coupon.placeholder")}
+          aria-invalid={errorMsg ? true : undefined}
+          onChange={(e) => {
+            setCode(e.target.value.toUpperCase());
+            if (errorMsg) setErrorMsg(null);
+          }}
+          onKeyDown={(e) => e.key === "Enter" && handleApply()}
+          placeholder={t("coupon.placeholder")}
+          maxLength={40}
+          className="h-10 min-w-0 flex-1 rounded-md border-2 border-brand-black/80 bg-brand-light-surface-0 px-3 font-poppins text-xs font-semibold tracking-wider text-brand-black uppercase shadow-[2px_2px_0px] shadow-brand-purple/20 transition-all duration-200 outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-brand-black/40 placeholder:normal-case focus:border-brand-pink focus:shadow-[3px_3px_0px] focus:shadow-brand-purple dark:border-brand-pink/80 dark:bg-brand-dark-surface-0 dark:text-brand-white dark:placeholder:text-brand-white/35 dark:focus:shadow-brand-pink/70"
+        />
+        <Y2KButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          loading={loading}
+          disabled={!code.trim()}
+          onClick={handleApply}
+          ariaLabel={t("coupon.title")}
+          className="h-10 shrink-0 px-3.5"
+        >
+          <Check size={16} strokeWidth={3} aria-hidden="true" />
+        </Y2KButton>
+      </div>
+      {errorMsg && (
+        <p role="alert" className="font-poppins text-xs font-semibold text-brand-danger dark:text-red-300">
+          {errorMsg}
+        </p>
+      )}
     </div>
   );
 }

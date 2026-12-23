@@ -7,9 +7,9 @@
  * Usado em: rota /manutencao.
  */
 import { getSetting } from "@features/admin/services/siteSettings.service";
-import i18n from "@i18n/i18n";
 import Logo from "@shared/components/layout/Logos/Logo";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import i18n from "@i18n/i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +39,7 @@ export default async function ManutencaoPage() {
       <Y2KPanel className="w-full max-w-md">
         <Y2KPanelHeader
           left={
-            <span className="font-mono text-xs font-extrabold tracking-widest text-brand-black uppercase">
+            <span className={Y2K_PANEL_TITLE_CLASS}>
               {i18n.t("general:siteTitle")}
             </span>
           }

@@ -6,15 +6,16 @@
 
 import dynamic from "next/dynamic";
 import { ResponsiveView } from "@shared/components/ResponsiveView";
+import { StorefrontLoader } from "@shared/components/ui/StorefrontLoader";
 
 const CheckoutContentPage = dynamic(
   () => import("./CheckoutContentPage"),
-  { ssr: false },
+  { ssr: false, loading: () => <StorefrontLoader /> },
 );
 
 const CheckoutModalContent = dynamic(
   () => import("./mobile/CheckoutModalContent"),
-  { ssr: false },
+  { ssr: false, loading: () => <StorefrontLoader /> },
 );
 
 export function CheckoutResponsiveView() {

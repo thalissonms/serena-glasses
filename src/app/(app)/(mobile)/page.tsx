@@ -1,3 +1,10 @@
+/**
+ * Página: HomePage — vitrine principal desktop e feed mobile da Serena Glasses.
+ *
+ * Server Component que busca destaque e seções públicas e delega a renderização ao ResponsiveView.
+ *
+ * Usado em: rota /.
+ */
 export const dynamic = "force-dynamic";
 
 import clsx from "clsx";
@@ -6,7 +13,6 @@ import Showcase from "@features/home/components/Showcase";
 import MobileHomeFeed from "@features/home/components/mobile/MobileHomeFeed";
 import { getPublicHomeSections } from "@features/home/services/homeSectionsPublic.service";
 import { getPublicSiteHighlight } from "@features/home/services/siteHighlightPublic.service";
-import ProductModal from "@features/products/components/modal/ProductModal";
 import { SerenaCollageBackground } from "@shared/components/layout";
 import StarsBackground from "@shared/components/layout/Backgrounds/StarsBackground";
 import { ResponsiveView } from "@shared/components/ResponsiveView";
@@ -31,17 +37,9 @@ export default async function HomePage() {
             "dark:from-brand-dark-surface-0 dark:via-brand-dark-surface-0/20",
           )}
         />
-        <div
-          className="relative overflow-x-hidden h-full w-full bg-brand-light-surface-0 dark:bg-brand-dark-surface-0"
-          style={{
-            backgroundImage: "url('/backgrounds/bg-grid.svg')",
-            backgroundPosition: "center",
-            backgroundSize: "cover",
-          }}
-        >
+        <div className="bg-grid relative h-full w-full overflow-x-hidden bg-brand-light-surface-0 dark:bg-brand-dark-surface-0">
           <StarsBackground>
             <DynamicHomeSections sections={homeSections} highlight={highlight} />
-            <ProductModal />
           </StarsBackground>
         </div>
       </div>
@@ -49,7 +47,7 @@ export default async function HomePage() {
   );
 
   return (
-    <article className="transition-duration-300 scroll-smooth text-brand-black transition-colors dark:text-brand-white overflow-x-hidden">
+    <article className="scroll-smooth overflow-x-hidden text-brand-black transition-colors duration-300 dark:text-brand-white">
       <ResponsiveView
         desktop={desktopView}
         mobile={<MobileHomeFeed sections={homeSections} />}

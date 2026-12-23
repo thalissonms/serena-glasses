@@ -15,7 +15,8 @@
     "itemCount_other": "{{count}} items",
     "emptyTitle": "No favorites yet",
     "emptyHint": "Tap ♡ on any product",
-    "viewAllProducts": "View all products"
+    "viewAllFavorites": "View all favorites",
+    "moreCount": "+{{count}} more"
   },
   "listAriaLabel": "Wishlisted products",
   "removeAriaLabel": "Remove {{name}} from wishlist"

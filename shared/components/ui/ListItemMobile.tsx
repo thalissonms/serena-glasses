@@ -124,7 +124,9 @@ export function ListItemMobile({
               {icon || <ArrowRight className="w-6 h-6 text-brand-pink dark:text-brand-pink-light shrink-0" />}
             </div>
             {quantity !== undefined && onChangeQty && (
-              <ListItemMobileQuantity name={name} quantity={quantity} onChangeQty={onChangeQty} />
+              <div className="pb-1">
+                <ListItemMobileQuantity name={name} quantity={quantity} onChangeQty={onChangeQty} />
+              </div>
             )}
           </div>
         </div>

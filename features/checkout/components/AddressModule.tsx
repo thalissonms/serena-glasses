@@ -24,6 +24,7 @@ export function AddressModule() {
     cepLoading,
     cepError,
     handleFetch,
+    retryQuote,
     quoteOptions,
     quoteLoading,
     quoteError,
@@ -108,6 +109,7 @@ export function AddressModule() {
               options={quoteOptions}
               loading={quoteLoading}
               error={quoteError}
+              onRetry={retryQuote}
             />
           </>
         )}

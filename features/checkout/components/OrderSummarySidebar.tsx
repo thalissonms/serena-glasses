@@ -12,19 +12,28 @@ import clsx from "clsx";
 import { ArrowRight, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useCartStore } from "@features/cart/store/cart.store";
+import { PaymentMethod } from "@features/checkout/consts/checkout.const";
 import { formatInstallment, formatPrice } from "@features/products/utils/formatPrice";
 import { SmartLink } from "@shared/components/SmartLink";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
 import CouponInput from "./CouponInput";
 
 const OrderSummarySidebar = ({
   isFinished = false,
   isSubmitting = false,
+  paymentMethod,
+  pixDiscount = 0,
+  totalBeforePix,
+  maxInstallments,
 }: {
   isFinished?: boolean;
   isSubmitting?: boolean;
+  paymentMethod?: PaymentMethod;
+  pixDiscount?: number;
+  totalBeforePix?: number;
+  maxInstallments?: number;
 }) => {
   const { t } = useTranslation(["checkout", "general"]);
   const items = useCartStore((state) => state.items);
@@ -37,16 +46,19 @@ const OrderSummarySidebar = ({
     appliedCoupon?.free_shipping || appliedCoupon?.discount_type === "free_shipping",
   );
   const shippingPrice = isFreeShippingCoupon ? 0 : (selectedShipping?.price ?? 0);
-  const total = Math.max(0, subtotal - discount + shippingPrice);
+  const computedTotalBeforePix = totalBeforePix ?? Math.max(0, subtotal - discount + shippingPrice);
+  const total = Math.max(0, computedTotalBeforePix - pixDiscount);
   const minInstallments = items.length > 0 ? Math.min(...items.map((i) => i.maxInstallments)) : 1;
-  const installmentLabel = formatInstallment(total, minInstallments);
+  const effectiveInstallments = maxInstallments ?? minInstallments;
+  const installmentLabel =
+    paymentMethod === PaymentMethod.PIX ? null : formatInstallment(total, effectiveInstallments);
 
   return (
     <div className="sticky top-6 flex flex-col gap-4">
       <Y2KPanel>
         <Y2KPanelHeader
           left={
-            <h2 className="font-poppins text-sm font-black tracking-wider text-brand-black uppercase sm:text-base">
+            <h2 className={Y2K_PANEL_TITLE_CLASS}>
               {t("sidebar.title")}
             </h2>
           }
@@ -115,6 +127,13 @@ const OrderSummarySidebar = ({
               </div>
             )}
 
+            {pixDiscount > 0 && (
+              <div className="flex justify-between text-brand-success dark:text-green-400">
+                <span className="font-semibold">{t("payment.pixDiscount")}</span>
+                <span className="font-mono font-bold">-{formatPrice(pixDiscount)}</span>
+              </div>
+            )}
+
             <div className="flex justify-between gap-2">
               <span className="text-brand-black/70 dark:text-brand-white/75">
                 {t("sidebar.shipping")}
@@ -160,7 +179,11 @@ const OrderSummarySidebar = ({
             <span className="font-poppins text-sm font-black tracking-wide text-brand-black uppercase dark:text-brand-white">
               {t("sidebar.total")}
             </span>
-            <Y2KPrice cents={total} size="md" />
+            <Y2KPrice
+              cents={total}
+              compareAtCents={pixDiscount > 0 ? computedTotalBeforePix : null}
+              size="md"
+            />
           </div>
 
           {installmentLabel && (
@@ -194,7 +217,7 @@ const OrderSummarySidebar = ({
                 {t("sidebar.finishOrder")} <ArrowRight size={16} aria-hidden="true" />
               </Y2KButton>
               <SmartLink
-                href="/"
+                href="/products"
                 className="text-center font-poppins text-xs font-bold tracking-widest text-brand-black/65 uppercase transition-colors hover:text-brand-pink dark:text-brand-white/70 dark:hover:text-brand-pink-light"
               >
                 ← {t("general:actions.continueShopping")}

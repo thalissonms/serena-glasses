@@ -6,8 +6,8 @@
  *
  * Usado em: IdentificationModule, IdentificationModuleMobile e formulários RHF.
  */
-import clsx from "clsx";
 import { useState } from "react";
+import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { InputError, InputLabel, applyMask, inputCls } from "./_shared";
 
@@ -72,13 +72,18 @@ export function PhoneInput({
     <div className={clsx("flex flex-col", className)}>
       {label && <InputLabel htmlFor={id} label={label} required={required} />}
 
-      <div className="flex gap-2">
+      <div className="flex w-full gap-2">
         <select
           value={country.code}
           onChange={(e) => handleCountryChange(e.target.value)}
           disabled={disabled}
           aria-label={t("phone.countryCodeAria")}
-          className={inputCls(undefined, "w-24 shrink-0 px-2 cursor-pointer")}
+          className={clsx(
+            "w-24 shrink-0 cursor-pointer rounded-md border-2 border-brand-black/80 bg-brand-light-surface-0 px-1.5 py-2.5 font-inter text-sm text-brand-black shadow-[2px_2px_0px] shadow-brand-purple/20",
+            "transition-all duration-200 focus:border-brand-pink focus:shadow-[3px_3px_0px] focus:shadow-brand-purple focus:outline-none",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            "dark:border-brand-pink/80 dark:bg-brand-dark-surface-0 dark:text-brand-white dark:focus:border-brand-pink-light dark:focus:shadow-brand-pink/70",
+          )}
         >
           {COUNTRIES.map((c) => (
             <option key={c.code} value={c.code}>
@@ -96,7 +101,7 @@ export function PhoneInput({
           placeholder={country.placeholder}
           disabled={disabled}
           maxLength={country.mask.length}
-          className={inputCls(error)}
+          className={inputCls(error, "min-w-0 flex-1")}
         />
       </div>
 

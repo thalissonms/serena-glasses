@@ -54,6 +54,8 @@ export default function CheckoutMobileContent() {
   const {
     subtotal,
     discount,
+    pixDiscount,
+    totalBeforePix,
     isFreeShippingCoupon,
     shippingPrice,
     total,
@@ -158,7 +160,7 @@ export default function CheckoutMobileContent() {
             <StepSlide key="installments" direction={direction}>
               <InstallmentsModuleMobile
                 nextStep={goNext}
-                subtotal={subtotal}
+                subtotal={total}
                 maxInstallments={cartMaxInstallments}
               />
             </StepSlide>
@@ -168,6 +170,8 @@ export default function CheckoutMobileContent() {
               <OrderReviewModuleMobile
                 subtotal={subtotal}
                 discount={discount}
+                pixDiscount={pixDiscount}
+                totalBeforePix={totalBeforePix}
                 shippingPrice={shippingPrice}
                 total={total}
                 onSubmit={submitCheckout}

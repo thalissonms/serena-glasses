@@ -28,6 +28,12 @@
     "defaultMessage": "Estamos en mantenimiento. ¡Volveremos pronto!",
     "expectedReturn": "Regreso previsto:"
   },
+  "notFound": {
+    "code": "404",
+    "headline": "¡Uy, se rompió el lente!",
+    "subtext": "Buscamos con todos los lentes de la tienda, pero esta página desapareció de la vista.",
+    "backHome": "Volver a la vitrina"
+  },
   "orderTrack": {
     "heading": "Rastrear Pedido",
     "subheading": "Ingresa el número de pedido y tu correo",

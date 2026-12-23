@@ -35,6 +35,9 @@ export default function CheckoutContentPage() {
   const {
     phase,
     total,
+    pixDiscount,
+    totalBeforePix,
+    paymentMethod,
     cartMaxInstallments,
     isSubmitting,
     cardRetryCount,
@@ -125,7 +128,14 @@ export default function CheckoutContentPage() {
         </form>
 
         <div className="sticky top-28 flex flex-col gap-4">
-          <OrderSummarySidebar isFinished={true} isSubmitting={isSubmitting} />
+          <OrderSummarySidebar
+            isFinished={true}
+            isSubmitting={isSubmitting}
+            paymentMethod={paymentMethod}
+            pixDiscount={pixDiscount}
+            totalBeforePix={totalBeforePix}
+            maxInstallments={cartMaxInstallments}
+          />
         </div>
       </div>
     </div>

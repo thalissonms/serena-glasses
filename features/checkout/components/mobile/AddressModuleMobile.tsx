@@ -35,6 +35,7 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
     cepLoading,
     cepError,
     handleFetch,
+    retryQuote,
     quoteOptions,
     quoteLoading,
     quoteError,
@@ -176,11 +177,11 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
               />
             )}
 
-            <div
-              aria-disabled={!(number ?? "").trim()}
+            <fieldset
+              disabled={!(number ?? "").trim()}
               className={clsx(
-                "pt-1 pb-1",
-                !(number ?? "").trim() && "pointer-events-none opacity-50",
+                "min-w-0 border-0 p-0 pt-1 pb-1 m-0",
+                !(number ?? "").trim() && "opacity-50",
               )}
             >
               <ShippingOptions
@@ -188,8 +189,9 @@ export function AddressModuleMobile({ nextStep }: AddressModuleMobileProps) {
                 loading={quoteLoading}
                 error={quoteError}
                 onSelect={handleShippingSelected}
+                onRetry={retryQuote}
               />
-            </div>
+            </fieldset>
           </>
         )}
       </div>

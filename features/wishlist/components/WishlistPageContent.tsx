@@ -2,36 +2,30 @@
 /**
  * Component: WishlistPageContent — página desktop da lista de desejos no tema Y2K.
  *
- * Exibe favoritos em cards chanfrados replicando ProductCardY2K com remoção rápida no
- * cabeçalho, estados de loading e lista vazia alinhados ao canvas da vitrine.
+ * Renderiza favoritos com ProductCardY2K completo, modal rápido de produto, badge de
+ * contagem e estado vazio alinhados ao canvas da vitrine.
  *
  * Usado em: rota /wishlist (desktop).
  */
-import Image from "next/image";
-import Link from "next/link";
-import { Heart, HeartCrack, HeartMinus } from "lucide-react";
+import { Heart, HeartCrack } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useToggleWishlist, useWishlist } from "@features/wishlist/hooks/useWishlist";
-import ButtonIconY2K from "@shared/components/ui/ButtonIconY2K";
+import ProductCardY2K from "@features/products/components/ProductCardY2K";
+import { useWishlistProducts } from "@features/wishlist/hooks/useWishlist";
 import PageTitle from "@shared/components/ui/PageTitle";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
-import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 
 export default function WishlistPageContent() {
-  const { t } = useTranslation(["wishlist", "general"]);
-  const { data: items = [], isLoading } = useWishlist();
-  const { mutate: toggle } = useToggleWishlist();
-  const validItems = items.filter((item) => item.products !== null);
+  const { t } = useTranslation(["wishlist", "general", "checkout"]);
+  const { data: items = [], isLoading } = useWishlistProducts();
+  const validItems = items.filter(
+    (item): item is typeof item & { product: NonNullable<typeof item.product> } =>
+      item.product !== null,
+  );
 
   return (
     <div
-      className="min-h-screen w-full bg-brand-light-surface-0 px-4 py-12 pb-20 text-brand-black transition-colors sm:px-8 lg:px-20 dark:bg-brand-dark-surface-0 dark:text-brand-white"
-      style={{
-        backgroundImage: "url('/backgrounds/bg-grid.svg')",
-        backgroundPosition: "center",
-        backgroundSize: "cover",
-      }}
+      className="bg-grid min-h-screen w-full bg-brand-light-surface-0 px-4 py-12 pb-20 text-brand-black transition-colors sm:px-8 lg:px-20 dark:bg-brand-dark-surface-0 dark:text-brand-white"
       role="region"
       aria-label={t("ariaLabel")}
     >
@@ -45,11 +39,11 @@ export default function WishlistPageContent() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,400px))] justify-center gap-6">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="aspect-3/4 animate-pulse rounded-lg border-4 border-brand-black/15 bg-brand-light-surface-2 dark:border-brand-pink/20 dark:bg-brand-dark-surface-1"
+                className="aspect-3/4 w-full max-w-100 animate-pulse rounded-lg border-4 border-brand-black/15 bg-brand-light-surface-2 dark:border-brand-pink/20 dark:bg-brand-dark-surface-1"
               />
             ))}
           </div>
@@ -57,7 +51,7 @@ export default function WishlistPageContent() {
           <Y2KPanel className="mx-auto max-w-lg">
             <Y2KPanelHeader
               left={
-                <span className="font-mono text-xs font-extrabold tracking-widest text-brand-black uppercase">
+                <span className={Y2K_PANEL_TITLE_CLASS}>
                   {t("title")}
                 </span>
               }
@@ -71,68 +65,20 @@ export default function WishlistPageContent() {
                 {t("empty.description")}
               </p>
               <Y2KButton href="/products" variant="primary" size="lg">
-                {t("general:actions.back")} →
+                {t("checkout:cart.viewProducts")} →
               </Y2KButton>
             </div>
           </Y2KPanel>
         ) : (
           <ul
-            className="m-0 grid list-none grid-cols-2 gap-6 p-0 md:grid-cols-3 lg:grid-cols-4"
+            className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(280px,400px))] justify-center gap-6 p-0"
             aria-label={t("listAriaLabel")}
           >
-            {validItems.map((item) => {
-              const product = item.products!;
-              const img = [...product.product_images].sort((a, b) => a.position - b.position)[0];
-              return (
-                <li key={item.id} className="group">
-                  <Y2KPanel className="h-full transition-transform duration-200 hover:-translate-y-1">
-                    <Y2KPanelHeader
-                      left={
-                        <Heart size={16} className="fill-brand-black/80 text-brand-black/80" aria-hidden="true" />
-                      }
-                      right={
-                        <ButtonIconY2K
-                          icon={HeartMinus}
-                          label={t("removeAriaLabel", { name: product.name })}
-                          variant="sm"
-                          onClick={() => toggle({ productId: item.product_id, isWishlisted: true })}
-                        />
-                      }
-                    />
-
-                    <Link href={`/products/${product.slug}`} className="flex flex-1 flex-col px-3 pt-1 pb-4">
-                      <div className="relative mb-3 aspect-square overflow-hidden rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 dark:border-brand-pink/50 dark:bg-brand-dark-surface-0">
-                        {img ? (
-                          <Image
-                            src={img.url}
-                            alt={img.alt ?? product.name}
-                            fill
-                            sizes="(max-width: 1024px) 33vw, 25vw"
-                            className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="absolute inset-0 flex items-center justify-center font-jocham text-4xl text-brand-pink/30">
-                            ✦
-                          </div>
-                        )}
-                      </div>
-
-                      <h2 className="mb-3 line-clamp-2 font-poppins text-sm font-bold text-brand-black transition-colors group-hover:text-brand-pink dark:text-brand-white dark:group-hover:text-brand-pink-light">
-                        {product.name}
-                      </h2>
-
-                      <div className="mt-auto flex justify-end">
-                        <Y2KPrice
-                          cents={product.price}
-                          compareAtCents={product.compare_at_price}
-                          size="md"
-                        />
-                      </div>
-                    </Link>
-                  </Y2KPanel>
-                </li>
-              );
-            })}
+            {validItems.map((item, i) => (
+              <li key={item.id} className="group h-full">
+                <ProductCardY2K product={item.product} index={i} />
+              </li>
+            ))}
           </ul>
         )}
       </div>

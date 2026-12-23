@@ -94,7 +94,7 @@ export function WishlistButtonY2K({
         aria-label={isWishlisted ? t("button.removeLabel") : t("button.addLabel")}
         onClick={handleClick}
         disabled={isPending}
-        className="cursor-pointer"
+        className={clsx("cursor-pointer", isMobile && "-m-2 p-2")}
       >
         <div
           className={clsx(

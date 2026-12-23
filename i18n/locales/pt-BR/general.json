@@ -28,6 +28,12 @@
     "defaultMessage": "Estamos em manutenção. Voltamos em breve!",
     "expectedReturn": "Previsão de retorno:"
   },
+  "notFound": {
+    "code": "404",
+    "headline": "Vish, quebrou a lente!",
+    "subtext": "Procuramos com todos os óculos da loja, mas essa página sumiu de vista.",
+    "backHome": "Voltar para a vitrine"
+  },
   "orderTrack": {
     "heading": "Acompanhar Pedido",
     "subheading": "Informe o número do pedido e seu e-mail",

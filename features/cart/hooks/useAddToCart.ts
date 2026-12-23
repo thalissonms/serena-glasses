@@ -1,4 +1,12 @@
 "use client";
+/**
+ * Hook: useAddToCart — adiciona variantes ao carrinho e controla compra rápida.
+ *
+ * Em compra direta, usa navegação completa no desktop para contornar o intercept `@modal`
+ * mobile e `router.push` no mobile para abrir o modal de checkout.
+ *
+ * Usado em: ProductCardY2K, ProductCardY2KMobile, ProductActions e ProductActionsMobile.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@features/cart/store/cart.store";
@@ -14,6 +22,7 @@ interface UseAddToCartResult {
   inStock: boolean;
   added: boolean;
   addToCart: () => void;
+  addToCartSilent: () => boolean;
   buyNow: () => void;
 }
 
@@ -75,6 +84,10 @@ export function useAddToCart(
 
   const buyNow = useCallback(() => {
     if (!addToCartSilent()) return;
+    if (typeof window !== "undefined" && window.innerWidth >= 768) {
+      window.location.assign("/checkout");
+      return;
+    }
     router.push("/checkout");
   }, [addToCartSilent, router]);
 
@@ -83,6 +96,7 @@ export function useAddToCart(
     inStock: Boolean(activeVariant?.inStock),
     added,
     addToCart,
+    addToCartSilent,
     buyNow,
   };
 }

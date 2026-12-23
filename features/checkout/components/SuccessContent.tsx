@@ -11,7 +11,7 @@ import { m } from "framer-motion";
 import { CheckCircle, ShoppingBag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Y2KButton } from "@shared/components/ui/Y2KButton";
-import { Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
 
 interface SuccessContentProps {
   orderNumber?: string;
@@ -38,7 +38,7 @@ export function SuccessContent({ orderNumber }: SuccessContentProps) {
         <Y2KPanel>
           <Y2KPanelHeader
             left={
-              <span className="font-mono text-xs font-extrabold tracking-widest text-brand-black uppercase">
+              <span className={Y2K_PANEL_TITLE_CLASS}>
                 {t("checkout.title")}
               </span>
             }

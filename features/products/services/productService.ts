@@ -1,5 +1,9 @@
 ﻿/**
- * Serviço público de consulta de produtos e busca no catálogo com cálculo de reserva de estoque.
+ * Service: productService — consulta pública de produtos e busca no catálogo.
+ *
+ * Enriquecimento com reserva de estoque por variante via order_items ativos, incluindo busca por IDs.
+ *
+ * Usado em: páginas do catálogo, /search, /products/[slug] e /api/wishlist.
  */
 import { STOCK_RESERVING_STATUSES } from "@features/orders/consts/orders.const";
 import {
@@ -158,6 +162,19 @@ export async function getSaleProducts(): Promise<Product[]> {
     .eq("active", true)
     .eq("is_sale", true)
     .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return enrichWithStock(data as DbProduct[]);
+}
+
+export async function getProductsByIds(ids: string[]): Promise<Product[]> {
+  if (ids.length === 0) return [];
+
+  const { data, error } = await getSupabaseServer()
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .in("id", ids)
+    .eq("active", true);
 
   if (error || !data) return [];
   return enrichWithStock(data as DbProduct[]);

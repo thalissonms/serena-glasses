@@ -10,7 +10,7 @@ export const Nav = async () => {
 
   return (
     <>
-      <header className="relative isolate h-14 md:h-auto bg-brand-pink dark:bg-brand-dark-surface-1 py-4 px-14 border-b-3 border-brand-black dark:border-brand-black shadow-[6px_6px_0px] shadow-brand-black transition-all duration-300">
+      <header className="relative isolate h-14 md:h-auto bg-brand-pink dark:bg-brand-dark-surface-1 py-4 px-6 xl:px-10 2xl:px-14 border-b-3 border-brand-black dark:border-brand-black shadow-[6px_6px_0px] shadow-brand-black transition-all duration-300">
         <div className="w-full mx-auto">
           <div className="flex items-center justify-between">
             <NavLogo />
