@@ -31,7 +31,7 @@ export default function ProductInfo({
 
   return (
     <Y2KPanel>
-      <div className="flex flex-col gap-4 px-6 pt-5 pb-6">
+      <div className="flex flex-col gap-5 px-6 pt-5 pb-7 lg:px-7 lg:pt-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {hasBadges ? (
@@ -82,7 +82,7 @@ export default function ProductInfo({
           )}
         </div>
 
-        <div className="flex flex-col gap-1 border-y-2 border-dashed border-brand-pink/30 py-4 dark:border-brand-pink/25">
+        <div className="flex flex-col gap-1 border-y-2 border-dashed border-brand-pink/30 py-5 dark:border-brand-pink/25">
           <div className="flex flex-wrap items-end gap-3">
             <Y2KPrice
               cents={product.price}

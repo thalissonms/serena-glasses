@@ -68,7 +68,7 @@ export default function ProductPageContent({
     >
       <section
         className={clsx(
-          "mx-auto grid w-full grid-cols-1 items-start gap-8 md:grid-cols-[24rem_1fr] lg:grid-cols-[27rem_1fr] lg:gap-12 xl:grid-cols-[30rem_1fr]",
+          "mx-auto grid w-full grid-cols-1 items-stretch gap-8 md:grid-cols-[22rem_1fr] lg:grid-cols-[24.5rem_1fr] lg:gap-10 xl:grid-cols-[26.5rem_1fr]",
           inModal
             ? "px-5 py-6 lg:px-8"
             : "max-w-[96vw] px-4 py-8 md:px-10 lg:px-14",
@@ -81,7 +81,7 @@ export default function ProductPageContent({
           images={product.images}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
+        <div className="flex min-w-0 flex-1 flex-col justify-between gap-6">
           <ProductInfo
             product={product}
             selectedColor={selectedColor}
