@@ -2,8 +2,8 @@
 /**
  * Component: ProductInfo — painel desktop com título Y2K em camadas, preço e cores.
  *
- * Replica a moldura Y2KPanel/Y2KPanelHeader de ProductCardY2K, combinando badges,
- * WishlistButtonY2K, preço em Jocham e seletor de variantes de cor.
+ * Exibe badges de status ampliados e WishlistButtonY2K diretamente no topo de Y2KPanel,
+ * seguidos pelo título em Shrikhand, preço em Jocham e seletor de variantes de cor.
  *
  * Usado em: ProductPageContent (página independente e modal rápido).
  */
@@ -13,7 +13,7 @@ import { formatInstallment } from "@features/products/utils/formatPrice";
 import { getPrimaryTag } from "@features/products/utils/getPrimaryTag";
 import { WishlistButtonY2K } from "@features/wishlist/components/WishlistButtonY2K";
 import { Sublogo } from "@shared/components/layout/Logos/Sublogo";
-import { Y2K_PANEL_TITLE_CLASS, Y2KPanel, Y2KPanelHeader } from "@shared/components/ui/Y2KPanel";
+import { Y2KPanel } from "@shared/components/ui/Y2KPanel";
 import { Y2KPrice } from "@shared/components/ui/Y2KPrice";
 import type { ProductInfoProps } from "../types/product.types";
 import ProductColorSelect from "./ProductColorSelect";
@@ -31,23 +31,18 @@ export default function ProductInfo({
 
   return (
     <Y2KPanel>
-      <Y2KPanelHeader
-        left={
+      <div className="flex flex-col gap-4 px-6 pt-5 pb-6">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             {hasBadges ? (
-              <ProductStatusBadges product={product} size="mobile" />
+              <ProductStatusBadges product={product} size="default" />
             ) : (
-              <>
-                <Sublogo className="h-7 w-7 shrink-0 text-brand-black/80" />
-                <span className={`truncate ${Y2K_PANEL_TITLE_CLASS}`}>{primaryTag}</span>
-              </>
+              <Sublogo className="h-8 w-8 shrink-0 text-brand-black/80 dark:text-brand-pink-light" />
             )}
           </div>
-        }
-        right={<WishlistButtonY2K productId={product.id} tooltip />}
-      />
+          <WishlistButtonY2K productId={product.id} tooltip />
+        </div>
 
-      <div className="flex flex-col gap-4 px-6 pt-3 pb-6">
         <div className="flex flex-col gap-1.5">
           <div className="grid *:[grid-area:1/1]">
             <h1 className="font-family-shrikhand text-4xl leading-none tracking-wider text-brand-pink text-shadow-[2.5px_2.5px_0px] text-shadow-brand-dark-surface-1 lg:text-5xl dark:text-brand-white">
