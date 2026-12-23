@@ -7,7 +7,6 @@
  *
  * Usado em: rota /cart (desktop).
  */
-import clsx from "clsx";
 import Image from "next/image";
 import { AnimatePresence, m } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
@@ -86,23 +85,11 @@ export default function CartPageContent({
                     <Y2KPanel>
                       <Y2KPanelHeader
                         left={
-                          <div className="min-w-0">
-                            <SmartLink href={`/products/${item.slug}`}>
-                              <h3 className={clsx("truncate transition-colors hover:text-brand-light-surface-0", Y2K_PANEL_TITLE_CLASS)}>
-                                {item.name}
-                              </h3>
-                            </SmartLink>
-                            <div className="mt-0.5 flex items-center gap-1.5">
-                              <span
-                                className="h-3 w-3 shrink-0 rounded-sm border border-brand-black/50"
-                                style={{ backgroundColor: item.color.hex }}
-                                aria-hidden="true"
-                              />
-                              <span className="font-mono text-[11px] font-bold text-brand-black/80">
-                                {item.color.name}
-                              </span>
-                            </div>
-                          </div>
+                          <SmartLink href={`/products/${item.slug}`} className="block min-w-0">
+                            <h3 className="truncate font-mono text-xl font-black tracking-wider text-brand-black uppercase transition-colors hover:text-brand-light-surface-0 sm:text-2xl">
+                              {item.name}
+                            </h3>
+                          </SmartLink>
                         }
                         right={
                           <ButtonIconY2K
@@ -128,33 +115,46 @@ export default function CartPageContent({
                         </SmartLink>
 
                         <div className="flex flex-wrap items-center justify-between gap-4">
-                          <div
-                            className="flex items-center overflow-hidden rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:border-brand-pink/70 dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/40"
-                            role="group"
-                            aria-label={item.name}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => changeQty(item.variantId, -1)}
-                              aria-label={t("cart.decreaseQty")}
-                              className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center border-r-2 border-brand-black/75 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
+                          <div className="flex flex-col items-start gap-2.5">
+                            <div
+                              className="flex items-center overflow-hidden rounded-md border-2 border-brand-black/75 bg-brand-light-surface-0 shadow-[2px_2px_0px] shadow-brand-purple/40 dark:border-brand-pink/70 dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/40"
+                              role="group"
+                              aria-label={item.name}
                             >
-                              <Minus size={14} strokeWidth={3} aria-hidden="true" />
-                            </button>
-                            <span
-                              className="min-w-10 px-3 py-1.5 text-center font-mono text-sm font-black text-brand-black dark:text-brand-white"
-                              aria-live="polite"
-                            >
-                              {item.quantity}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => changeQty(item.variantId, 1)}
-                              aria-label={t("cart.increaseQty")}
-                              className="flex min-h-10 min-w-10 cursor-pointer items-center justify-center border-l-2 border-brand-black/75 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
-                            >
-                              <Plus size={14} strokeWidth={3} aria-hidden="true" />
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => changeQty(item.variantId, -1)}
+                                aria-label={t("cart.decreaseQty")}
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center border-r-2 border-brand-black/75 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
+                              >
+                                <Minus size={12} strokeWidth={3} aria-hidden="true" />
+                              </button>
+                              <span
+                                className="min-w-8 px-2 py-1 text-center font-mono text-xs font-black text-brand-black dark:text-brand-white"
+                                aria-live="polite"
+                              >
+                                {item.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => changeQty(item.variantId, 1)}
+                                aria-label={t("cart.increaseQty")}
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center border-l-2 border-brand-black/75 text-brand-black transition-colors hover:bg-brand-pink hover:text-brand-white dark:border-brand-pink/70 dark:text-brand-white"
+                              >
+                                <Plus size={12} strokeWidth={3} aria-hidden="true" />
+                              </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="h-4 w-4 shrink-0 rounded-sm border-2 border-brand-black/75 dark:border-brand-white/60"
+                                style={{ backgroundColor: item.color.hex }}
+                                aria-hidden="true"
+                              />
+                              <span className="font-mono text-sm font-black tracking-wide text-brand-black dark:text-brand-white">
+                                {item.color.name}
+                              </span>
+                            </div>
                           </div>
 
                           <Y2KPrice
