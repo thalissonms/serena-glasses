@@ -33,7 +33,15 @@ const MP_STATUS_DETAIL_LABELS: Record<string, string> = {
   cc_rejected_other_reason: "Recusado pelo banco emissor sem motivo detalhado",
 };
 
+export const LEGACY_PAYMENT_ERROR_FALLBACK = "Erro do gateway não detalhado (registro legado)";
+
 const KNOWN_KEYS = new Set(["status_detail", "mp_status", "message", "code"]);
+
+function normalizeErrorMessage(text: string): string {
+  const trimmed = text.trim();
+  if (trimmed === "[object Object]") return LEGACY_PAYMENT_ERROR_FALLBACK;
+  return trimmed.slice(0, 300);
+}
 
 function toDisplayString(value: Json | undefined): string {
   if (value === null || value === undefined) return "—";
@@ -56,7 +64,7 @@ export function parsePaymentError(error: Json | null | undefined): StructuredPay
       statusDetail: null,
       statusDetailLabel: null,
       mpStatus: null,
-      message: trimmed.slice(0, 300),
+      message: normalizeErrorMessage(trimmed),
       code: null,
       extraEntries: [],
     };
@@ -84,7 +92,7 @@ export function parsePaymentError(error: Json | null | undefined): StructuredPay
       : null;
   const message =
     typeof record.message === "string" && record.message.trim()
-      ? record.message.trim().slice(0, 300)
+      ? normalizeErrorMessage(record.message)
       : null;
   const code =
     typeof record.code === "string" || typeof record.code === "number"

@@ -23,6 +23,7 @@ import {
   buildOrderShippedEmail,
   buildReviewRequestEmail,
 } from "@features/emails/templates/orderTemplates";
+import { LEGACY_PAYMENT_ERROR_FALLBACK } from "@features/admin/utils/paymentError";
 import { sanitizeErrorText } from "@shared/lib/errorLog";
 import { getMeBaseUrl } from "@shared/lib/melhor-envio/client";
 import { getStorePackage } from "@shared/lib/melhor-envio/env";
@@ -41,10 +42,15 @@ function resolveBaseUrl(): string {
 
 function formatPaymentError(error: Json | null): string | null {
   if (error === null || error === undefined) return null;
-  if (typeof error === "string") return sanitizeErrorText(error, 140);
+  if (typeof error === "string") {
+    const trimmed = error.trim();
+    if (trimmed === "[object Object]") return LEGACY_PAYMENT_ERROR_FALLBACK;
+    return sanitizeErrorText(trimmed, 140);
+  }
   if (typeof error === "object" && !Array.isArray(error)) {
     const statusDetail = typeof error.status_detail === "string" ? error.status_detail : null;
-    const message = typeof error.message === "string" ? error.message : null;
+    const rawMessage = typeof error.message === "string" ? error.message.trim() : null;
+    const message = rawMessage === "[object Object]" ? LEGACY_PAYMENT_ERROR_FALLBACK : rawMessage;
     if (statusDetail && message) return sanitizeErrorText(`${statusDetail}: ${message}`, 140);
     if (statusDetail) return sanitizeErrorText(statusDetail, 140);
     if (message) return sanitizeErrorText(message, 140);

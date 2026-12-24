@@ -1,5 +1,9 @@
 /**
- * Serviço de despacho de pagamento (Cartão, PIX ou Boleto) após criação do pedido no checkout.
+ * Service: createOrderPayment — despacho de pagamento (Cartão, PIX ou Boleto) pós-criação do pedido.
+ *
+ * Envia notification_url apenas em HTTPS público e persiste/loga erros estruturados do Mercado Pago.
+ *
+ * Usado em: features/checkout/services/createOrder.service.ts.
  */
 import { NextResponse } from "next/server";
 import { PaymentMethod } from "@features/checkout/consts/checkout.const";
@@ -8,8 +12,10 @@ import {
   buildMpPayer,
   getNotificationUrl,
   processCardPaymentAttempt,
+  serializeMpError,
 } from "@features/checkout/services/checkoutShared";
 import { sendOrderReceivedEmail } from "@features/emails/services/sendOrderEmail.service";
+import { logSystemError } from "@shared/lib/errorLog";
 import { getMpPayment } from "@shared/lib/mercadopago/server";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 
@@ -63,7 +69,7 @@ export async function dispatchOrderPayment({
           description,
           payment_method_id: "pix",
           external_reference: orderId,
-          notification_url: notificationUrl,
+          ...(notificationUrl ? { notification_url: notificationUrl } : {}),
           payer,
         },
         requestOptions: { idempotencyKey: orderId },
@@ -97,7 +103,7 @@ export async function dispatchOrderPayment({
         description,
         payment_method_id: "bolbradesco",
         external_reference: orderId,
-        notification_url: notificationUrl,
+        ...(notificationUrl ? { notification_url: notificationUrl } : {}),
         payer: {
           ...payer,
           address: {
@@ -134,11 +140,23 @@ export async function dispatchOrderPayment({
       },
     });
   } catch (mpErr: unknown) {
-    const errMsg = mpErr instanceof Error ? mpErr.message : String(mpErr);
+    const errPayload = serializeMpError(mpErr);
     await getSupabaseServer()
       .from("orders")
-      .update({ status: "payment_failed", payment_error: { message: errMsg } })
+      .update({ status: "payment_failed", payment_error: errPayload })
       .eq("id", orderId);
+    void logSystemError({
+      source: "checkout:payment",
+      message: errPayload.message,
+      eventType: "payment_error",
+      context: {
+        orderId,
+        orderNumber,
+        paymentMethod: payment.method,
+        ...(errPayload.code ? { code: errPayload.code } : {}),
+        ...(errPayload.status_detail ? { statusDetail: errPayload.status_detail } : {}),
+      },
+    });
     return NextResponse.json({ error: "Erro ao processar pagamento. Tente novamente." }, { status: 502 });
   }
 }
