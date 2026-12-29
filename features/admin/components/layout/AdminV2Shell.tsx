@@ -1,13 +1,13 @@
 "use client";
 /**
- * Component: AdminV2Shell — wrapper de layout para /admin.
+ * Component: AdminV2Shell — wrapper de layout autenticado para `/admin`.
  *
- * Renderiza sidebar (240px) + topbar (60px) + área de conteúdo scrollável.
- * Detecta /admin/login via pathname e renderiza apenas os children sem o chrome.
+ * Renderiza sidebar (240px), topbar (60px) e área de conteúdo scrollável sem aninhar `<main>`.
+ * Detecta `/admin/login` via pathname para renderizar sem o chrome administrativo.
  *
- * Usado em: src/app/admin/layout.tsx.
+ * Usado em: src/app/admin/(app)/layout.tsx.
  */
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { usePathname } from "next/navigation";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
@@ -19,6 +19,8 @@ interface Props {
 export default function AdminV2Shell({ children }: Props) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const handleCloseMenu = useCallback(() => setMobileMenuOpen(false), []);
+  const handleOpenMenu = useCallback(() => setMobileMenuOpen(true), []);
 
   if (pathname === "/admin/login") {
     return (
@@ -30,12 +32,16 @@ export default function AdminV2Shell({ children }: Props) {
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#050505]">
-      <Sidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+      <Sidebar isOpen={mobileMenuOpen} onClose={handleCloseMenu} />
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <Topbar onMenuClick={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 scrollbar-admin">
+        <Topbar onMenuClick={handleOpenMenu} />
+        <div
+          role="region"
+          aria-label="Conteúdo do painel"
+          className="flex-1 overflow-y-auto p-4 md:p-6 scrollbar-admin"
+        >
           {children}
-        </main>
+        </div>
       </div>
     </div>
   );

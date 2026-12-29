@@ -1,183 +1,156 @@
 "use client";
 /**
- * Component: TeamClient — SCAFFOLD de gerenciamento de equipe admin.
+ * Component: TeamClient — listagem real dos e-mails autorizados em `ADMIN_EMAILS`.
  *
- * Lista admins vindos da tabela profiles (role='admin').
- * Cards: email, role badge, created_at. Botão "+ Adicionar Admin" desabilitado.
- * Seção de roles planejados para RBAC granular futuro.
- * DevBadge "RBAC granular em breve".
+ * Exibe status de cadastro no Supabase Auth, confirmação de e-mail, último acesso e estado
+ * do fator MFA TOTP sem ações fictícias nem exposição de usuários não administrativos.
  *
- * Usado em: src/app/admin/team/page.tsx.
+ * Usado em: src/app/admin/(app)/team/page.tsx.
  */
-import { Users, ShieldCheck, Clock, Lock, Circle } from "lucide-react";
-import { fmtDate } from "../../utils/formatDate";
+import { AlertTriangle, CheckCircle2, Clock, Info, ShieldAlert, ShieldCheck } from "lucide-react";
 import { AsciiEmpty } from "@features/admin/components/motifs/AsciiEmpty";
+import { PageHeader } from "@features/admin/components/primitives/PageHeader";
+import type { AdminTeamMember } from "@features/admin/services/teamList.service";
+import { fmtDateTime } from "@features/admin/utils/formatDate";
 
-export interface AdminProfile {
-  id: string;
-  email: string | null;
-  full_name: string | null;
-  role: string;
-  created_at: string | null;
+interface TeamClientProps {
+  members: AdminTeamMember[];
+  listError: boolean;
 }
 
-interface Props {
-  admins: AdminProfile[];
+function getInitials(email: string): string {
+  const prefix = email.split("@")[0] ?? email;
+  return prefix.slice(0, 2).toUpperCase();
 }
 
-const PLANNED_ROLES = [
-  {
-    key: "super_admin",
-    label: "Super Admin",
-    description:
-      "Acesso total ao painel, incluindo dados financeiros e configurações críticas.",
-  },
-  {
-    key: "editor",
-    label: "Editor",
-    description:
-      "Edita produtos, categorias, banners e stories. Sem acesso a pedidos ou configurações.",
-  },
-  {
-    key: "support",
-    label: "Suporte",
-    description:
-      "Visualiza pedidos e clientes. Pode atualizar status e adicionar notas. Sem ações financeiras.",
-  },
-  {
-    key: "viewer",
-    label: "Viewer",
-    description: "Acesso somente leitura a dashboard e relatórios.",
-  },
-];
+export function TeamClient({ members, listError }: TeamClientProps) {
+  const registeredCount = members.filter((m) => m.registered).length;
+  const pendingCount = members.length - registeredCount;
+  const mfaCount = members.filter((m) => m.mfaEnabled).length;
 
-
-
-function initials(email: string | null, name: string | null) {
-  if (name) return name.slice(0, 2).toUpperCase();
-  if (email) return email.slice(0, 2).toUpperCase();
-  return "??";
-}
-
-export function TeamClient({ admins }: Props) {
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-brand-pink/20 bg-brand-pink/4 mb-1 self-start">
-          <span
-            className="w-1.5 h-1.5 rounded-none bg-brand-pink animate-neon-pulse"
-            aria-hidden="true"
-          />
-          <span
-            className="font-mono text-[10px] uppercase tracking-[0.3em] font-bold"
-            style={{
-              background: "linear-gradient(90deg, var(--brand-pink), brand-pink, #FFD700)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            RBAC granular em breve
-          </span>
+      <PageHeader
+        icon={ShieldCheck}
+        title="Equipe & Acesso"
+        subtitle={`${members.length} e-mail${members.length === 1 ? "" : "s"} na allowlist ADMIN_EMAILS`}
+      />
+
+      {listError && (
+        <div className="border border-red-500/30 bg-red-500/5 p-4 flex items-start gap-3">
+          <AlertTriangle size={16} className="text-red-400 shrink-0 mt-0.5" />
+          <p className="font-mono text-[12px] text-red-300/80 leading-relaxed">
+            Não foi possível consultar todos os dados em <span className="text-white">auth.users</span>.
+            A lista abaixo reflete apenas os e-mails configurados em <span className="text-white">ADMIN_EMAILS</span>.
+          </p>
         </div>
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-0 gap-3">
-          <div className="flex items-center gap-3">
-            <Users size={18} className="text-brand-pink" />
-            <h1 className="font-shrikhand text-2xl text-white tracking-wide">
-              Equipe Admin
-            </h1>
+      )}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { label: "Allowlist", value: members.length, color: "text-white/85" },
+          { label: "Cadastrados", value: registeredCount, color: "text-[#00EE88]" },
+          { label: "Pendentes", value: pendingCount, color: "text-brand-yellow" },
+          { label: "MFA Ativo", value: mfaCount, color: "text-brand-pink" },
+        ].map((kpi) => (
+          <div
+            key={kpi.label}
+            className="border border-brand-pink/30 bg-[#050505] px-5 py-4 shadow-[inset_0_0_15px_rgba(255,0,182,0.05)]"
+          >
+            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/30 mb-1">
+              {`// ${kpi.label}`}
+            </p>
+            <p className={`font-mono text-2xl ${kpi.color}`}>{kpi.value}</p>
           </div>
-          <button
-            type="button"
-            disabled
-            className="flex items-center gap-2 px-4 py-2 font-mono text-[12px] uppercase tracking-widest border border-white/10 text-white/15 cursor-not-allowed rounded-none"
-          >
-            <Lock size={14} />
-            [ + ADICIONAR ADMIN ]
-          </button>
-        </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/25">
-          {"// "} {admins.length} admin{admins.length !== 1 ? "s" : ""} registrados ·
-          controle granular de permissões em desenvolvimento
-        </p>
+        ))}
       </div>
 
-      {/* Admin cards */}
-      {admins.length === 0 ? (
+      {members.length === 0 ? (
         <AsciiEmpty
-          message="Nenhum admin encontrado"
-          description="Nenhum perfil com role=admin encontrado na tabela profiles."
+          message="Allowlist ADMIN_EMAILS vazia"
+          description="Configure a variável de ambiente ADMIN_EMAILS no servidor para autorizar administradores"
         />
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {admins.map((admin) => (
+          {members.map((member) => (
             <div
-              key={admin.id}
-              className="border border-white/8 bg-[#050505] p-4 hover:border-brand-pink/30 hover:shadow-[inset_0_0_15px_rgba(255,0,182,0.05)] transition-colors"
+              key={member.email}
+              className="border border-white/10 bg-[#050505] p-5 hover:border-brand-pink/30 hover:shadow-[inset_0_0_15px_rgba(255,0,182,0.05)] transition-colors flex flex-col gap-4"
             >
-              <div className="flex items-start justify-between mb-4">
-                <div className="w-10 h-10 border border-brand-pink/20 bg-brand-pink/5 flex items-center justify-center font-mono text-[13px] text-brand-pink/60 font-bold">
-                  {initials(admin.email, admin.full_name)}
+              <div className="flex items-start justify-between gap-2">
+                <div className="w-10 h-10 border border-brand-pink/30 bg-brand-pink/5 flex items-center justify-center font-mono text-[13px] text-brand-pink font-bold shrink-0">
+                  {getInitials(member.email)}
                 </div>
-                <span className="px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest border border-brand-pink/20 text-brand-pink/60 bg-brand-pink/4">
-                  {admin.role}
-                </span>
+                <div className="flex flex-wrap items-center justify-end gap-1.5">
+                  <span
+                    className={`px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest border whitespace-nowrap ${
+                      member.registered
+                        ? "border-[#00EE88]/30 bg-[#00EE88]/8 text-[#00EE88]"
+                        : "border-brand-yellow/30 bg-brand-yellow/8 text-brand-yellow"
+                    }`}
+                  >
+                    {member.registered ? "Cadastrado" : "Pendente"}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest border whitespace-nowrap ${
+                      member.mfaEnabled
+                        ? "border-brand-pink/40 bg-brand-pink/10 text-brand-pink"
+                        : "border-white/15 bg-white/5 text-white/40"
+                    }`}
+                  >
+                    {member.mfaEnabled ? <ShieldCheck size={11} /> : <ShieldAlert size={11} />}
+                    {member.mfaEnabled ? "MFA Ativo" : "MFA Inativo"}
+                  </span>
+                </div>
               </div>
-              <p className="font-mono text-[13px] text-white font-bold mb-0.5 truncate">
-                {admin.email ?? admin.id}
-              </p>
-              {admin.full_name && (
-                <p className="font-mono text-[12px] text-white/40 mb-0 truncate">
-                  {admin.full_name}
+
+              <div className="min-w-0 space-y-1">
+                <p className="font-mono text-[13px] text-white font-bold truncate" title={member.email}>
+                  {member.email}
                 </p>
-              )}
-              <div className="flex items-center gap-1.5 mt-3 pt-3 border-t border-white/5">
-                <Clock size={13} className="text-white/15" />
-                <span className="font-mono text-[10px] text-white/20 uppercase tracking-wider">
-                  desde {fmtDate(admin.created_at)}
-                </span>
+                <div className="flex items-center gap-1.5 font-mono text-[11px] text-white/40">
+                  <CheckCircle2
+                    size={12}
+                    className={member.emailConfirmed ? "text-[#00EE88]" : "text-white/20"}
+                  />
+                  <span>
+                    {member.registered
+                      ? member.emailConfirmed
+                        ? "E-mail confirmado"
+                        : "E-mail não confirmado"
+                      : "Conta ainda não criada no Auth"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-white/10 space-y-1.5 font-mono text-[10px] uppercase tracking-wider text-white/35">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-white/25">
+                    <Clock size={12} />
+                    Último acesso
+                  </span>
+                  <span className="text-white/60">
+                    {member.lastSignInAt ? fmtDateTime(member.lastSignInAt) : "Nunca"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-white/25">Criado em</span>
+                  <span className="text-white/50">
+                    {member.createdAt ? fmtDateTime(member.createdAt) : "—"}
+                  </span>
+                </div>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Planned RBAC section */}
-      <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/20 mb-3 flex items-center gap-2">
-          <ShieldCheck size={14} className="text-white/15" />
-          {"// Roles planejados — RBAC granular em desenvolvimento"}
-        </p>
-        <div className="border border-white/5 divide-y divide-white/5">
-          {PLANNED_ROLES.map((r) => (
-            <div
-              key={r.key}
-              className="flex items-start gap-4 px-4 py-3 opacity-35 hover:opacity-50 transition-opacity"
-            >
-              <span className="px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest border border-white/10 text-white/30 shrink-0 mt-0.5 whitespace-nowrap">
-                {r.key}
-              </span>
-              <div>
-                <p className="font-mono text-[12px] text-white/40 font-bold mb-0.5">
-                  {r.label}
-                </p>
-                <p className="font-mono text-[11px] text-white/20 leading-relaxed">
-                  {r.description}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* DB notice */}
-      <div className="border border-[#FFD700]/15 bg-[#FFD700]/3 p-3 flex items-start gap-3">
-        <Circle size={14} className="text-[#FFD700]/40 shrink-0 mt-0.5" />
-        <p className="font-mono text-[11px] text-white/25 leading-relaxed">
-          Admins listados vêm de{" "}
-          <span className="text-brand-pink/50">profiles WHERE role = &apos;admin&apos;</span>.
-          O controle de convites e remoção requer implementação do fluxo RBAC.
+      <div className="border border-brand-yellow/20 bg-brand-yellow/5 p-4 flex items-start gap-3">
+        <Info size={16} className="text-brand-yellow shrink-0 mt-0.5" />
+        <p className="font-mono text-[11px] text-white/50 leading-relaxed">
+          O acesso ao painel é controlado exclusivamente pela variável de ambiente{" "}
+          <span className="text-brand-pink">ADMIN_EMAILS</span> no servidor (separada por vírgula).
+          Para conceder ou revogar acesso, atualize a env no ambiente de hospedagem e execute novo deploy.
         </p>
       </div>
     </div>

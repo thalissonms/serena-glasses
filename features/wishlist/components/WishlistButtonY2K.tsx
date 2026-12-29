@@ -1,10 +1,18 @@
 "use client";
+/**
+ * Component: WishlistButtonY2K — botão glossy de favoritos com animação de partículas.
+ *
+ * Alterna o produto na wishlist via React Query, exibe tooltip opcional e renderiza o
+ * glow blur-lg apenas quando o item está favoritado para evitar filter pass ocioso.
+ *
+ * Usado em: ProductInfo, ProductCardY2K e variantes mobile de produto.
+ */
 import { useState } from "react";
-import { Heart } from "lucide-react";
+import clsx from "clsx";
 import { AnimatePresence, m } from "framer-motion";
+import { Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useWishlist, useToggleWishlist } from "@features/wishlist/hooks/useWishlist";
-import clsx from "clsx";
 
 interface WishlistButtonProps {
   productId: string;
@@ -136,17 +144,16 @@ export function WishlistButtonY2K({
             </m.div>
           </div>
 
-          <div className={clsx("z-3 absolute flex justify-center items-center", isMobile ? "inset-0" : "w-7 h-7 top-0.5 left-0.5")}>
-            <Heart
-              className={clsx(
-                "blur-lg transition-all duration-300",
-                isMobile ? "w-3.5 h-3.5 stroke-3" : "w-4.25 h-4.25 stroke-4",
-                isWishlisted
-                  ? "text-white dark:text-brand-blue/90"
-                  : "text-transparent",
-              )}
-            />
-          </div>
+          {isWishlisted && (
+            <div className={clsx("z-3 absolute flex justify-center items-center", isMobile ? "inset-0" : "w-7 h-7 top-0.5 left-0.5")}>
+              <Heart
+                className={clsx(
+                  "blur-lg text-white dark:text-brand-blue/90 transition-all duration-300",
+                  isMobile ? "w-3.5 h-3.5 stroke-3" : "w-4.25 h-4.25 stroke-4",
+                )}
+              />
+            </div>
+          )}
 
           <div
             className={clsx(

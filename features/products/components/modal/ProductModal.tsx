@@ -2,8 +2,8 @@
 /**
  * Component: ProductModal — modal desktop de visualização rápida de produto no tema Y2K.
  *
- * Renderiza via portal em document.body com animação GPU leve, cabeçalho glossy, barra
- * fixa inferior de ações (ProductActions) e busca lazy de avaliações via React Query.
+ * Renderiza via portal em document.body com animação GPU leve, scroller opaco com .bg-grid,
+ * pausa de animações de fundo via data-modal-open e fetch lazy de avaliações via React Query.
  *
  * Usado em: StorefrontOverlays (montagem única global na vitrine).
  */
@@ -67,7 +67,7 @@ function ProductModalDialog({
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97, y: 8 }}
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-      className="bg-grid flex h-[calc(100vh-16px)] w-full max-w-[96vw] flex-col overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-0 shadow-[6px_6px_0px] shadow-brand-purple will-change-transform md:h-[calc(100vh-32px)] dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/90"
+      className="flex h-[calc(100vh-16px)] w-full max-w-[96vw] flex-col overflow-hidden rounded-lg border-4 border-brand-black/75 bg-brand-light-surface-0 shadow-[6px_6px_0px] shadow-brand-purple md:h-[calc(100vh-32px)] dark:bg-brand-dark-surface-0 dark:shadow-brand-pink/90"
     >
       <div className="shrink-0 border-b-4 border-brand-black/75 bg-brand-light-surface-2 dark:bg-brand-dark-surface-1">
         <Y2KPanelHeader
@@ -110,7 +110,7 @@ function ProductModalDialog({
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="bg-grid flex-1 overflow-y-auto overscroll-contain bg-brand-light-surface-0 dark:bg-brand-dark-surface-0">
         <ProductPageContent
           product={product}
           videoSrc={product.videoUrl}
@@ -149,8 +149,10 @@ export default function ProductModal() {
     if (!selectedProduct) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.body.dataset.modalOpen = "true";
     return () => {
       document.body.style.overflow = previousOverflow;
+      delete document.body.dataset.modalOpen;
     };
   }, [selectedProduct]);
 

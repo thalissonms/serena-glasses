@@ -1,13 +1,13 @@
 /**
- * Page: /admin/orders — listagem de pedidos com filtros server-side e validação de query string.
+ * Page: /admin/orders — listagem de pedidos com filtros server-side e paginação validada.
  *
- * Evita NaN em paginação e normaliza searchParams antes de chamar getOrdersList.
+ * Normaliza q, status, payment_method, período e page na query string antes de consultar getOrdersList.
  *
  * Usado em: Sidebar → Vendas → Pedidos.
  */
 import { OrdersListClient } from "@features/admin/components/orders/OrdersListClient";
+import { adminOrdersListQuerySchema } from "@features/admin/schemas/ordersAdmin.schema";
 import { getOrdersList } from "@features/admin/services/ordersList.service";
-import { adminOrdersQuerySchema } from "@features/orders/schemas/order.schema";
 import { requireAdmin } from "@shared/lib/auth/admin";
 import { firstSearchParam } from "@shared/utils/searchParams";
 
@@ -19,9 +19,10 @@ export default async function AdminV2OrdersPage(props: {
   await requireAdmin("/admin/login");
 
   const sp = await props.searchParams;
-  const parsed = adminOrdersQuerySchema.parse({
+  const parsed = adminOrdersListQuerySchema.parse({
     q: firstSearchParam(sp.q),
     status: firstSearchParam(sp.status),
+    payment_method: firstSearchParam(sp.payment_method),
     from: firstSearchParam(sp.from),
     to: firstSearchParam(sp.to),
     page: firstSearchParam(sp.page),
@@ -30,6 +31,7 @@ export default async function AdminV2OrdersPage(props: {
   const result = await getOrdersList({
     q: parsed.q,
     status: parsed.status,
+    payment_method: parsed.payment_method,
     from: parsed.from,
     to: parsed.to,
     page: parsed.page,
@@ -40,6 +42,7 @@ export default async function AdminV2OrdersPage(props: {
       result={result}
       initialQ={parsed.q ?? ""}
       initialStatus={parsed.status ?? ""}
+      initialPaymentMethod={parsed.payment_method ?? ""}
       initialFrom={parsed.from ?? ""}
       initialTo={parsed.to ?? ""}
       currentPage={parsed.page}

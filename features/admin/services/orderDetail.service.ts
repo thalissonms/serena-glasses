@@ -1,15 +1,19 @@
 /**
- * Service: getOrderDetail — carrega pedido, itens enriquecidos com cor real da variante e tracking.
+ * Service: getOrderDetail — carrega pedido com erro de pagamento, itens e eventos de rastreio.
+ *
+ * Enriquece os itens com hex/nome de cor da variante correspondente no catálogo.
+ *
+ * Usado em: src/app/admin/(app)/orders/[id]/page.tsx.
  */
 import type {
   OrderDetailItem,
-  OrderDetailOrder,
   TrackingEvent,
 } from "@features/admin/types/order/orderDetail.types";
+import type { OrderDetailOrderWithError } from "@features/admin/types/sales.types";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 export interface OrderDetailData {
-  order: OrderDetailOrder;
+  order: OrderDetailOrderWithError;
   items: OrderDetailItem[];
   events: TrackingEvent[];
 }
@@ -23,7 +27,7 @@ export async function getOrderDetail(id: string): Promise<OrderDetailData | null
       .select(
         "id, order_number, status, created_at, updated_at, full_name, email, cpf, phone, " +
           "street, street_number, complement, neighborhood, city, state, cep, " +
-          "total, shipping, discount, coupon_code, payment_method, " +
+          "total, shipping, discount, coupon_code, payment_method, payment_error, " +
           "mp_payment_id, paid_at, shipped_at, delivered_at, expires_at, " +
           "cancelled_at, cancel_reason, tracking_code, tracking_carrier, " +
           "payment_attempts, me_order_id, me_label_url, me_status, shipping_service_name",
@@ -83,7 +87,7 @@ export async function getOrderDetail(id: string): Promise<OrderDetailData | null
   });
 
   return {
-    order: orderResult.data as unknown as OrderDetailOrder,
+    order: orderResult.data as unknown as OrderDetailOrderWithError,
     items,
     events: (eventsResult.data ?? []) as TrackingEvent[],
   };

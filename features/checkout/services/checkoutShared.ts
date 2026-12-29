@@ -1,14 +1,27 @@
 /**
- * Helpers compartilhados do fluxo server-side de checkout e retry de pagamento.
- * Centraliza geração de pedido, cálculo de frete grátis por faixa, cobrança MP por cartão e cupons.
+ * Service: checkoutShared — helpers compartilhados do fluxo server-side de checkout e retry.
+ *
+ * Centraliza geração de pedido, frete grátis, cobrança MP, serialização de erros e cupons.
+ *
+ * Usado em: createOrderPayment, createOrder e rotas de retry de pagamento.
  */
 import { NextResponse } from "next/server";
 import type { SettingValue } from "@shared/schemas/siteSettings.schema";
 import { classifyMpError, MAX_ATTEMPTS, userMessageFor } from "@features/checkout/services/paymentRetry";
 import { sendOrderConfirmationEmail } from "@features/emails/services/sendOrderEmail.service";
+import { logSystemError, sanitizeErrorText } from "@shared/lib/errorLog";
 import type { ShippingQuoteOption } from "@shared/lib/melhor-envio/types";
 import { getMpPayment } from "@shared/lib/mercadopago/server";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
+
+const FALLBACK_MP_ERROR_MESSAGE = "Erro desconhecido ao processar pagamento no Mercado Pago";
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]"]);
+
+export type SerializedMpError = {
+  message: string;
+  code?: string;
+  status_detail?: string;
+};
 
 export function generateOrderNumber(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -27,10 +40,76 @@ export function buildMpPayer(identification: { fullName: string; email: string; 
   };
 }
 
-export function getNotificationUrl(): string {
-  const base = process.env.NEXT_PUBLIC_BASE_URL ?? process.env.VERCEL_URL ?? "";
-  const baseUrl = base.startsWith("http") ? base : `https://${base}`;
-  return `${baseUrl}/api/webhooks/mercadopago`;
+export function getNotificationUrl(): string | undefined {
+  const raw = (process.env.NEXT_PUBLIC_BASE_URL ?? process.env.VERCEL_URL ?? "").trim();
+  if (!raw) return undefined;
+  try {
+    const parsed = new URL(raw.startsWith("http://") || raw.startsWith("https://") ? raw : `https://${raw}`);
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol !== "https:" || LOCAL_HOSTNAMES.has(host) || host.endsWith(".local")) {
+      return undefined;
+    }
+    return `${parsed.origin}/api/webhooks/mercadopago`;
+  } catch {
+    return undefined;
+  }
+}
+
+export function serializeMpError(mpErr: unknown): SerializedMpError {
+  if (mpErr instanceof Error) {
+    const rawCode = (mpErr as { code?: unknown }).code;
+    const msg = mpErr.message?.trim();
+    return {
+      message: msg && msg !== "[object Object]" ? sanitizeErrorText(msg, 300) : FALLBACK_MP_ERROR_MESSAGE,
+      ...(typeof rawCode === "string" || typeof rawCode === "number"
+        ? { code: sanitizeErrorText(String(rawCode), 60) }
+        : {}),
+    };
+  }
+
+  if (typeof mpErr === "string") {
+    const trimmed = mpErr.trim();
+    return {
+      message: trimmed && trimmed !== "[object Object]"
+        ? sanitizeErrorText(trimmed, 300)
+        : FALLBACK_MP_ERROR_MESSAGE,
+    };
+  }
+
+  if (mpErr && typeof mpErr === "object" && !Array.isArray(mpErr)) {
+    const rec = mpErr as Record<string, unknown>;
+    const causeArr = Array.isArray(rec.cause) ? rec.cause : [];
+    const firstCause = causeArr.find((c): c is Record<string, unknown> => Boolean(c && typeof c === "object"));
+
+    const parts: string[] = [];
+    if (typeof rec.message === "string" && rec.message.trim() && rec.message.trim() !== "[object Object]") {
+      parts.push(rec.message.trim());
+    }
+    if (typeof rec.error === "string" && rec.error.trim() && rec.error.trim() !== "[object Object]") {
+      if (!parts.includes(rec.error.trim())) parts.push(rec.error.trim());
+    }
+    if (typeof firstCause?.description === "string" && firstCause.description.trim()) {
+      const desc = firstCause.description.trim();
+      if (!parts.includes(desc)) parts.push(desc);
+    }
+
+    const rawCode = firstCause?.code ?? rec.code ?? rec.status;
+    const code = typeof rawCode === "string" || typeof rawCode === "number"
+      ? sanitizeErrorText(String(rawCode), 60)
+      : undefined;
+    const statusDetail = typeof rec.status_detail === "string" && rec.status_detail.trim()
+      ? sanitizeErrorText(rec.status_detail.trim(), 80)
+      : undefined;
+
+    const joined = parts.join(" — ");
+    return {
+      message: joined ? sanitizeErrorText(joined, 300) : FALLBACK_MP_ERROR_MESSAGE,
+      ...(code ? { code } : {}),
+      ...(statusDetail ? { status_detail: statusDetail } : {}),
+    };
+  }
+
+  return { message: FALLBACK_MP_ERROR_MESSAGE };
 }
 
 export function applyFreeShippingThreshold(
@@ -106,6 +185,7 @@ export async function processCardPaymentAttempt({
   discountCents,
 }: CardAttemptInput): Promise<NextResponse> {
   try {
+    const notificationUrl = getNotificationUrl();
     const mpRes = await getMpPayment().create({
       body: {
         transaction_amount: totalCents / 100,
@@ -114,7 +194,7 @@ export async function processCardPaymentAttempt({
         payment_method_id: cardPaymentMethodId,
         installments: cardInstallments,
         external_reference: orderId,
-        notification_url: getNotificationUrl(),
+        ...(notificationUrl ? { notification_url: notificationUrl } : {}),
         payer,
       },
       requestOptions: { idempotencyKey: `${orderId}-${nextAttempt}` },
@@ -184,11 +264,23 @@ export async function processCardPaymentAttempt({
       payment: { type: "card", status: mpStatus },
     });
   } catch (mpErr: unknown) {
-    const errMsg = mpErr instanceof Error ? mpErr.message : String(mpErr);
+    const errPayload = serializeMpError(mpErr);
     await getSupabaseServer()
       .from("orders")
-      .update({ status: "payment_failed", payment_error: { message: errMsg } })
+      .update({ status: "payment_failed", payment_error: errPayload })
       .eq("id", orderId);
+    void logSystemError({
+      source: "checkout:payment",
+      message: errPayload.message,
+      eventType: "payment_error",
+      context: {
+        orderId,
+        orderNumber,
+        paymentMethod: "card",
+        ...(errPayload.code ? { code: errPayload.code } : {}),
+        ...(errPayload.status_detail ? { statusDetail: errPayload.status_detail } : {}),
+      },
+    });
     return NextResponse.json({ error: "Erro ao processar pagamento. Tente novamente." }, { status: 502 });
   }
 }

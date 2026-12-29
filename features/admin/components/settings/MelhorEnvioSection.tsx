@@ -1,13 +1,17 @@
-/**
- * Component: MelhorEnvioSection — card lateral de saúde Melhor Envio e disparo de e-mail de teste.
- */
 "use client";
+/**
+ * Component: MelhorEnvioSection — card de saúde OAuth e reconexão da integração Melhor Envio.
+ *
+ * Consulta `/api/admin/melhor-envio/health` e mantém o botão `[ RECONECTAR ]` sempre visível
+ * para permitir troca de conta ou renovação de token mesmo quando já conectado.
+ *
+ * Usado em: features/admin/components/integrations/MelhorEnvioIntegrationClient.tsx.
+ */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, RefreshCw, Send, Truck, XCircle } from "lucide-react";
-import { toast } from "sonner";
-import { inputCls, labelCls } from "@features/admin/components/settings/SettingsShared";
+import { clsx } from "clsx";
+import { CheckCircle2, Loader2, RefreshCw, Truck, XCircle } from "lucide-react";
 
 interface HealthData {
   connected: boolean;
@@ -17,8 +21,6 @@ interface HealthData {
 export function MelhorEnvioSection() {
   const [health, setHealth] = useState<HealthData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [testEmail, setTestEmail] = useState("");
-  const [sending, setSending] = useState(false);
 
   async function fetchHealth() {
     setLoading(true);
@@ -40,114 +42,72 @@ export function MelhorEnvioSection() {
     fetchHealth();
   }, []);
 
-  async function handleTestEmail(e: React.FormEvent) {
-    e.preventDefault();
-    if (!testEmail) return;
-    setSending(true);
-    try {
-      const res = await fetch("/api/admin/test-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to: testEmail }),
-      });
-      if (!res.ok) throw new Error("Falha ao enviar");
-      toast.success("E-mail de teste enviado");
-      setTestEmail("");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro");
-    } finally {
-      setSending(false);
-    }
-  }
-
-  const statusColor = health?.connected ? "var(--brand-pink)" : "#FFD700";
+  const isConnected = Boolean(health?.connected);
 
   return (
-    <div className="space-y-4">
-      <div className="border border-brand-pink/30 bg-[#050505] shadow-[inset_0_0_15px_rgba(255,0,182,0.05)]">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/5">
-          <div className="flex items-center gap-2">
-            <Truck size={17} className="text-brand-pink/60" />
-            <span className="font-mono text-[12px] uppercase tracking-widest text-white/50 font-semibold">
-              Melhor Envio
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={fetchHealth}
-            disabled={loading}
-            aria-label="Atualizar status Melhor Envio"
-            className="text-white/20 hover:text-white/50 transition-colors"
-          >
-            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-          </button>
-        </div>
-        <div className="px-4 py-4">
-          {loading ? (
-            <div className="flex items-center gap-2">
-              <Loader2 size={17} className="text-white/20 animate-spin" />
-              <span className="font-mono text-[12px] text-white/20">Verificando…</span>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                {health?.connected ? (
-                  <CheckCircle2 size={17} style={{ color: statusColor }} />
-                ) : (
-                  <XCircle size={17} style={{ color: statusColor }} />
-                )}
-                <span
-                  className="font-mono text-[13px] font-semibold uppercase tracking-wider"
-                  style={{ color: statusColor }}
-                >
-                  {health?.connected ? "Conectado" : "Desconectado"}
-                </span>
-              </div>
-              {health?.account_email && (
-                <p className="font-mono text-[12px] text-white/40 break-all">
-                  {health.account_email}
-                </p>
-              )}
-              {!health?.connected && (
-                <Link
-                  href="/api/admin/melhor-envio/oauth/start"
-                  className="inline-block font-mono text-[12px] uppercase tracking-widest border border-[#FFD700]/40 text-[#FFD700] px-3 py-1.5 hover:border-[#FFD700] transition-colors mt-1"
-                >
-                  [ RECONECTAR ]
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="border border-brand-pink/30 bg-[#050505] shadow-[inset_0_0_15px_rgba(255,0,182,0.05)]">
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-white/5">
-          <Send size={16} className="text-brand-pink/60" />
-          <span className="font-mono text-[12px] uppercase tracking-widest text-white/50 font-semibold">
-            Test Email
+    <div className="relative border border-brand-pink/30 bg-[#050505] shadow-[inset_0_0_15px_rgba(255,0,182,0.05)] rounded-none">
+      <span className="pointer-events-none absolute -top-px -left-px w-1 h-1 bg-brand-pink" />
+      <span className="pointer-events-none absolute -top-px -right-px w-1 h-1 bg-brand-pink" />
+      <span className="pointer-events-none absolute -bottom-px -left-px w-1 h-1 bg-brand-pink" />
+      <span className="pointer-events-none absolute -bottom-px -right-px w-1 h-1 bg-brand-pink" />
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+        <div className="flex items-center gap-2">
+          <Truck size={16} className="text-brand-pink/70" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-pink/70">
+            {"// Status OAuth"}
           </span>
         </div>
-        <form onSubmit={handleTestEmail} className="px-4 py-4 space-y-3">
-          <div>
-            <label className={labelCls}>Destinatário</label>
-            <input
-              type="email"
-              value={testEmail}
-              onChange={(e) => setTestEmail(e.target.value)}
-              className={inputCls}
-              placeholder="admin@serenaglasses.com.br"
-            />
+        <button
+          type="button"
+          onClick={fetchHealth}
+          disabled={loading}
+          aria-label="Atualizar status Melhor Envio"
+          className="text-white/30 hover:text-brand-pink transition-colors cursor-pointer disabled:opacity-30"
+        >
+          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+        </button>
+      </div>
+      <div className="px-5 py-5 space-y-4">
+        {loading ? (
+          <div className="flex items-center gap-2">
+            <Loader2 size={16} className="text-white/30 animate-spin" />
+            <span className="font-mono text-[12px] text-white/30">Verificando...</span>
           </div>
-          <button
-            type="submit"
-            disabled={sending || !testEmail}
-            className="flex items-center gap-2 border-2 border-brand-pink/40 text-brand-pink font-mono text-[12px] uppercase tracking-widest px-4 py-2 hover:bg-brand-pink/10 transition-colors disabled:opacity-30"
-          >
-            {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-            {sending ? "[ ENVIANDO... ]" : "[ ENVIAR TESTE ]"}
-          </button>
-        </form>
+        ) : (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              {isConnected ? (
+                <CheckCircle2 size={17} className="text-emerald-400 shrink-0" />
+              ) : (
+                <XCircle size={17} className="text-[#FFD700] shrink-0" />
+              )}
+              <span
+                className={clsx(
+                  "font-mono text-[13px] font-semibold uppercase tracking-wider",
+                  isConnected ? "text-emerald-400" : "text-[#FFD700]",
+                )}
+              >
+                {isConnected ? "Conectado" : "Desconectado"}
+              </span>
+            </div>
+            {health?.account_email && (
+              <p className="font-mono text-[12px] text-white/50 break-all">
+                {health.account_email}
+              </p>
+            )}
+            <Link
+              href="/api/admin/melhor-envio/oauth/start"
+              className={clsx(
+                "inline-flex items-center justify-center font-mono text-[11px] uppercase tracking-widest border px-3.5 py-2 transition-colors rounded-none",
+                isConnected
+                  ? "border-brand-pink/40 text-brand-pink bg-brand-pink/5 hover:bg-brand-pink/15 hover:border-brand-pink"
+                  : "border-[#FFD700]/40 text-[#FFD700] bg-[#FFD700]/5 hover:bg-[#FFD700]/15 hover:border-[#FFD700]",
+              )}
+            >
+              [ RECONECTAR ]
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

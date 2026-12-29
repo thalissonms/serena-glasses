@@ -1,25 +1,29 @@
 "use client";
-
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { clsx } from "clsx";
+/**
+ * Component: ProductEditClient — edição de produto em abas com controle de publicação ativa.
+ *
+ * Permite alternar o status active via PATCH /api/admin/products/[id] e preserva o estado
+ * dos formulários de detalhes, variantes, imagens, vídeo e SEO entre abas.
+ *
+ * Usado em: src/app/admin/(app)/products/[id]/page.tsx.
+ */
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Trash2 } from "lucide-react";
-
-import type { ProductEditData } from "@features/admin/services/productEdit.service";
-import type { CategoryWithSubs } from "@features/categories/types/category.types";
-import { TabId } from "../../types/product/tabId.types";
-import { TABS_EDIT } from "../../consts/tabs.const";
-
+import { useRouter } from "next/navigation";
+import { clsx } from "clsx";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@features/admin/components/primitives/Badge";
 import { Button } from "@features/admin/components/primitives/Button";
-import { Modal } from "@features/admin/components/primitives/Modal";
-
-import { ProductDetailsTab } from "./ProductDetailsTab";
-import { VariantsTab } from "./ProductVariantsTab";
-import { ImagesTab } from "./ProductImagesTab";
-import { VideoTab } from "./ProductVideoTab";
-import { SeoTab } from "./ProductSeoTab";
+import { ImagesTab } from "@features/admin/components/products/ProductImagesTab";
+import { ProductDetailsTab } from "@features/admin/components/products/ProductDetailsTab";
+import { SeoTab } from "@features/admin/components/products/ProductSeoTab";
+import { VariantsTab } from "@features/admin/components/products/ProductVariantsTab";
+import { VideoTab } from "@features/admin/components/products/ProductVideoTab";
+import { TABS_EDIT } from "@features/admin/consts/tabs.const";
+import type { ProductEditData } from "@features/admin/services/productEdit.service";
+import type { TabId } from "@features/admin/types/product/tabId.types";
+import type { CategoryWithSubs } from "@features/categories/types/category.types";
 
 interface Props {
   product: ProductEditData;
@@ -29,60 +33,36 @@ interface Props {
 export default function ProductEditClient({ product, categories }: Props) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabId>("details");
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [isActive, setIsActive] = useState(product.active);
+  const [togglingActive, setTogglingActive] = useState(false);
 
-  async function handleDeleteProduct() {
-    setDeleting(true);
-    const res = await fetch(`/api/admin/products/${product.id}`, {
-      method: "DELETE",
-    });
-    setDeleting(false);
-    if (!res.ok) {
-      toast.error("Erro ao desativar produto");
-      return;
+  async function handleToggleActive() {
+    const nextActive = !isActive;
+    setTogglingActive(true);
+    try {
+      const res = await fetch(`/api/admin/products/${product.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active: nextActive }),
+      });
+      if (!res.ok) {
+        const json = (await res.json().catch(() => null)) as { error?: string } | null;
+        toast.error(json?.error ?? "Erro ao atualizar status do produto");
+        return;
+      }
+      setIsActive(nextActive);
+      toast.success(nextActive ? "Produto publicado na loja" : "Produto desativado");
+      router.refresh();
+    } catch {
+      toast.error("Erro ao atualizar status do produto");
+    } finally {
+      setTogglingActive(false);
     }
-    toast.success("Produto desativado");
-    router.push("/admin/products");
   }
 
   return (
     <div className="max-w-5xl mx-auto">
-      <Modal
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        title="Desativar Produto"
-        description="O produto será ocultado da loja. Esta ação pode ser revertida pelo suporte."
-        size="sm"
-        footer={
-          <>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setDeleteOpen(false)}
-            >
-              Cancelar
-            </Button>
-            <Button
-              variant="danger"
-              size="sm"
-              loading={deleting}
-              onClick={handleDeleteProduct}
-            >
-              <Trash2 size={14} />
-              Desativar
-            </Button>
-          </>
-        }
-      >
-        <p className="font-mono text-[13px] text-white/60">
-          Desativar <span className="text-white font-bold">{product.name}</span>
-          ?
-        </p>
-      </Modal>
-
-      {/* Header */}
-      <div className="flex items-start justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-8">
         <div className="flex flex-col gap-1.5">
           <Link
             href="/admin/products"
@@ -91,37 +71,40 @@ export default function ProductEditClient({ product, categories }: Props) {
             <ArrowLeft size={13} />
             Produtos
           </Link>
-          <h1 className="font-poppins font-black text-2xl text-white tracking-wide leading-tight">
-            {product.name}
-          </h1>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="font-poppins font-black text-2xl text-white tracking-wide leading-tight">
+              {product.name}
+            </h1>
+            <Badge
+              variant={isActive ? "ready" : "pending"}
+              label={isActive ? "ATIVO" : "RASCUNHO / INATIVO"}
+            />
+          </div>
           {product.code && (
-            <p className="font-mono text-[12px] uppercase tracking-[0.25em] text-brand-pink/50">{"// "}SKU: {product.code}
+            <p className="font-mono text-[12px] uppercase tracking-[0.25em] text-brand-pink/50">
+              {`// SKU: ${product.code}`}
             </p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={() => setDeleteOpen(true)}
-          className={clsx(
-            "flex items-center gap-1.5 px-4 py-2 border border-red-500/20",
-            "font-mono text-[11px] uppercase tracking-widest text-red-500/40",
-            "hover:text-red-400 hover:border-red-400/40 transition-all duration-150",
-          )}
+        <Button
+          variant={isActive ? "danger" : "primary"}
+          size="sm"
+          loading={togglingActive}
+          onClick={handleToggleActive}
         >
-          <Trash2 size={14} />
-          Desativar
-        </button>
+          {isActive ? <EyeOff size={14} /> : <Eye size={14} />}
+          {isActive ? "Desativar" : "Publicar"}
+        </Button>
       </div>
 
-      {/* Tab bar */}
-      <div className="flex border-b border-white/8 bg-[#0a0a0a]">
+      <div className="flex border-b border-white/8 bg-[#0a0a0a] overflow-x-auto">
         {TABS_EDIT.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
             className={clsx(
-              "relative px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors duration-150",
+              "relative px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors duration-150 whitespace-nowrap",
               "after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5",
               "after:bg-brand-pink after:transition-transform after:duration-200 after:origin-left",
               "outline-none",
@@ -135,7 +118,6 @@ export default function ProductEditClient({ product, categories }: Props) {
         ))}
       </div>
 
-      {/* All panels always mounted — hidden via CSS to preserve form state */}
       <div className="bg-[#0a0a0a] border border-white/5 border-t-0 p-6">
         <div className={clsx(activeTab !== "details" && "hidden")}>
           <ProductDetailsTab product={product} categories={categories} />

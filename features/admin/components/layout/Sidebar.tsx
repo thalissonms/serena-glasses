@@ -1,7 +1,11 @@
+"use client";
 /**
  * Component: Sidebar — navegação lateral retrátil e grupos expansíveis do painel admin.
+ *
+ * Renderiza marca com badge `[ADMIN]` sem sobreposição, controla expansão por rota ativa e logout.
+ *
+ * Usado em: AdminV2Shell.
  */
-"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -71,19 +75,19 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           isOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="shrink-0 border-b border-white/5 px-4 py-2 flex items-center justify-between">
-          <div className="relative flex flex-col items-center gap-3 w-full">
-            <span className="font-poppins text-md absolute top-4 left-17.5 font-bold text-brand-pink-light uppercase">
-              Admin
+        <div className="relative flex shrink-0 items-center justify-between border-b border-white/5 px-4 py-3">
+          <div className="flex w-full flex-col items-center gap-1.5">
+            <Logo className="w-36 text-brand-pink-light" />
+            <span className="border border-brand-pink/30 bg-brand-pink/8 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.25em] text-brand-pink-light uppercase">
+              [ADMIN]
             </span>
-            <Logo className="w-42 text-brand-pink-light" />
           </div>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
               aria-label="Fechar menu"
-              className="md:hidden absolute right-3 top-3 p-1.5 text-white/50 hover:text-white"
+              className="absolute right-3 top-3 p-1.5 text-white/50 hover:text-white md:hidden"
             >
               <X size={18} />
             </button>

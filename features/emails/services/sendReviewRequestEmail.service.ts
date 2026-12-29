@@ -1,10 +1,15 @@
 /**
  * Service: sendReviewRequestEmail — gera e envia convites únicos de avaliação pós-entrega.
- * Reutiliza token existente em caso de conflito por `(order_id, product_id)` para evitar links inválidos.
+ *
+ * Reutiliza token existente em caso de conflito por `(order_id, product_id)` e registra falhas
+ * de persistência ou envio em `public.error_logs`.
+ *
+ * Usado em: features/orders/services/orderLifecycle.service.ts e cron de review requests.
  */
 import crypto from "node:crypto";
 import { getFromAddress, sendTransactionalEmail } from "@features/emails/services/resendClient";
 import { buildReviewRequestEmail } from "@features/emails/templates/orderTemplates";
+import { logSystemError } from "@shared/lib/errorLog";
 import { getSupabaseServer } from "@shared/lib/supabase/server";
 
 const REVIEW_TOKEN_TTL_DAYS = 14;
@@ -89,6 +94,14 @@ export async function generateAndSendReviewRequests(orderId: string): Promise<vo
 
       if (error) {
         console.error("[review-request] upsert error:", error.message);
+        await logSystemError({
+          source: "email/review-request",
+          eventType: "email_error",
+          severity: "error",
+          message: "Falha ao criar convite de avaliação no banco",
+          error,
+          context: { orderId, productId: product.product_id },
+        });
         continue;
       }
 
@@ -107,6 +120,16 @@ export async function generateAndSendReviewRequests(orderId: string): Promise<vo
       email: order.email,
       productName: product.product_name,
       reviewToken,
-    }).catch((err) => console.error("[review-request] email error:", err));
+    }).catch(async (err) => {
+      console.error("[review-request] email error:", err);
+      await logSystemError({
+        source: "email/review-request",
+        eventType: "email_error",
+        severity: "error",
+        message: "Falha ao disparar e-mail de convite de avaliação",
+        error: err,
+        context: { orderId, productId: product.product_id },
+      });
+    });
   }
 }

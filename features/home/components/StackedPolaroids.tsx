@@ -1,5 +1,12 @@
 "use client";
-
+/**
+ * Component: StackedPolaroids — fundo animado de polaroids de produtos na vitrine desktop.
+ *
+ * Distribui 43 cards com ciclo contínuo via CSS keyframes e pausa sem reflow síncrono
+ * quando um modal está aberto (`body[data-modal-open="true"]`).
+ *
+ * Usado em: Showcase (home desktop).
+ */
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 
@@ -44,23 +51,30 @@ function PolaroidWithLifecycle({ product, zIndex, index }: { product: string; zI
     const el = ref.current;
     if (!el) return;
 
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout>;
+    let rafId = 0;
 
     const cycle = () => {
+      if (document.body.dataset.modalOpen === "true") {
+        timeoutId = setTimeout(cycle, 1000);
+        return;
+      }
+
       const scaleValue = Math.random() * 0.6 + 0.4;
       const x = Math.random() * 100;
       const y = Math.random() * 100;
       const rotation = Math.round((Math.random() - 0.5) * 120);
       const lifespan = 25 + Math.random() * 15;
 
-      el.style.setProperty('--scale', scaleValue.toString());
-      el.style.setProperty('--rotation', `${rotation}deg`);
+      el.style.setProperty("--scale", scaleValue.toString());
+      el.style.setProperty("--rotation", `${rotation}deg`);
       el.style.left = `${x}%`;
       el.style.top = `${y}%`;
 
-      el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = `polaroid-cycle-optimized ${lifespan}s ease-in-out forwards`;
+      el.style.animation = "none";
+      rafId = window.requestAnimationFrame(() => {
+        el.style.animation = `polaroid-cycle-optimized ${lifespan}s ease-in-out forwards`;
+      });
 
       timeoutId = setTimeout(cycle, lifespan * 1000);
     };
@@ -77,13 +91,14 @@ function PolaroidWithLifecycle({ product, zIndex, index }: { product: string; zI
     return () => {
       clearTimeout(initialTimeout);
       clearTimeout(timeoutId);
+      window.cancelAnimationFrame(rafId);
     };
   }, [index]);
 
   return (
     <div
       ref={ref}
-      className="pointer-events-auto absolute opacity-0"
+      className="polaroid-item pointer-events-auto absolute opacity-0"
       style={{ zIndex }}
     >
       <PolaroidCard product={product} />
