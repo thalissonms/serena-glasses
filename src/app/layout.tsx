@@ -99,6 +99,7 @@ export default async function RootLayout({
     <html
       lang={initialLang}
       className={`${allFontVariablesClassNames} ${localFontVariablesClassNames} scroll-smooth`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>

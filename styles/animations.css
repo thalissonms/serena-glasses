@@ -56,3 +56,8 @@
 .animate-neon-pulse {
   animation: neon-pulse 2s ease-in-out infinite;
 }
+
+body[data-modal-open="true"] .animate-marquee,
+body[data-modal-open="true"] .polaroid-item {
+  animation-play-state: paused !important;
+}
