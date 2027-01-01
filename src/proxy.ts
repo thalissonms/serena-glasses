@@ -102,6 +102,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const csp = buildCspHeader(nonce, isProd);
+  requestHeaders.set("Content-Security-Policy", csp);
   const withCsp = (res: NextResponse) => {
     res.headers.set("Content-Security-Policy", csp);
     return res;
